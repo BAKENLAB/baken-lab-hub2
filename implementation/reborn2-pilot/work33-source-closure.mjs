@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {digest} from './work33-typed-projection.mjs';
 import {verifyEvidenceGraph} from './work33-graph-guard.mjs';
 import {epochMicros} from './exact-time.mjs';
+import {matchingTacticalSources} from './work33-lineage.mjs';
 const eq=(a,b)=>digest(a)===digest(b);
 const own=(x,k)=>x!==null&&typeof x==='object'&&Object.hasOwn(x,k);
 const fieldMap={distance:['distanceM','m'],current_distance:['distanceM','m'],surface:['surfaceLiteral','literal'],current_surface:['surfaceLiteral','literal'],going:['goingLiteral','literal'],current_going:['goingLiteral','literal'],direction:['directionLiteral','literal'],current_direction:['directionLiteral','literal'],lap:['leaderLapSlots','s_race_level_200m_segments'],finish:['finish','ordinal'],clock:['finishClockLiteral','s'],final600:['final600Ms','s'],weight:['weightG','kg'],current_weight:['weightG','kg'],bodyWeight:['bodyWeightKg','kg'],current_weight_body:['bodyWeightKg','kg'],bodyWeightDelta:['bodyWeightDeltaKg','kg'],current_body_weight_delta:['bodyWeightDeltaKg','kg'],sex_age:['sexAge','literal'],current_sex_age:['sexAge','literal'],positions:['cornerPositionsLiteral','ordinal_sequence_labeled'],labels:['cornerPositionsLiteral','corner_labels'],ordinalUnlabeled:['cornerPositionsLiteral','ordinal_sequence_unlabeled']};
@@ -37,7 +38,7 @@ export function validateSourceValue(key,field,unit,value){
  if(field==='sexAge')assert(typeof value==='string'&&value.length>0&&value.length<=40,'SEX_AGE_VALUE');
  return convert(field,value);
 }
-export function verifySourceClosure(graph,projection,supply){
+export function verifySourceClosure(graph,projection,supply,graphHeld=[]){
  const {digest:sd,...body}=supply;
  assert(sd===digest(body)&&sd===projection.sourceDigest,'SOURCE_PACKET_PIN');
  assert(graph.cutoff===supply.target.cutoff,'SOURCE_CUTOFF');
@@ -154,9 +155,52 @@ export function verifySourceClosure(graph,projection,supply){
   if(n.kind==='DIAGNOSTIC_PEER_FOLLOWUP_WITNESS'){
    const prior=subj.observations.cornerPositionsLiteral;
    assert(prior?.state==='REPORTED_DIAGNOSTIC_FACT'&&n.depends.includes(prior.evidenceId),'PEER_PRIOR_CORNER');
+   const pin=raw.root.pin??raw.root.snapshotId;
+   const pRefs=matchingTacticalSources({eventId:p.eventId,row:subj,nodes,time:raw.root.observedAt,snapshotPin:pin});
+   assert(pRefs.length&&pRefs.every(id=>n.depends.includes(id)),'PEER_PRIOR_EXACT_TACTICAL_ROOTS');
    const later=events.get(p.followupEventId).rows.filter(r=>r.observations.cornerPositionsLiteral?.state==='REPORTED_DIAGNOSTIC_FACT'&&n.depends.includes(r.observations.cornerPositionsLiteral.evidenceId)&&n.depends.includes(r.observations.no.evidenceId));
    assert(later.length&&p.strictSameSubjectWitness===later.some(r=>r.nativeId===p.horseId),'PEER_FOLLOWUP_CORNER');
+   for(const r of later){const ids=matchingTacticalSources({eventId:p.followupEventId,row:r,nodes,time:raw.root.followupObservedAt,snapshotPin:pin});assert(ids.length&&ids.every(id=>n.depends.includes(id)),'PEER_FOLLOWUP_EXACT_TACTICAL_ROOTS');}
   }
  }
- return {schema:'WORK33_ORIGINAL_PACKET_CLOSURE_1',roots:nodes.size,sourceFields:values.size,sourceLinks:links.size,scope:'PROJECTED_PACKET_CORRESPONDENCE_ONLY_NOT_PROVIDER_AUTHENTICATION'};
+ const coverage=verifyOriginalFactCoverage(supply,projection,graph,nodes,links,graphHeld);
+ return {schema:'WORK33_ORIGINAL_PACKET_CLOSURE_2',roots:nodes.size,sourceFields:values.size,sourceLinks:links.size,coverage,scope:'PROJECTED_PACKET_CORRESPONDENCE_ONLY_NOT_PROVIDER_AUTHENTICATION'};
 }
+
+// Independently enumerate all original fact slots, not just producer's
+// selected sourceLinks. Each root must be used or have a specific hold.
+export function verifyOriginalFactCoverage(supply,projection,graph,nodes,links,graphHeld){
+ const inventory=[];
+ const add=(fs,path,owner)=>{assert(fs&&typeof fs==='object'&&!Array.isArray(fs),'FACT_INVENTORY_SHAPE');for(const [key,f] of Object.entries(fs))inventory.push({path:path+'.'+key,key,f,...owner});};
+ for(const k of ['history','cancelled'])for(const [i,r] of supply[k].entries())add(r.facts,k+'.'+i+'.facts',{event:r.event,horse:r.horseId,status:r.status});
+ for(const [i,a] of supply.archive.entries()){
+  for(const k of ['rows','unboundRows'])for(const [j,r] of a[k].entries())add(r.facts,'archive.'+i+'.'+k+'.'+j+'.facts',{event:a.event,horse:r.horseId,status:r.status});
+  for(const k of ['context','sourceContext'])add(a[k],'archive.'+i+'.'+k,{event:a.event,horse:null,status:null});
+ }
+ for(const [i,r] of supply.current.byHorse.entries())add(r.facts,'current.byHorse.'+i+'.facts',{event:graph.target.eventId,horse:r.horseId,status:null});
+ const active=new Set(),unavailable=new Set();
+ function trace(id,set){if(set.has(id))return;assert(nodes.has(id),'COVERAGE_MISSING_ROOT');set.add(id);nodes.get(id).depends.forEach(d=>trace(d,set));}
+ for(const e of graph.events)for(const r of [e,...e.rows])for(const o of Object.values(r.observations))trace(o.evidenceId,o.state==='REPORTED_DIAGNOSTIC_FACT'?active:unavailable);
+ const byPath=new Map();
+ for(const n of nodes.values())if(n.kind==='DIAGNOSTIC_SOURCE_FIELD'){
+  const p=n.payload.root.original.pointer;const xs=byPath.get(p)??[];xs.push(n.id);byPath.set(p,xs);
+ }
+ const holds=[...projection.held,...graphHeld],ledger=[];
+ for(const x of inventory){
+  const link=links.get(x.path);assert(link&&link.factDigest===digest(x.f),'ORIGINAL_FACT_OMITTED:'+x.path);
+  const pointers=[x.path+'.root',...(x.f.corroboratingRoots??[]).map((_,i)=>x.path+'.corroboratingRoots.'+i)];
+  const explicit=holds.filter(h=>h.path===x.path&&h.sourceDigest===digest(x.f)&&['UNMAPPED_CLAIM_HELD','UNBOUND_OR_NONPERFORMANCE_FACT'].includes(h.reason));
+  const conflicts=projection.conflicts.filter(c=>c.event===x.event&&c.fields.includes(x.key)&&(c.horseId===x.horse||raceFields.has(fieldMap[x.key]?.[0])));
+  const roots=pointers.map(path=>{
+   const ns=byPath.get(path)??[],a=ns.filter(id=>active.has(id)),b=ns.filter(id=>unavailable.has(id));
+   const named=holds.filter(h=>Array.isArray(h.sourcePaths)&&h.sourcePaths.includes(path));
+   if(a.length){assert(!explicit.length&&!conflicts.length,'HELD_FACT_USED:'+path);return {path,state:'OBSERVATION_DEPENDENCY',refs:a};}
+   if(b.length)return {path,state:'CONFLICT_OR_REVISION_HELD',refs:b};
+   if(explicit.length||conflicts.length||named.length)return {path,state:'EXPLICITLY_HELD',reasons:uniqCoverage([...explicit.map(h=>h.reason),...conflicts.map(()=> 'SOURCE_CONFLICT'),...named.map(h=>h.reason)])};
+   throw Error('ORIGINAL_ROOT_WITHOUT_USE_OR_HOLD:'+path);
+  });
+  ledger.push({path:x.path,field:x.key,event:x.event,horse:x.horse,roots});
+ }
+ return {originalFactSlots:inventory.length,rootSlots:ledger.reduce((n,x)=>n+x.roots.length,0),ledger,scope:'MAPPED_FACT_INVENTORY_NOT_ALL_PROVIDER_MATERIALS'};
+}
+const uniqCoverage=x=>[...new Set(x)].sort();
