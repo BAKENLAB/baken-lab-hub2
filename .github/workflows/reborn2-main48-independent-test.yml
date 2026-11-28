@@ -22,7 +22,7 @@ jobs:
           ref: 564178e8b32f40449b263cdb29620fe32e6b996a
           path: fixed-codex28
           persist-credentials: false
-      - name: Bounded independent native and primary tests
+      - name: Bounded independent native and primary tests - tester syntax retry
         shell: bash
         run: |
           set -e
