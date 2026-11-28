@@ -36,9 +36,17 @@ export function verifyAnalysisCoverage(on,off,roster){
 // are not automatic vetoes; unknown relevance is held. This does not adopt
 // a new SABC rule or assert predictive efficacy.
 export function reviewEyeCounterScope(on,off,links){
- const sides=[['ON',on],['OFF',off]],reviews=[];
- for(const link of links)for(const path of link.paths){
-  const reasons=[],counterReview=[],relevantCommon=[];
+ const sides=[['ON',on],['OFF',off]],reviews=[],candidates=[];
+ for(const link of links)for(const path of link.paths)candidates.push({link,path,linked:true});
+ for(const f of arr(on.feedback)){
+  if(candidates.some(x=>x.link.commonFindingId===f.findingId))continue;
+  const paths=[...arr(on.winPaths),...arr(on.placePaths),...arr(on.counterPaths)].filter(p=>p.eyeId===f.eyeId&&p.commonFindingId===f.findingId);
+  const link={eye:f.eye,commonFindingId:f.findingId};
+  if(paths.length)for(const path of paths)candidates.push({link,path,linked:false});
+  else reviews.push({eye:f.eye,commonFindingId:f.findingId,state:'NO_EXACT_LINKED_ROUTE',holds:['EYE_DISCOVERY_NOT_A_CURRENT_ROUTE'],refs:arr(f.refs),formalEffect:false});
+ }
+ for(const {link,path,linked} of candidates){
+  const reasons=linked?[]:['EXACT_POSITIVE_EYE_LINK_NOT_ESTABLISHED'],counterReview=[],relevantCommon=[];
   for(const [side,h] of sides){
    for(const p of arr(h.counterPaths)){
     const relevant=!p.scenario||!p.kind||p.scenario===path.scenario&&(p.kind===path.kind||path.kind==='WIN'&&p.kind==='PLACE');
@@ -63,5 +71,6 @@ export function reviewEyeCounterScope(on,off,links){
   }
   reviews.push({eye:link.eye,commonFindingId:link.commonFindingId,path,relatedCounters:counterReview,commonReview:relevantCommon,holds:uniq(reasons),state:reasons.length?'CURRENT_EFFECT_HELD':'LINKED_CANDIDATE_REQUIRES_INDEPENDENT_ADJUDICATION',formalEffect:false});
  }
+ for(const f of arr(on.decisionEvidence?.integratedDecision?.eyeFeedback))reviews.push({scope:'REPORTED_DISCOVERY_ONLY',state:'CURRENT_EFFECT_HELD',holds:['PARTIAL_REPORTED_EYE_NOT_STRICT_PATH'],discovery:f,formalEffect:false});
  return reviews;
 }
