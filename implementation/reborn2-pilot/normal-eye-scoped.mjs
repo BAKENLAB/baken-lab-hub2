@@ -1,0 +1,52 @@
+// Scoped evidence dispatch. Typed comparisons consume only a module-issued
+// result of original-byte and source-binding verification. No source rights
+// or runtime approval granted by this module. No self-asserted VERIFIED flag.
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {epochMicros} from './exact-time.mjs';
+const verified=new WeakSet();
+const hex=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
+const shapes={INCIDENT:'incident',GEOMETRY:'geometry',CLASS_RULE:'classRule',TRANSFER:'transfer'};
+const RELEASE=null; // Exact separately reviewed source classes/pins absent.
+export const isVerifiedScopedEye=x=>x!==null&&typeof x==='object'&&verified.has(x);
+const exact=(x,k)=>assert(x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).sort().join('|')===k.split(' ').sort().join('|'),'SCOPED_SCHEMA');
+const deepFreeze=x=>{if(x&&typeof x==='object'){Object.values(x).forEach(deepFreeze);Object.freeze(x);}return x;};
+export function verifyScopedRecord(record,graph,original){
+ exact(record,'role eventId horseId publishedAt capturedAt sourceDigest locator value rootId');
+ assert(Object.hasOwn(shapes,record.role)&&hex(record.sourceDigest)&&hex(record.rootId),'SCOPED_ROLE_HASH');
+ const event=graph.events.find(e=>e.eventId===record.eventId);
+ assert(event,'SCOPED_EVENT');const cut=epochMicros(graph.cutoff),pub=epochMicros(record.publishedAt),cap=epochMicros(record.capturedAt);
+ assert(cut!==null&&pub!==null&&cap!==null&&pub<=cap&&cap<=cut,'SCOPED_TIME');
+ assert(original&&hash(original)===record.sourceDigest,'SCOPED_ORIGINAL_DIGEST');
+ assert(typeof record.locator==='string'&&/^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$/.test(record.locator),'SCOPED_LOCATOR');
+ let x=original;for(const k of record.locator.split('.')){assert(!['__proto__','constructor','prototype'].includes(k)&&x&&Object.hasOwn(x,k),'SCOPED_PATH');x=x[k];}
+ assert(hash(x)===hash(record.value),'SCOPED_VALUE');
+ const root=graph.roots.find(n=>n.id===record.rootId);
+ assert(root&&root.kind==='DIAGNOSTIC_SCOPED_SOURCE'&&hash([root.kind,root.payload,root.depends])===root.id&&hash(root.payload)===hash({...record,rootId:undefined}),'SCOPED_GRAPH_BINDING');
+ assert(root.depends.includes(event.eventRoot),'SCOPED_EVENT_ROOT');
+ if(record.horseId!==null){const r=event.rows.find(r=>r.nativeId===record.horseId);assert(r&&root.depends.includes(r.observations.no.evidenceId),'SCOPED_HORSE_ROOT');}
+ if(record.role==='INCIDENT'){exact(record.value,'kind affectedPhase officialDocumentId');assert(event.role==='HISTORICAL_RESULT'&&record.horseId!==null&&Object.values(record.value).every(x=>typeof x==='string'&&x.length),'INCIDENT_LITERAL');}
+ if(record.role==='GEOMETRY'){exact(record.value,'shapeId effectiveFrom effectiveTo surface distanceM');const a=epochMicros(record.value.effectiveFrom),b=epochMicros(record.value.effectiveTo),d=epochMicros(event.nativeRaceIdentity.dateJst+'T00:00:00+09:00');assert(record.horseId===null&&a!==null&&b!==null&&d!==null&&a<=d&&d<b&&record.value.shapeId&&record.value.surface===event.observations.surfaceLiteral?.value&&record.value.distanceM===event.observations.distanceM?.value,'GEOMETRY_EFFECTIVE');}
+ if(record.role==='CLASS_RULE'){exact(record.value,'fromEvent toEvent relation effectiveFrom effectiveTo ruleId');const a=epochMicros(record.value.effectiveFrom),b=epochMicros(record.value.effectiveTo);assert(record.horseId===null&&record.value.toEvent===record.eventId&&graph.events.some(e=>e.eventId===record.value.fromEvent&&e.role==='HISTORICAL_RESULT')&&event.role==='TARGET_CARD'&&['LOWER_COMPETITION_LEVEL','HIGHER_COMPETITION_LEVEL','SAME_LEVEL'].includes(record.value.relation)&&a!==null&&b!==null&&a<=cut&&cut<b,'CLASS_EFFECTIVE');}
+ if(record.role==='TRANSFER'){exact(record.value,'fromEvent toEvent kind');assert(record.horseId!==null&&event.role==='TARGET_CARD'&&record.value.toEvent===event.eventId&&graph.events.some(e=>e.eventId===record.value.fromEvent&&e.role==='HISTORICAL_RESULT'&&e.rows.some(r=>r.nativeId===record.horseId))&&typeof record.value.kind==='string'&&record.value.kind.length,'TRANSFER_BINDING');}
+ return deepFreeze(structuredClone(record));
+}
+// Future producer must supply separately admitted original source bytes and
+// exact record roots. Existing Work33 graph has no such source roles. Gate
+// remains shut before reading any extension. No arbitrary extra supplied by
+// computeNormalDiagnostic caller.
+export function dispatchScopedEye({graph,horse,history,current,comparisons,originals,records}){
+ assert(RELEASE!==null,'SCOPED_SOURCE_ADMISSION_NOT_INSTALLED');
+ const bound=records.map(r=>{assert(RELEASE.sourceDigests.includes(r.sourceDigest),'SCOPED_SOURCE_PIN');return verifyScopedRecord(r,graph,originals[r.sourceDigest]);});
+ const out={};
+ const geometry=bound.filter(r=>r.role==='GEOMETRY').map(r=>({event:r.eventId,shapeId:r.value.shapeId,effective:true,refs:[r.rootId]}));
+ if(geometry.some(r=>r.event===current.event))out.EYE08={geometries:geometry,refs:geometry.flatMap(r=>r.refs)};
+ const rule=bound.find(r=>r.role==='CLASS_RULE'&&r.eventId===current.event),transfer=bound.find(r=>r.role==='TRANSFER'&&r.horseId===horse&&r.eventId===current.event&&r.value.fromEvent===rule?.value.fromEvent);
+ if(rule&&transfer)out.EYE14={rule:{...rule.value,effective:true},transfer:{verified:true},currentRivals:comparisons.map(c=>c.rival),rivalRelations:comparisons.flatMap(c=>c.direct.map(d=>({rival:c.rival,event:d.event,order:d.order,refs:d.refs}))),refs:[rule.rootId,transfer.rootId]};
+ // Incident removal requires a separately verified scenario/response
+ // mechanism, not the absence of a reported incident. Remains held.
+ for(const e of Object.values(out)){deepFreeze(e);verified.add(e);}
+ return out;
+}
+export function scopedInputForNormal(){return null;} // Until actual limited release/producer graph supports scoped roles.
