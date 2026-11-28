@@ -5,6 +5,7 @@ import {sha} from './normal-pure-runtime.mjs';
 import {calculateReportedEvidence} from './normal-reported-evidence.mjs';
 import {evaluateEyeRules,recalculateEyeClaims} from './normal-eye-rules.mjs';
 import {classifyHistoricalField,recomputeConditionalRoutes} from './normal-eye-response.mjs';
+import {recomputePrimaryAnalysis} from './normal-primary-reanalysis.mjs';
 import {scopedInputForNormal,isVerifiedScopedEye} from './normal-eye-scoped.mjs';
 export const VERSION='REBORN2_NORMAL_CANDIDATE_0.2';
 const unique=a=>[...new Set(a)].sort(),finite=Number.isFinite;
@@ -38,6 +39,7 @@ export function analyzeNormalContext(packet,roster,base,{fixture=false,diagnosti
   }
  }
  const context=e=>Object.fromEntries(keys.map(k=>[k,v(e,k)]));
+ const classified=e=>classifyHistoricalField({declaredCount:v(e,'declaredCount'),starterCount:v(e,'starterCount'),rows:e.rows.map(q=>({horse:q.nativeId,status:v(q,'status'),finish:v(q,'finish')}))});
  // Provisional transfer family: same surface, exact distance, literal class.
  // Different going/venue/direction allowed only as explicit conditional
  // variation, not proof of class equivalence or causal aptitude. Unknown
@@ -59,15 +61,16 @@ export function analyzeNormalContext(packet,roster,base,{fixture=false,diagnosti
   const source=close([f.evidenceId]).map(id=>nodes.get(id)).filter(n=>n.kind.endsWith('_SOURCE_FIELD')&&n.payload.field===(Array.isArray(f.value)?'fixtureCheckpointRanks':'cornerPositionsLiteral'));
   const labels=source.filter(n=>{try{return JSON.parse(n.payload.root.rowPointer).unlabeledCorroboration!==true;}catch{return true;}}).map(n=>{try{const p=JSON.parse(n.payload.root.rowPointer);return Array.isArray(f.value)?p.fixtureCheckpointDistancesM:p.cornerLabels;}catch{return null;}});
   if(!labels.length||!labels.every(x=>Array.isArray(x)&&x.length===a.length&&x.every((n,i)=>Number.isInteger(n)&&n>=1&&(Array.isArray(f.value)||n<=4)&&(!i||n>x[i-1]))&&JSON.stringify(x)===JSON.stringify(labels[0])))return null;
-  const count=v(e,'declaredCount');if(!finite(count)||count<4||a.some(n=>n>count))return null;
-  return {positions:a,convention:(Array.isArray(f.value)?'FIXTURE_DISTANCE:':'CORNER:')+labels[0].join(','),role:a[0]<=3?'FORWARD':'OTHER',last:a.at(-1),refs:refs(f,o(e,'declaredCount'))};
+  const classification=diagnostic&&e.role==='HISTORICAL_RESULT'?classified(e):null;
+  const count=classification?classification.count:v(e,'declaredCount');if(!finite(count)||count<4||a.some(n=>n>count)||classification&&!classification.starters.includes(r.nativeId))return null;
+  return {positions:a,convention:(Array.isArray(f.value)?'FIXTURE_DISTANCE:':'CORNER:')+labels[0].join(','),role:a[0]<=3?'FORWARD':'OTHER',last:a.at(-1),refs:refs(f,o(e,'declaredCount'),classification?refs(o(e,'starterCount'),e.rows.map(q=>o(q,'status'))):[])};
  }
  const possible=roster.filter(h=>h.status!=='CANCELLED'&&h.status!=='EXCLUDED'),knownStatus=h=>v(row(card,h.horseId),'status')===h.status;
  const rosterBound=v(card,'declaredCount')===roster.length&&roster.every(h=>knownStatus(h)||h.status==='UNKNOWN');
  const profiles=new Map();
  const past=(e,h)=>{
-  const r=row(e,h);if(!r)return null;const c=compare(card,e),finish=v(r,'finish'),count=v(e,'declaredCount'),p=position(e,r);
-  const finishers=e.rows.filter(q=>finite(v(q,'finish'))),validFinish=finite(finish)&&finish>=1&&finite(count)&&finish<=count;
+  const r=row(e,h);if(!r)return null;const c=compare(card,e),finish=v(r,'finish'),count=diagnostic?classified(e).count:v(e,'declaredCount'),p=position(e,r);
+  const finishers=e.rows.filter(q=>finite(v(q,'finish'))),validFinish=finite(finish)&&finish>=1&&finite(count)&&finish<=count&&(!diagnostic||classified(e).rankBound&&classified(e).finishers.includes(h));
   const top3=validFinish&&count>3&&finishers.length>=4&&finish<=3;
   const nonplace=validFinish&&count>3&&finishers.length>=4&&finish>3;
   const rootRefs=refs(c.refs,o(r,'finish'),o(r,'no'),o(e,'declaredCount'),finishers.map(q=>o(q,'finish')),p?.refs);
@@ -92,7 +95,7 @@ export function analyzeNormalContext(packet,roster,base,{fixture=false,diagnosti
  // Unknown prior roles widen the range; compare fractions across field sizes.
  // No inference from chronological order within a date.
  function composition(z){
-  const e=z.e,rows=e.rows,count=v(e,'declaredCount'),subjectConvention=z.p?.convention;
+  const e=z.e,classification=diagnostic?classified(e):null,rows=classification?e.rows.filter(r=>classification.starters.includes(r.nativeId)):e.rows,count=classification?classification.count:v(e,'declaredCount'),subjectConvention=z.p?.convention;
   if(!subjectConvention||!Number.isInteger(count)||count!==rows.length||count<4)return {state:'HISTORICAL_FIELD_PROFILE_UNVERIFIED',range:null,refs:z.refs};
   const options=rows.map(r=>{
    const prior=hist.filter(q=>q.nativeRaceIdentity.dateJst<e.nativeRaceIdentity.dateJst&&compare(e,q).kind==='EXACT_REPORTED').map(q=>{const h=row(q,r.nativeId),p=h?position(q,h):null;return p?.convention===subjectConvention?p:null;}).filter(Boolean);
@@ -140,7 +143,8 @@ export function analyzeNormalContext(packet,roster,base,{fixture=false,diagnosti
     }
    }
    const all=[...direct,...common],s=all.some(q=>q.order==='SUPPORT'),c=all.some(q=>q.order==='COUNTER');
-   comparisons.push({rival:rival.horseId,state:s&&c?'MIXED':s?'SUPPORT':c?'COUNTER':'HELD',direct,common,refs:refs(all.map(q=>q.refs))});
+   const historicalState=s&&c?'MIXED':s?'SUPPORT':c?'COUNTER':'HELD';
+   comparisons.push({rival:rival.horseId,status:rival.status,state:rival.status!=='ACTIVE'?'HELD':historicalState,historicalState,direct,common,refs:refs(all.map(q=>q.refs),o(row(card,rival.horseId),'status'))});
   }
   // Opponent level witness: a later observed top3 against at least four
   // reported finishers in the same family. No global class rating.
@@ -233,7 +237,7 @@ export function analyzeNormalContext(packet,roster,base,{fixture=false,diagnosti
     if(!finite(z.count))missing.push('HISTORICAL_DECLARED_COUNT_UNVERIFIED');
     if(!z.validFinish)missing.push('FINISH_FIELD_NOT_BOUND');
     if(!z.p)missing.push(r.observations.cornerPositionsLiteral?.state==='CONFLICT'?'ORDINAL_CONFLICT':'ORDINAL_CONVENTION_OR_COUNT_UNBOUND');
-    const starterBound=Number.isInteger(z.count)&&e.rows.length===z.count&&e.rows.every(q=>['ACTIVE','CANCELLED','EXCLUDED'].includes(v(q,'status')));
+    const starterBound=diagnostic?classified(e).starterBound&&classified(e).rankBound:Number.isInteger(z.count)&&e.rows.length===z.count&&e.rows.every(q=>['ACTIVE','CANCELLED','EXCLUDED'].includes(v(q,'status')));
     if(!starterBound)missing.push('HISTORICAL_STARTER_CLASSIFICATION_UNVERIFIED');
     if(!comparable(z.c))missing.push('CONTEXT_NOT_COMPARABLE');
     const conflict=r.observations.cornerPositionsLiteral?.state==='CONFLICT'?r.observations.cornerPositionsLiteral.evidenceId:null;
@@ -283,10 +287,9 @@ export function analyzeNormalContext(packet,roster,base,{fixture=false,diagnosti
   // Codex24: evaluate the same immutable admitted graph in both sides.
   // Only the ON side performs EYE discovery and reanalysis. The reviewed
   // strict grading policy remains unchanged; no advisory path promotion.
-  let eyeRuleReview=null,conditionalResponse=null;
+  let eyeRuleReview=null,conditionalResponse=null,primary=null,baselineSnapshot=null;
   if(diagnostic){
    const current={event:card.eventId,venue:card.nativeRaceIdentity.venueId,context:context(card),refs:refs(card.eventRoot,keys.map(k=>o(card,k)),o(card,'declaredCount'),fieldRefs)};
-   const classified=e=>classifyHistoricalField({declaredCount:v(e,'declaredCount'),starterCount:v(e,'starterCount'),rows:e.rows.map(q=>({horse:q.nativeId,status:v(q,'status'),finish:v(q,'finish')}))});
    const completed=e=>classified(e).starterBound&&classified(e).rankBound;
    const millis=x=>{if(typeof x!=='string')return null;const m=/^(\d+):(\d\d)\.(\d{3})$/.exec(x);return m?+m[1]*60000+ +m[2]*1000+ +m[3]:null;};
    const pastProfile=e=>{
@@ -327,7 +330,10 @@ export function analyzeNormalContext(packet,roster,base,{fixture=false,diagnosti
     eyeRuleReview=recalculateEyeClaims({rules,history:rows,current,field:fieldInput,horse,paths,comparisons,sourceGroups,rosterBound,refs,emit:scopedEmit,items,extra});
     conditionalResponse=eyeRuleReview.response;
    }else conditionalResponse=recomputeConditionalRoutes({field:fieldInput,horse,claims:[],baseline:paths,rosterBound,comparisons,currentHolds:keys.filter(k=>current.context[k]==null).map(k=>'CURRENT_MISSING_'+k)});
+   baselineSnapshot={axes:integratedDecision?.axes??axes,winPaths,placePaths,counterPaths,routeItems:['RANK99','RANK100'].map(id=>({id,...items.get(id),findings:[...items.get(id).findings]}))};
+   primary=recomputePrimaryAnalysis({horse,field:fieldInput,history:rows,current,claims:eyeRuleReview?.claims??[],items,comparisons,baseline:paths,rosterBound,currentHolds:integratedDecision?.currentHolds??keys.filter(k=>current.context[k]==null).map(k=>'CURRENT_MISSING_'+k),close,refs,emit});
    if(integratedDecision){
+    integratedDecision.primaryResearch=primary;
     integratedDecision.conditionalResponse=conditionalResponse;
     integratedDecision.eyeRuleReview=eyeRuleReview;
     if(eyeRuleReview){
@@ -355,7 +361,8 @@ export function analyzeNormalContext(packet,roster,base,{fixture=false,diagnosti
   // A/B are conditional and may coexist with unknown other horses; S needs
   // both reviewed role modes and no unresolved rival. None is formal.
 
-  return {...old,candidateGrade:grade,decisionReason:reason,formalGrade:null,axes:integratedDecision?.axes??axes,items:[...items.values()],winPaths,placePaths,counterPaths,feedback,eyeRuleReview,reportedEvidence,comparisons,currentAbility:{state:winPaths.length||placePaths.length?'CONDITIONAL_REPORTED_PERFORMANCE_SUPPORT':'HELD',applicability:integratedDecision?{state:integratedDecision.routes.some(q=>q.gradeEligible)?'STRICT_PATH_LINKED':'HELD',currentHolds:integratedDecision.currentHolds,routes:integratedDecision.routes,field:integratedDecision.field,relative:integratedDecision.relative}:null,scope:'NOT_OBSERVED_CURRENT_ABILITY',eyeReanalysis:eyeRuleReview?.returned??[],conditionalResponse,supportedScenarios:unique([...winPaths,...placePaths].map(p=>p.scenario)),unresolvedRivals:unresolved,unknownComparisons,matchedHistory:usable.map(report)},decisionEvidence:{refs:close(refs(fieldRefs,axes.map(a=>a.refs),paths.map(p=>p.refs),integratedDecision?.refs)),integratedDecision,allCompared,allAhead,sameRaceThreeAhead,exactAnchor,unresolved,unknownComparisons,winPeerSupport,placePeerSupport,peerSupport:peerSupports,peerCounter:peerCounters,eyeEnabled,formal:false}};
+  if(primary&&integratedDecision){integratedDecision.baselineAxes=integratedDecision.axes;integratedDecision.baselineRoutes=integratedDecision.routes;integratedDecision.axes=primary.axes;integratedDecision.routes=primary.routes;integratedDecision.refs=close(refs(integratedDecision.refs,primary.routes.map(p=>p.refs),primary.axes.map(a=>a.refs)));}
+  return {...old,candidateGrade:primary?'UNASSESSED':grade,decisionReason:primary?'RESEARCH_PRIMARY_RECOMPUTED_STAGE2_NOT_APPROVED':reason,baselineDiagnosticGrade:primary?{grade,reason,formal:false}:null,baselineSnapshot,formalGrade:null,axes:primary?.axes??integratedDecision?.axes??axes,items:[...items.values()],winPaths:primary?.winPaths??winPaths,placePaths:primary?.placePaths??placePaths,counterPaths:primary?.counterPaths??counterPaths,feedback,eyeRuleReview,reportedEvidence,comparisons,currentAbility:{state:primary?.currentAbility??(winPaths.length||placePaths.length?'CONDITIONAL_REPORTED_PERFORMANCE_SUPPORT':'HELD'),applicability:integratedDecision?{state:integratedDecision.routes.some(q=>q.gradeEligible)?'STRICT_PATH_LINKED':'HELD',currentHolds:integratedDecision.currentHolds,routes:integratedDecision.routes,field:integratedDecision.field,relative:integratedDecision.relative}:null,scope:'NOT_OBSERVED_CURRENT_ABILITY',eyeReanalysis:eyeRuleReview?.returned??[],conditionalResponse,supportedScenarios:unique([...(primary?.winPaths??winPaths),...(primary?.placePaths??placePaths)].map(p=>p.scenario)),unresolvedRivals:unresolved,unknownComparisons,matchedHistory:usable.map(report)},decisionEvidence:{refs:close(refs(fieldRefs,axes.map(a=>a.refs),paths.map(p=>p.refs),integratedDecision?.refs)),integratedDecision,allCompared,allAhead,sameRaceThreeAhead,exactAnchor,unresolved,unknownComparisons,winPeerSupport,placePeerSupport,peerSupport:peerSupports,peerCounter:peerCounters,eyeEnabled,formal:false}};
  });
  return {...base,schema:VERSION,field:{...base.field,rosterBound,roleOptions:field,forwardCandidateRange:[forwardMin,forwardMax],actualRolePossibilityRange,unresolved,reviewedRoleScenarios:scenarios,scenarioCoverage:'TWO_CONDITIONAL_SUBJECT_MODES_NOT_EXHAUSTIVE'},runners:result,eyeEnabled,formal:false};
 }
