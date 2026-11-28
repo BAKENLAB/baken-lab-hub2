@@ -161,10 +161,11 @@ export function analyzeNormalContext(packet,roster,base,{fixture=false,diagnosti
      const recoverySuccess=related.filter(z=>z.top3&&z.finish<z.p.last);
      if(mode==='LATE_ORDINAL_RECOVERY'&&!distinct(recoverySuccess))continue;
      const evidence=refs(fieldRefs,related.map(z=>z.refs));
-     let eyeId=null;
+     let eyeId=null,commonFindingId=null;
      if(mode==='LATE_ORDINAL_RECOVERY'){
       const f=emit('EYE03','REPEATED_ORDINAL_RECOVERY_WITH_COUNTERS',{scenario:scenario.id,convention,success:recoverySuccess.map(report),all:related.map(report)},evidence,['NO_ACCELERATION_OR_CAUSAL_LOAD']);eyeId=f.id;
       const q=emit('RANK74','EYE03_ADDS_RECOVERY_RESPONSE_MODE',{scenario:scenario.id,convention,eyeId,events:related.map(report)},evidence,['CONDITIONAL_NOT_ACTUAL_PACE'],'CONDITIONAL_HYPOTHESIS');
+      commonFindingId=q.id;
       feedback.push({eye:'EYE03',target:'RANK74',findingId:q.id,eyeId,scenario:scenario.id,mode,refs:q.refs});
      }
      for(const kind of ['WIN','PLACE']){
@@ -177,7 +178,7 @@ export function analyzeNormalContext(packet,roster,base,{fixture=false,diagnosti
       // Variation transfer requires a current exact anchor; a change in
       // venue/going/direction alone is not grounds for positive grade.
       const pathState=distinct(support)&&hasAnchor?(counter.length?'MIXED':'SUPPORT'):distinct(counter)&&!support.length?'COUNTER':'HELD';
-      paths.push({kind,scenario:scenario.id,mode,convention,state:pathState,events:support.map(report),counter:counter.map(report),eyeId,unknownRivals:unresolved,fieldProfileComparisons:assessed.map(q=>({event:q.z.event,...q.composition})),refs:close(refs(evidence,assessed.map(q=>q.composition.refs))),scope:'CONDITIONAL_SIMILAR_ORDINAL_RESPONSE_NOT_SAME_LEADER'});
+      paths.push({kind,scenario:scenario.id,mode,convention,state:pathState,events:support.map(report),counter:counter.map(report),eyeId,commonFindingId,unknownRivals:unresolved,fieldProfileComparisons:assessed.map(q=>({event:q.z.event,...q.composition})),refs:close(refs(evidence,assessed.map(q=>q.composition.refs))),scope:'CONDITIONAL_SIMILAR_ORDINAL_RESPONSE_NOT_SAME_LEADER'});
      }
     }
    }
@@ -253,7 +254,7 @@ export function analyzeNormalContext(packet,roster,base,{fixture=false,diagnosti
     const ds=unique(direct.map(d=>d.event+'|'+d.rival+'|'+d.order));
     const cs=unique(common.map(d=>JSON.stringify([d.events,d.rival,d.peer,d.order])));
     const orders=[...direct,...common].map(d=>d.order),support=orders.includes('SUPPORT'),counter=orders.includes('COUNTER');
-    return {rival:q.horseId,strictState:strict?.state??'HELD',reportedState:support&&counter?'MIXED':support?'SUPPORT':counter?'COUNTER':orders.length?'NEUTRAL':'HELD',directRelations:ds,commonRelations:cs,refs:close(refs(strict?.refs,direct.map(d=>d.refs),reportedAxis.C.refs))};
+    return {rival:q.horseId,strictState:strict?.state??'HELD',reportedState:support&&counter?'MIXED':support?'SUPPORT':counter?'COUNTER':orders.length?'NEUTRAL':'HELD',directRelations:ds,commonRelations:cs,refs:close(refs(strict?.refs,direct.map(d=>d.refs),common.map(d=>d.refs)))};
    });
    const currentFieldRefs=close(refs(fieldRefs,rosterWitnesses.map(n=>n.id),observedField.map(z=>z.refs)));
    const proposed=[];
@@ -267,7 +268,7 @@ export function analyzeNormalContext(packet,roster,base,{fixture=false,diagnosti
      const support=evidenceFor(sourceSupport),counter=evidenceFor(sourceCounter);
      if(!support.length&&!counter.length)continue;
      const eligibleSupport=support.filter(z=>!z.holds.length),eligibleCounter=counter.filter(z=>!z.holds.length);
-     const existing=(kind==='WIN'?winPaths:placePaths).filter(p=>role?p.scenario==='ORDINAL_'+role:p.mode==='LATE_ORDINAL_RECOVERY');
+     const existing=(kind==='WIN'?winPaths:placePaths).filter(p=>role?p.scenario==='ORDINAL_'+role&&p.mode!=='LATE_ORDINAL_RECOVERY':p.mode==='LATE_ORDINAL_RECOVERY');
      const hasStrict=existing.some(p=>p.events.some(z=>eligibleSupport.some(q=>q.event===z.event)));
      const holds=unique([...currentHolds,...(support.length&&eligibleSupport.length<2?['REPEATED_ELIGIBLE_SUPPORT_NOT_ESTABLISHED']:[]),...(!hasStrict?['NO_MATCHING_STRICT_CURRENT_PATH']:[]),...(!ownProfile?.roles.length?['SUBJECT_ROLE_NOT_ESTABLISHED']:[])]);
      proposed.push({kind,mode:response.mode,state:hasStrict&&!holds.length?'STRICT_PATH_LINKED':support.length?'HISTORICAL_SUPPORT_CURRENT_HELD':'HISTORICAL_COUNTER_CURRENT_HELD',support,counter,eligibleSupport:eligibleSupport.map(z=>z.event),eligibleCounter:eligibleCounter.map(z=>z.event),holds,field:relevantField,actualForwardRange:[0,possible.length],reportedForwardCandidates:observedField.filter(q=>q.roles.includes('FORWARD')).map(q=>q.horse),refs:close(refs(response.refs,currentFieldRefs,support.map(z=>z.refs),counter.map(z=>z.refs))),gradeEligible:hasStrict&&!holds.length});
