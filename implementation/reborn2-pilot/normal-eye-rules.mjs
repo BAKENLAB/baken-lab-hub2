@@ -9,6 +9,15 @@ const contextKeys=['surfaceLiteral','distanceM','goingLiteral','directionLiteral
 const same=(a,b,except=[])=>contextKeys.filter(k=>!except.includes(k)).every(k=>a.context[k]!=null&&a.context[k]===b.context[k])&&(except.includes('venue')||a.venue===b.venue);
 const complete=z=>Number.isInteger(z.count)&&z.count>=4&&z.starterBound===true&&Number.isInteger(z.finish)&&z.finish>=1&&z.finish<=z.count;
 const top=z=>complete(z)&&z.finish<=3;
+// BOUND is an abstract checkpoint-grid token used by detached original
+// controls only. Actual NORMAL extractor emits CORNER:<explicit labels>.
+export function checkpointGrid(z){
+ if(!complete(z)||!Array.isArray(z.positions)||z.positions.length<2||z.positions.length>4||z.positions.some(n=>!Number.isInteger(n)||n<1||n>z.count))return null;
+ if(z.convention==='BOUND')return 'DETACHED_BOUND:'+z.positions.length;
+ if(typeof z.convention!=='string'||!/^CORNER:[1-4](?:,[1-4]){1,3}$/.test(z.convention))return null;
+ const labels=z.convention.slice(7).split(',').map(Number);
+ return labels.length===z.positions.length&&labels.every((n,i)=>!i||n>labels[i-1])?z.convention:null;
+}
 const result=(support,counter,holds=[])=>({support,counter,holds:uniq(holds)});
 const comparePairs=(rows,eligible,measure)=>{
  const s=[],c=[];for(const a of rows)for(const b of rows){if(a.date<=b.date||!eligible(a,b))continue;const direction=measure(a,b);if(direction===null||direction===0)continue;const q={newer:a.event,older:b.event,detail:direction.detail,refs:uniq([...a.refs,...b.refs])};(direction.sign>0?s:c).push(q);}
@@ -66,14 +75,17 @@ export function evaluateEyeRules({history,current,field,horse,extra=null}){
  // than the horse's own earlier better finish, not an arbitrary close-loss threshold.
  out.EYE01=comparePairs(H,(a,b)=>eligible(a,b)&&a.finish>b.finish&&finite(a.gap)&&finite(b.gap),(a,b)=>a.gap===b.gap?null:pair(a,b,{finish:[b.finish,a.finish],winnerGapMs:[b.gap,a.gap]},b.gap-a.gap));
  out.EYE02=result([],[],[]);for(const z of H){if(!complete(z)||!z.sectionRank||z.finish===1)continue;const [lo,hi]=z.sectionRank;if(hi<z.finish)out.EYE02.support.push(rowEvidence(z,{finish:z.finish,sectionRank:z.sectionRank}));else if(lo>=z.finish)out.EYE02.counter.push(rowEvidence(z,{finish:z.finish,sectionRank:z.sectionRank}));}
- out.EYE03=result([],[],[]);for(const z of H){if(!complete(z)||!z.positions||!z.positions.some((n,i)=>i>0&&n>z.positions[0]))continue;const recovered=z.finish<Math.max(...z.positions);(recovered?out.EYE03.support:out.EYE03.counter).push(rowEvidence(z,{positions:z.positions,finish:z.finish,convention:z.convention,role:z.role}));}
+ out.EYE03=result([],[],[]);for(const z of H){if(!checkpointGrid(z)||!z.positions.some((n,i)=>i>0&&n>z.positions[0]))continue;const recovered=z.finish<Math.max(...z.positions);(recovered?out.EYE03.support:out.EYE03.counter).push(rowEvidence(z,{positions:z.positions,finish:z.finish,convention:z.convention,role:z.role}));}
  out.EYE04=result([],[],[]);out.EYE05=result([],[],[]);
+ const peerWitnesses=new Map();
  for(const z of H)for(const p of z.opponents??[]){
   if(!p.later?.length)continue;
   for(const l of p.later){if(!l.comparable||!l.complete)continue;
    const q={events:[z.event,l.event],detail:{peer:p.horse,ownFinish:z.finish,peerFinish:p.finish,laterFinish:l.finish},refs:uniq([...z.refs,...p.refs,...l.refs])};
    // Later success is an opponent result, not a proof of today's superiority.
-   (l.finish<=3?out.EYE05.support:out.EYE05.counter).push(q);
+   const key=JSON.stringify([horse,z.event,p.horse,l.event]);
+   const entry=peerWitnesses.get(key)??new Map(),signature=JSON.stringify(q.detail),prior=entry.get(signature);
+   entry.set(signature,prior?{...prior,refs:uniq([...prior.refs,...q.refs])}:q);peerWitnesses.set(key,entry);
    if(complete(z)&&z.finish>p.finish&&finite(z.gap)&&p.winner===true){
     // Relative closeness against a documented later performer compared
     // with this subject's other exact-context losses.
@@ -83,6 +95,15 @@ export function evaluateEyeRules({history,current,field,horse,extra=null}){
    }
   }
  }
+ for(const [key,versions] of peerWitnesses){
+  if(versions.size!==1){out.EYE05.holds.push('CONFLICTING_LOGICAL_PEER_WITNESS:'+key);continue;}
+  const q=[...versions.values()][0];
+  (q.detail.laterFinish<=3?out.EYE05.support:out.EYE05.counter).push(q);
+ }
+ // A conflicting peer cannot become a positive EYE04 premise either.
+ const conflictPeers=new Set([...peerWitnesses].filter(([,v])=>v.size!==1).map(([k])=>k));
+ for(const k of ['support','counter'])out.EYE04[k]=out.EYE04[k].filter(q=>!conflictPeers.has(JSON.stringify([horse,q.events[0],q.detail.peer,q.events[2]])));
+ if(conflictPeers.size)out.EYE04.holds.push('CONFLICTING_PEER_WITNESS_HELD');
  out.EYE06=evaluateScopedEye({eye:'EYE06',history:H,current,extra});
  out.EYE07=result([],[],[]);
  if(latest&&!same(latest,current)&&contextKeys.every(k=>latest.context[k]!=null&&current.context[k]!=null)){
@@ -111,7 +132,7 @@ export function evaluateEyeRules({history,current,field,horse,extra=null}){
    if(similar(sameNow,as)&&less(as,bs))add('EYE11',{current:sameNow,matched:as,alternative:bs},[...sameNow.refs,...as.refs,...bs.refs]);
    const x=sandwich(field,horse),y=sandwich(a.profile,horse),z=sandwich(b.profile,horse);
    if(x?.value===true&&y?.value===true&&z?.value===false)add('EYE10',{adjacentForward:true,alternative:false},[...x.refs,...y.refs,...z.refs]);
-   if(similar(now,ap)&&['LESS','MORE'].includes(intervalRelation(now,bp))&&a.positions&&b.positions&&a.convention===b.convention&&a.positions.length===b.positions.length){
+   if(similar(now,ap)&&['LESS','MORE'].includes(intervalRelation(now,bp))&&checkpointGrid(a)&&checkpointGrid(a)===checkpointGrid(b)){
     const improvement=a.positions[0]*b.count<b.positions[0]*a.count&&a.positions.at(-1)*b.count<b.positions.at(-1)*a.count;
     const deterioration=a.positions[0]*b.count>b.positions[0]*a.count&&a.positions.at(-1)*b.count>b.positions.at(-1)*a.count;
     if(improvement||deterioration){const q=edge(a,b,{scenario:'ORDINAL_'+role,positionImproved:improvement,matched:a.positions,alternative:b.positions,finish:[a.finish,b.finish]});q.refs=uniq([...q.refs,...now.refs,...ap.refs,...(bp?.refs??[])]);(improvement&&a.finish*b.count<b.finish*a.count?out.EYE12.support:out.EYE12.counter).push(q);}
@@ -154,6 +175,7 @@ export function recalculateEyeClaims({rules,history,current,field,horse,paths,co
    // An unknown or losing rival is not a universal place veto. Retain
    // comparison uncertainty, strict route prerequisites decide viability.
    if(rivals.some(c=>c.state==='HELD'))holds.push('RIVAL_RELATION_UNRESOLVED');
+   if(field.some(x=>x.horse!==horse&&!['ACTIVE','CANCELLED','EXCLUDED'].includes(x.status)))holds.push('CURRENT_RIVAL_STATUS_UNRESOLVED');
    return {events,detail:q.detail,scenario,conditionRefs:q.conditionRefs??[],responseRefs:q.responseRefs??[],responseEvents:q.responseEvents??[],applicable:responseApplicable.map(z=>z.event),routes:positive.map(p=>({kind:p.kind,scenario:p.scenario,mode:p.mode,refs:p.refs})),counterRoutes:counter.map(p=>({kind:p.kind,scenario:p.scenario,mode:p.mode,refs:p.refs})),relatedCounters:relevantCounters,rivals,holds:uniq(holds),refs:refs(q.refs,current.refs,responseApplicable.map(z=>z.refs),relevant.map(p=>p.refs),relevantCounters.map(c=>c.refs),rivals.map(c=>c.refs)),state:holds.length?'CURRENT_EFFECT_HELD':'CONDITIONAL_CANDIDATE_NOT_CERTIFIED'};
    });
   });
