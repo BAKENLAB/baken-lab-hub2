@@ -72,10 +72,10 @@ const roles=['OTHER','FORWARD'],ds=['L','R','X'].map(horse=>({horse,roles})),cho
 let oracle={cases:0,sat:0,unsat:0,mismatch:0,first:null};
 for(const a of sets)for(const b of sets)for(const c of sets){const cs=[{a:'L',b:'R',allowed:a},{a:'R',b:'X',allowed:b},{a:'L',b:'X',allowed:c}];const expected=Array.from({length:8},(_,n)=>Object.fromEntries(ds.map((d,i)=>[d.horse,roles[(n>>i)&1]]))).some(x=>cs.every(q=>q.allowed.some(([i,j])=>x[q.a]===i&&x[q.b]===j)));let result;try{result=solve({domains:ds,constraints:cs});}catch(e){result={state:e.message}}const actual=result.state==='SATISFIABLE_OBSERVED_ROLE_HYPOTHESIS';const valid=actual?cs.every(q=>q.allowed.some(([i,j])=>result.assignment.find(x=>x.horse===q.a).role===i&&result.assignment.find(x=>x.horse===q.b).role===j)):result.state==='INCOMPATIBLE_OBSERVED_ROLE_HYPOTHESIS';oracle.cases++;oracle[expected?'sat':'unsat']++;if(expected!==actual||!valid){oracle.mismatch++;oracle.first??={cs,expected,result}}}
 console.log('TEST16_ORACLE '+JSON.stringify(oracle));t('role-solver-exhaustive-oracle',()=>oracle.mismatch,0);
-const peer=(finish,extra={})=>({horse:'PEER',finish:1,winner:true,refs:['peer'],count:8,starterBound:true,status:'FINISHED',later:[{event:'LATER',comparable:true,complete:true,finish,refs:['later'],count:8,starterBound:true,status:'FINISHED',...extra}]});
+const peerTyped=(finish,extra={})=>({horse:'PEER',finish:1,winner:true,refs:['peer'],count:8,starterBound:true,status:'FINISHED',later:[{event:'LATER',comparable:true,complete:true,finish,refs:['later'],count:8,starterBound:true,status:'FINISHED',...extra}]});
 const peerCheck=p=>run([{...A,opponents:[p]}]).EYE05.support.length;
-t('peer-valid-positive',()=>peerCheck(peer(2)),1);
-t('peer-later-DNF',()=>peerCheck(peer(2,{status:'DID_NOT_FINISH'})),0);
-t('peer-later-over-count',()=>peerCheck(peer(2,{count:1})),0);
-t('peer-prior-DNF',()=>peerCheck({...peer(2),status:'DID_NOT_FINISH'}),0);
+t('peer-valid-positive',()=>peerCheck(peerTyped(2)),1);
+t('peer-later-DNF',()=>peerCheck(peerTyped(2,{status:'DID_NOT_FINISH'})),0);
+t('peer-later-over-count',()=>peerCheck(peerTyped(2,{count:1})),0);
+t('peer-prior-DNF',()=>peerCheck({...peerTyped(2),status:'DID_NOT_FINISH'}),0);
 console.log('TEST16_SUMMARY '+JSON.stringify({total:tests.length,match:tests.filter(x=>x.pass).length,mismatch:tests.filter(x=>!x.pass).length}));
