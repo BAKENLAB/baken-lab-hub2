@@ -26,7 +26,7 @@ export function inspectWork39CommonV2(x){
  const c=x.cutoff;exact(c,'at startLower uncertaintyMicros');
  const cut=time(c.at),start=time(c.startLower),post=time(r.scheduledPost);assert(cut+uncertainty(c.uncertaintyMicros)<start&&start<=post,'CUTOFF_ORDER');
  const held=new Set(['SOURCE_RIGHTS_NOT_ESTABLISHED','ORIGINAL_BYTES_NOT_AUTHENTICATED','INDEPENDENT_ROSTER_NOT_ESTABLISHED','CORRECTION_STREAM_NOT_CERTIFIED','PROVIDER_ID_NOT_AUTHENTICATED']);
- function chronology(p,u,a){const at=time(a);if(p===null||u===null){held.add('SOURCE_PUBLICATION_OR_UPDATE_TIME_UNKNOWN');return at;}assert(time(p)<=time(u)&&time(u)<=at,'SOURCE_CHRONOLOGY');return at;}
+ function chronology(p,u,a){const at=time(a);const pt=p===null?null:time(p),ut=u===null?null:time(u);assert((pt===null||pt<=at)&&(ut===null||ut<=at)&&(pt===null||ut===null||pt<=ut),'SOURCE_CHRONOLOGY');if(pt===null||ut===null)held.add('SOURCE_PUBLICATION_OR_UPDATE_TIME_UNKNOWN');return at;}
  const revisionTime=chronology(r.publishedAt,r.updatedAt,r.capturedAt);assert(revisionTime<=cut,'REVISION_AFTER_CUTOFF');
  const docs=new Map();assert(Array.isArray(x.documents)&&x.documents.length>0,'DOCUMENTS');
  for(const d of x.documents){
