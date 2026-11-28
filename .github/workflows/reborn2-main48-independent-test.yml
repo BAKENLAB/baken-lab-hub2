@@ -1,18 +1,14 @@
-name: REBORN2 NORMAL Test08 independent
+name: REBORN2 Test10 bounded technical native verification
 on:
   pull_request:
     branches: [research/reborn2-main48-test-ci-base]
 permissions:
   contents: read
 jobs:
-  operator:
+  codex19-native:
     if: github.head_ref == 'research/reborn2-independent-main48-final-test' && github.event.pull_request.head.repo.full_name == github.repository
-    strategy:
-      fail-fast: false
-      matrix:
-        pin: [fcafbbc9e29efd36bb82906c93fac2f29aecdd7d, 3e5ef7a73d0834d6e929bffcc6de05a9caeb449f]
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -20,26 +16,26 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '22.16.0'
       - uses: actions/checkout@v4
         with:
-          ref: ${{ matrix.pin }}
-          path: fixed-normal
-          fetch-depth: 0
+          ref: 05451a088b83b850dbd8cbc6d4c82e8dd78be5a7
+          path: fixed-codex19
           persist-credentials: false
-      - name: Test08 operator fixed independent
+      - name: Native lock and module technical verification only
         shell: bash
         run: |
-          git rev-parse HEAD
-          node --version
+          set -e
+          git -C fixed-codex19 rev-parse HEAD
+          test "$(git -C fixed-codex19 rev-parse HEAD)" = 05451a088b83b850dbd8cbc6d4c82e8dd78be5a7
           set +e
-          node --max-old-space-size=4096 research/reborn2-independent-tests/probe-normal-test08-operator.mjs fixed-normal ${{ matrix.pin }} > "$RUNNER_TEMP/operator.log" 2>&1
+          node --permission --allow-fs-read="$PWD/research/reborn2-independent-tests" --allow-fs-read="$PWD/fixed-codex19" --allow-fs-read="$(command -v node)" --allow-fs-read=/lib/x86_64-linux-gnu --allow-fs-read=/lib64 research/reborn2-independent-tests/probe-test10-native-lock.mjs "$PWD/fixed-codex19" > "$RUNNER_TEMP/test10.log" 2>&1
           rc=$?
-          cat "$RUNNER_TEMP/operator.log"
-          echo "TEST08_EXIT=$rc"
+          cat "$RUNNER_TEMP/test10.log"
+          echo TEST10_EXIT=$rc
           exit "$rc"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: reborn2-test08-operator-${{ matrix.pin }}
-          path: ${{ runner.temp }}/operator.log
+          name: test10-codex19-technical-only
+          path: ${{ runner.temp }}/test10.log
