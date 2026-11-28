@@ -1,0 +1,21 @@
+{
+  "schema": "WORK41_CODEX26_INTERFACE_DELTA_1",
+  "node": "v22.16.0",
+  "lockedSubset": 8,
+  "checks": [
+    "fixed_contract_v5",
+    "v2_schema_only_held",
+    "work40_raw_observation_unrecognized_held",
+    "scoped_candidate_unrecognized_held",
+    "all_five_roles_still_required",
+    "no_approved_release",
+    "scoped_no_release",
+    "scoped_dispatch_refused"
+  ],
+  "passed": 8,
+  "actualCardInputs": 0,
+  "actualScopedRecords": 0,
+  "actualRaceInvocations": 0,
+  "formalAdmission": false,
+  "sourceRightsEstablished": false
+}
