@@ -111,7 +111,18 @@ function graph(s,mode){
   const explicit=(ev,q)=>{const f=q.observations.cornerPositionsLiteral;if(!f)return false;const n=roots.get(f.evidenceId);return f.state==='CONFLICT'||n?.depends.some(id=>{const x=roots.get(id);return x?.kind==='DIAGNOSTIC_SOURCE_FIELD'&&Array.isArray(JSON.parse(x.payload.root.rowPointer).cornerLabels);});};
   const followupRows=b.rows.filter(q=>explicit(b,q));
   const priorOK=priorCorner&&(priorCorner.state==='CONFLICT'||explicit(a,r));
-  if(!priorOK||!followupRows.length||z.strictSameSubjectWitness===true&&!followupRows.some(q=>q.nativeId===h.horseId)){held.push({event:a.eventId,horse:h.horseId,reason:'PEER_CORNER_LINEAGE_HELD'});continue;}
+  if(!priorOK||!followupRows.length||z.strictSameSubjectWitness===true&&!followupRows.some(q=>q.nativeId===h.horseId)){
+   // The preceding typed Stage1 guard and exact input pin bind the peer
+   // result locators and chronology. Do not discard that historical
+   // relation merely because a separate tactical checkpoint claim fails.
+   const pr=add('PEER_SOURCE_FIELD',{eventId:a.eventId,horseId:z.peerId,field:'finish',value:z.priorFinish,root:z.root},[a.eventRoot]);
+   const fr=add('PEER_SOURCE_FIELD',{eventId:b.eventId,horseId:z.peerId,field:'finish',value:z.followupFinish,root:z.root},[b.eventRoot]);
+   const deps=[pr,fr,f.evidenceId,r.observations.no.evidenceId];
+   if(priorCorner?.evidenceId)deps.push(priorCorner.evidenceId);
+   deps.push(...followupRows.flatMap(q=>[q.observations.no.evidenceId,q.observations.cornerPositionsLiteral.evidenceId]));
+   add('HISTORICAL_PEER_FINISH_WITNESS',{eventId:a.eventId,followupEventId:b.eventId,horseId:h.horseId,peerId:z.peerId,subjectFinish:f.value,peerPriorFinish:z.priorFinish,peerFollowupFinish:z.followupFinish,scope:'HISTORICAL_REPORTED_FINISH_ONLY_NO_TACTICAL_OR_GRADE_EFFECT',sourceIndex:z.root.index},deps);
+   held.push({event:a.eventId,horse:h.horseId,reason:'PEER_TACTICAL_CORNER_LINEAGE_HELD'});continue;
+  }
   const pr=add('PEER_SOURCE_FIELD',{eventId:a.eventId,horseId:z.peerId,field:'finish',value:z.priorFinish,root:z.root},[a.eventRoot]);
   const fr=add('PEER_SOURCE_FIELD',{eventId:b.eventId,horseId:z.peerId,field:'finish',value:z.followupFinish,root:z.root},[b.eventRoot]);
   add('PEER_FOLLOWUP_WITNESS',{eventId:a.eventId,followupEventId:b.eventId,horseId:h.horseId,peerId:z.peerId,subjectFinish:f.value,peerPriorFinish:z.priorFinish,peerFollowupFinish:z.followupFinish,strictSameSubjectWitness:z.strictSameSubjectWitness??null,ordinalConflictInPriorWitness:!!z.ordinalConflictInPriorWitness||r.observations.cornerPositionsLiteral?.state==='CONFLICT',sourceIndex:z.root.index,scope:'REPORTED_PEER_HISTORY_NOT_CLASS_CERTIFIED'},[pr,fr,f.evidenceId,r.observations.no.evidenceId,priorCorner.evidenceId,...followupRows.flatMap(q=>[q.observations.no.evidenceId,q.observations.cornerPositionsLiteral.evidenceId])]);
