@@ -1,0 +1,1441 @@
+{
+  "schema": "WORK29_CANDIDATE_COVERAGE_AUDIT_1",
+  "receipt_sha256": "7e5a47ce71dc3fd9ee60870e4aef2c434f2426a73e02957e6001ba35d7ce7c38",
+  "subjects": 31,
+  "items": 115,
+  "slots": 3565,
+  "counts": {
+    "PARTIAL_CANDIDATE": 1308,
+    "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 638,
+    "NO_REQUIRED_KEY": 1154,
+    "DIRECT_LIMIT": 465
+  },
+  "formal_admitted": 0,
+  "scopes": {
+    "佐賀 5R 2026-11-28": {
+      "slots": 805,
+      "counts": {
+        "PARTIAL_CANDIDATE": 324,
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 211,
+        "NO_REQUIRED_KEY": 165,
+        "DIRECT_LIMIT": 105
+      }
+    },
+    "佐賀 8R 2026-11-22": {
+      "slots": 1380,
+      "counts": {
+        "NO_REQUIRED_KEY": 582,
+        "PARTIAL_CANDIDATE": 480,
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 138,
+        "DIRECT_LIMIT": 180
+      }
+    },
+    "東京 9R 2026-11-23": {
+      "slots": 1380,
+      "counts": {
+        "PARTIAL_CANDIDATE": 504,
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 289,
+        "NO_REQUIRED_KEY": 407,
+        "DIRECT_LIMIT": 180
+      }
+    }
+  },
+  "per_item": {
+    "01": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 22,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missing_key_incidences": {
+        "field_identity": 31,
+        "surface": 11,
+        "classLiteral": 11,
+        "finish": 9,
+        "clock": 9,
+        "reportedWinnerGap": 24,
+        "final600": 9,
+        "distance": 9,
+        "going": 9
+      },
+      "formal": 0
+    },
+    "02": {
+      "counts": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 22,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missing_key_incidences": {
+        "finish": 9,
+        "date": 9
+      },
+      "formal": 0
+    },
+    "03": {
+      "counts": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 7,
+        "NO_REQUIRED_KEY": 24
+      },
+      "missing_key_incidences": {
+        "reportedWinnerGap": 24
+      },
+      "formal": 0
+    },
+    "04": {
+      "counts": {
+        "NO_REQUIRED_KEY": 31
+      },
+      "missing_key_incidences": {
+        "full_prior_result": 31,
+        "margin_semantics": 31
+      },
+      "formal": 0
+    },
+    "05": {
+      "counts": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 22,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missing_key_incidences": {
+        "clock": 9
+      },
+      "formal": 0
+    },
+    "06": {
+      "counts": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 22,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missing_key_incidences": {
+        "final600": 9
+      },
+      "formal": 0
+    },
+    "07": {
+      "counts": {
+        "DIRECT_LIMIT": 31
+      },
+      "missing_key_incidences": {
+        "final600": 9,
+        "clock": 9,
+        "ordinalUnlabeled": 12
+      },
+      "formal": 0
+    },
+    "08": {
+      "counts": {
+        "DIRECT_LIMIT": 31
+      },
+      "missing_key_incidences": {
+        "lap": 17,
+        "positions": 14,
+        "clock": 9,
+        "final600": 9
+      },
+      "formal": 0
+    },
+    "09": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 17,
+        "NO_REQUIRED_KEY": 14
+      },
+      "missing_key_incidences": {
+        "field_identity": 31,
+        "positions": 14
+      },
+      "formal": 0
+    },
+    "10": {
+      "counts": {
+        "DIRECT_LIMIT": 31
+      },
+      "missing_key_incidences": {
+        "lap": 17,
+        "positions": 14
+      },
+      "formal": 0
+    },
+    "11": {
+      "counts": {
+        "DIRECT_LIMIT": 31
+      },
+      "missing_key_incidences": {
+        "lap": 17,
+        "distance": 9,
+        "clock": 9,
+        "final600": 9
+      },
+      "formal": 0
+    },
+    "12": {
+      "counts": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 20,
+        "PARTIAL_CANDIDATE": 2,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missing_key_incidences": {
+        "classLiteral": 11,
+        "finish": 9,
+        "clock": 9
+      },
+      "formal": 0
+    },
+    "13": {
+      "counts": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 20,
+        "PARTIAL_CANDIDATE": 2,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missing_key_incidences": {
+        "classLiteral": 11,
+        "finish": 9,
+        "date": 9
+      },
+      "formal": 0
+    },
+    "14": {
+      "counts": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 20,
+        "PARTIAL_CANDIDATE": 2,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missing_key_incidences": {
+        "classLiteral": 11,
+        "date": 9,
+        "finish": 9,
+        "clock": 9
+      },
+      "formal": 0
+    },
+    "15": {
+      "counts": {
+        "DIRECT_LIMIT": 31
+      },
+      "missing_key_incidences": {
+        "positions": 14,
+        "finish": 9,
+        "clock": 9,
+        "final600": 9
+      },
+      "formal": 0
+    },
+    "16": {
+      "counts": {
+        "NO_REQUIRED_KEY": 31
+      },
+      "missing_key_incidences": {
+        "official_rating": 31,
+        "published_time": 31
+      },
+      "formal": 0
+    },
+    "17": {
+      "counts": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 17,
+        "NO_REQUIRED_KEY": 14
+      },
+      "missing_key_incidences": {
+        "positions": 14,
+        "labels": 14
+      },
+      "formal": 0
+    },
+    "18": {
+      "counts": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 17,
+        "NO_REQUIRED_KEY": 14
+      },
+      "missing_key_incidences": {
+        "positions": 14,
+        "labels": 14
+      },
+      "formal": 0
+    },
+    "19": {
+      "counts": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 14,
+        "NO_REQUIRED_KEY": 17
+      },
+      "missing_key_incidences": {
+        "lap": 17
+      },
+      "formal": 0
+    },
+    "20": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 29,
+        "NO_REQUIRED_KEY": 2
+      },
+      "missing_key_incidences": {
+        "full_prior_result": 31,
+        "lap": 17,
+        "positions": 14
+      },
+      "formal": 0
+    },
+    "21": {
+      "counts": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 8,
+        "PARTIAL_CANDIDATE": 23
+      },
+      "missing_key_incidences": {
+        "positions": 14,
+        "labels": 14,
+        "finish": 9
+      },
+      "formal": 0
+    },
+    "22": {
+      "counts": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 17,
+        "NO_REQUIRED_KEY": 14
+      },
+      "missing_key_incidences": {
+        "positions": 14,
+        "labels": 14
+      },
+      "formal": 0
+    },
+    "23": {
+      "counts": {
+        "DIRECT_LIMIT": 31
+      },
+      "missing_key_incidences": {
+        "full_prior_result": 31,
+        "lap": 17,
+        "positions": 14
+      },
+      "formal": 0
+    },
+    "24": {
+      "counts": {
+        "DIRECT_LIMIT": 31
+      },
+      "missing_key_incidences": {
+        "official_incident": 31,
+        "lap": 17,
+        "positions": 14,
+        "final600": 9
+      },
+      "formal": 0
+    },
+    "25": {
+      "counts": {
+        "DIRECT_LIMIT": 31
+      },
+      "missing_key_incidences": {
+        "positions": 14,
+        "finish": 9,
+        "final600": 9
+      },
+      "formal": 0
+    },
+    "26": {
+      "counts": {
+        "NO_REQUIRED_KEY": 31
+      },
+      "missing_key_incidences": {
+        "official_incident": 31,
+        "published_time": 31
+      },
+      "formal": 0
+    },
+    "27": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 22,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missing_key_incidences": {
+        "official_incident": 31,
+        "finish": 9
+      },
+      "formal": 0
+    },
+    "28": {
+      "counts": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 7,
+        "NO_REQUIRED_KEY": 9,
+        "PARTIAL_CANDIDATE": 15
+      },
+      "missing_key_incidences": {
+        "finish": 9,
+        "reportedWinnerGap": 24
+      },
+      "formal": 0
+    },
+    "29": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 22,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missing_key_incidences": {
+        "official_incident": 31,
+        "finish": 9,
+        "reportedWinnerGap": 24
+      },
+      "formal": 0
+    },
+    "30": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 27,
+        "NO_REQUIRED_KEY": 4
+      },
+      "missing_key_incidences": {
+        "full_prior_result": 31,
+        "peers": 19,
+        "finish": 9
+      },
+      "formal": 0
+    },
+    "31": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 22,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missing_key_incidences": {
+        "official_incident": 31,
+        "classLiteral": 11,
+        "going": 9
+      },
+      "formal": 0
+    },
+    "32": {
+      "counts": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 8,
+        "PARTIAL_CANDIDATE": 23
+      },
+      "missing_key_incidences": {
+        "positions": 14,
+        "date": 9,
+        "finish": 9,
+        "clock": 9
+      },
+      "formal": 0
+    },
+    "33": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 20,
+        "NO_REQUIRED_KEY": 11
+      },
+      "missing_key_incidences": {
+        "class_rule": 31,
+        "classLiteral": 11
+      },
+      "formal": 0
+    },
+    "34": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 12,
+        "NO_REQUIRED_KEY": 19
+      },
+      "missing_key_incidences": {
+        "full_prior_result": 31,
+        "peers": 19
+      },
+      "formal": 0
+    },
+    "35": {
+      "counts": {
+        "NO_REQUIRED_KEY": 31
+      },
+      "missing_key_incidences": {
+        "full_prior_result": 31,
+        "field_identity": 31
+      },
+      "formal": 0
+    },
+    "36": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 12,
+        "NO_REQUIRED_KEY": 19
+      },
+      "missing_key_incidences": {
+        "full_prior_result": 31,
+        "field_identity": 31,
+        "peers": 19
+      },
+      "formal": 0
+    },
+    "37": {
+      "counts": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 12,
+        "NO_REQUIRED_KEY": 19
+      },
+      "missing_key_incidences": {
+        "peers": 19
+      },
+      "formal": 0
+    },
+    "38": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 12,
+        "NO_REQUIRED_KEY": 19
+      },
+      "missing_key_incidences": {
+        "official_rating": 31,
+        "peers": 19
+      },
+      "formal": 0
+    },
+    "39": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 20,
+        "NO_REQUIRED_KEY": 11
+      },
+      "missing_key_incidences": {
+        "class_rule": 31,
+        "current_class": 19,
+        "classLiteral": 11
+      },
+      "formal": 0
+    },
+    "40": {
+      "counts": {
+        "NO_REQUIRED_KEY": 31
+      },
+      "missing_key_incidences": {
+        "full_prior_result": 31,
+        "field_identity": 31,
+        "class_rule": 31
+      },
+      "formal": 0
+    },
+    "41": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 22,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missing_key_incidences": {
+        "class_rule": 31,
+        "classLiteral": 11,
+        "finish": 9
+      },
+      "formal": 0
+    },
+    "42": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 22,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missing_key_incidences": {
+        "class_rule": 31,
+        "field_identity": 31,
+        "track": 9
+      },
+      "formal": 0
+    },
+    "43": {
+      "counts": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 22,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missing_key_incidences": {
+        "distance": 9,
+        "finish": 9
+      },
+      "formal": 0
+    },
+    "44": {
+      "counts": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 19,
+        "NO_REQUIRED_KEY": 9,
+        "PARTIAL_CANDIDATE": 3
+      },
+      "missing_key_incidences": {
+        "distance": 9,
+        "finish": 9,
+        "current_distance": 12
+      },
+      "formal": 0
+    },
+    "45": {
+      "counts": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 22,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missing_key_incidences": {
+        "track": 9,
+        "finish": 9
+      },
+      "formal": 0
+    },
+    "46": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 22,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missing_key_incidences": {
+        "course_geometry": 31,
+        "track": 9,
+        "finish": 9
+      },
+      "formal": 0
+    },
+    "47": {
+      "counts": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 20,
+        "PARTIAL_CANDIDATE": 2,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missing_key_incidences": {
+        "surface": 11,
+        "finish": 9
+      },
+      "formal": 0
+    },
+    "48": {
+      "counts": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 22,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missing_key_incidences": {
+        "going": 9,
+        "finish": 9
+      },
+      "formal": 0
+    },
+    "49": {
+      "counts": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 20,
+        "PARTIAL_CANDIDATE": 2,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missing_key_incidences": {
+        "direction": 11,
+        "finish": 9
+      },
+      "formal": 0
+    },
+    "50": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 22,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missing_key_incidences": {
+        "course_geometry": 31,
+        "finish": 9
+      },
+      "formal": 0
+    },
+    "51": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 22,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missing_key_incidences": {
+        "course_geometry": 31,
+        "finish": 9
+      },
+      "formal": 0
+    },
+    "52": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 17,
+        "NO_REQUIRED_KEY": 14
+      },
+      "missing_key_incidences": {
+        "course_geometry": 31,
+        "positions": 14
+      },
+      "formal": 0
+    },
+    "53": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 30,
+        "NO_REQUIRED_KEY": 1
+      },
+      "missing_key_incidences": {
+        "field_identity": 31,
+        "draw": 11,
+        "positions": 14
+      },
+      "formal": 0
+    },
+    "54": {
+      "counts": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 17,
+        "PARTIAL_CANDIDATE": 5,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missing_key_incidences": {
+        "weight": 11,
+        "finish": 9,
+        "current_weight": 12
+      },
+      "formal": 0
+    },
+    "55": {
+      "counts": {
+        "DIRECT_LIMIT": 31
+      },
+      "missing_key_incidences": {
+        "official_incident": 31,
+        "draw": 11,
+        "positions": 14
+      },
+      "formal": 0
+    },
+    "56": {
+      "counts": {
+        "DIRECT_LIMIT": 31
+      },
+      "missing_key_incidences": {
+        "official_incident": 31,
+        "draw": 11,
+        "positions": 14
+      },
+      "formal": 0
+    },
+    "57": {
+      "counts": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 22,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missing_key_incidences": {
+        "date": 9,
+        "finish": 9
+      },
+      "formal": 0
+    },
+    "58": {
+      "counts": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 17,
+        "NO_REQUIRED_KEY": 14
+      },
+      "missing_key_incidences": {
+        "positions": 14,
+        "labels": 14
+      },
+      "formal": 0
+    },
+    "59": {
+      "counts": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 8,
+        "PARTIAL_CANDIDATE": 23
+      },
+      "missing_key_incidences": {
+        "positions": 14,
+        "labels": 14,
+        "date": 9
+      },
+      "formal": 0
+    },
+    "60": {
+      "counts": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 8,
+        "PARTIAL_CANDIDATE": 23
+      },
+      "missing_key_incidences": {
+        "positions": 14,
+        "labels": 14,
+        "date": 9
+      },
+      "formal": 0
+    },
+    "61": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 17,
+        "NO_REQUIRED_KEY": 14
+      },
+      "missing_key_incidences": {
+        "field_identity": 31,
+        "positions": 14,
+        "labels": 14
+      },
+      "formal": 0
+    },
+    "62": {
+      "counts": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 8,
+        "PARTIAL_CANDIDATE": 23
+      },
+      "missing_key_incidences": {
+        "positions": 14,
+        "labels": 14,
+        "finish": 9
+      },
+      "formal": 0
+    },
+    "63": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 17,
+        "NO_REQUIRED_KEY": 14
+      },
+      "missing_key_incidences": {
+        "field_identity": 31,
+        "positions": 14,
+        "labels": 14
+      },
+      "formal": 0
+    },
+    "64": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 30,
+        "NO_REQUIRED_KEY": 1
+      },
+      "missing_key_incidences": {
+        "field_identity": 31,
+        "draw": 11,
+        "positions": 14,
+        "labels": 14
+      },
+      "formal": 0
+    },
+    "65": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 17,
+        "NO_REQUIRED_KEY": 14
+      },
+      "missing_key_incidences": {
+        "field_identity": 31,
+        "positions": 14,
+        "labels": 14
+      },
+      "formal": 0
+    },
+    "66": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 30,
+        "NO_REQUIRED_KEY": 1
+      },
+      "missing_key_incidences": {
+        "field_identity": 31,
+        "draw": 11,
+        "positions": 14,
+        "labels": 14
+      },
+      "formal": 0
+    },
+    "67": {
+      "counts": {
+        "NO_REQUIRED_KEY": 31
+      },
+      "missing_key_incidences": {
+        "course_geometry": 31
+      },
+      "formal": 0
+    },
+    "68": {
+      "counts": {
+        "DIRECT_LIMIT": 31
+      },
+      "missing_key_incidences": {
+        "field_identity": 31,
+        "draw": 11,
+        "positions": 14,
+        "labels": 14
+      },
+      "formal": 0
+    },
+    "69": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 29,
+        "NO_REQUIRED_KEY": 2
+      },
+      "missing_key_incidences": {
+        "field_identity": 31,
+        "lap": 17,
+        "positions": 14
+      },
+      "formal": 0
+    },
+    "70": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 30,
+        "NO_REQUIRED_KEY": 1
+      },
+      "missing_key_incidences": {
+        "field_identity": 31,
+        "draw": 11,
+        "positions": 14,
+        "labels": 14
+      },
+      "formal": 0
+    },
+    "71": {
+      "counts": {
+        "DIRECT_LIMIT": 31
+      },
+      "missing_key_incidences": {
+        "course_geometry": 31,
+        "draw": 11,
+        "positions": 14
+      },
+      "formal": 0
+    },
+    "72": {
+      "counts": {
+        "DIRECT_LIMIT": 31
+      },
+      "missing_key_incidences": {
+        "field_identity": 31,
+        "lap": 17,
+        "positions": 14
+      },
+      "formal": 0
+    },
+    "73": {
+      "counts": {
+        "DIRECT_LIMIT": 31
+      },
+      "missing_key_incidences": {
+        "field_identity": 31,
+        "positions": 14,
+        "finish": 9
+      },
+      "formal": 0
+    },
+    "74": {
+      "counts": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 1,
+        "PARTIAL_CANDIDATE": 30
+      },
+      "missing_key_incidences": {
+        "lap": 17,
+        "positions": 14,
+        "finish": 9
+      },
+      "formal": 0
+    },
+    "75": {
+      "counts": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 1,
+        "PARTIAL_CANDIDATE": 30
+      },
+      "missing_key_incidences": {
+        "lap": 17,
+        "positions": 14,
+        "finish": 9
+      },
+      "formal": 0
+    },
+    "76": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 20,
+        "NO_REQUIRED_KEY": 11
+      },
+      "missing_key_incidences": {
+        "earlier_results": 31,
+        "course_geometry": 31,
+        "draw": 11
+      },
+      "formal": 0
+    },
+    "77": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 17,
+        "NO_REQUIRED_KEY": 14
+      },
+      "missing_key_incidences": {
+        "earlier_results": 31,
+        "positions": 14
+      },
+      "formal": 0
+    },
+    "78": {
+      "counts": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 22,
+        "PARTIAL_CANDIDATE": 9
+      },
+      "missing_key_incidences": {
+        "date": 9
+      },
+      "formal": 0
+    },
+    "79": {
+      "counts": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 22,
+        "PARTIAL_CANDIDATE": 9
+      },
+      "missing_key_incidences": {
+        "date": 9
+      },
+      "formal": 0
+    },
+    "80": {
+      "counts": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 22,
+        "PARTIAL_CANDIDATE": 9
+      },
+      "missing_key_incidences": {
+        "date": 9
+      },
+      "formal": 0
+    },
+    "81": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 8,
+        "NO_REQUIRED_KEY": 11,
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 12
+      },
+      "missing_key_incidences": {
+        "current_weight_body": 19,
+        "bodyWeight": 11,
+        "bodyWeightDelta": 12
+      },
+      "formal": 0
+    },
+    "82": {
+      "counts": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 20,
+        "PARTIAL_CANDIDATE": 2,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missing_key_incidences": {
+        "bodyWeight": 11,
+        "finish": 9
+      },
+      "formal": 0
+    },
+    "83": {
+      "counts": {
+        "NO_REQUIRED_KEY": 31
+      },
+      "missing_key_incidences": {
+        "official_training": 31,
+        "published_time": 31
+      },
+      "formal": 0
+    },
+    "84": {
+      "counts": {
+        "NO_REQUIRED_KEY": 30,
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 1
+      },
+      "missing_key_incidences": {
+        "equipment": 30,
+        "current_equipment": 30
+      },
+      "formal": 0
+    },
+    "85": {
+      "counts": {
+        "NO_REQUIRED_KEY": 31
+      },
+      "missing_key_incidences": {
+        "jockeyRef": 31,
+        "person_registration": 31,
+        "person_results": 31
+      },
+      "formal": 0
+    },
+    "86": {
+      "counts": {
+        "NO_REQUIRED_KEY": 31
+      },
+      "missing_key_incidences": {
+        "jockeyRef": 31,
+        "person_registration": 31,
+        "person_results": 31,
+        "course_geometry": 31
+      },
+      "formal": 0
+    },
+    "87": {
+      "counts": {
+        "NO_REQUIRED_KEY": 31
+      },
+      "missing_key_incidences": {
+        "jockeyRef": 31,
+        "person_registration": 31,
+        "person_results": 31,
+        "field_identity": 31
+      },
+      "formal": 0
+    },
+    "88": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 19,
+        "NO_REQUIRED_KEY": 12
+      },
+      "missing_key_incidences": {
+        "jockeyRef": 31,
+        "current_jockey": 12
+      },
+      "formal": 0
+    },
+    "89": {
+      "counts": {
+        "NO_REQUIRED_KEY": 31
+      },
+      "missing_key_incidences": {
+        "trainerRef": 31,
+        "person_registration": 31,
+        "person_results": 31
+      },
+      "formal": 0
+    },
+    "90": {
+      "counts": {
+        "NO_REQUIRED_KEY": 31
+      },
+      "missing_key_incidences": {
+        "official_pedigree": 31,
+        "field_identity": 31
+      },
+      "formal": 0
+    },
+    "91": {
+      "counts": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 20,
+        "PARTIAL_CANDIDATE": 2,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missing_key_incidences": {
+        "sex_age": 11,
+        "date": 9
+      },
+      "formal": 0
+    },
+    "92": {
+      "counts": {
+        "NO_REQUIRED_KEY": 31
+      },
+      "missing_key_incidences": {
+        "official_travel": 31,
+        "person_registration": 31
+      },
+      "formal": 0
+    },
+    "93": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 10,
+        "NO_REQUIRED_KEY": 9,
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 12
+      },
+      "missing_key_incidences": {
+        "current_class": 19,
+        "finish": 9,
+        "clock": 9,
+        "going": 9,
+        "current_distance": 12
+      },
+      "formal": 0
+    },
+    "94": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 10,
+        "NO_REQUIRED_KEY": 9,
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 12
+      },
+      "missing_key_incidences": {
+        "current_class": 19,
+        "finish": 9,
+        "clock": 9,
+        "going": 9,
+        "current_distance": 12
+      },
+      "formal": 0
+    },
+    "95": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 10,
+        "NO_REQUIRED_KEY": 9,
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 12
+      },
+      "missing_key_incidences": {
+        "current_class": 19,
+        "finish": 9,
+        "distance": 9,
+        "going": 9,
+        "current_distance": 12
+      },
+      "formal": 0
+    },
+    "96": {
+      "counts": {
+        "NO_REQUIRED_KEY": 31
+      },
+      "missing_key_incidences": {
+        "official_incident": 31,
+        "current_condition": 31
+      },
+      "formal": 0
+    },
+    "97": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 31
+      },
+      "missing_key_incidences": {
+        "current_condition": 31,
+        "positions": 14,
+        "finish": 9,
+        "clock": 9
+      },
+      "formal": 0
+    },
+    "98": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 31
+      },
+      "missing_key_incidences": {
+        "current_condition": 31,
+        "positions": 14,
+        "finish": 9,
+        "clock": 9
+      },
+      "formal": 0
+    },
+    "99": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 31
+      },
+      "missing_key_incidences": {
+        "current_condition": 31,
+        "positions": 14,
+        "finish": 9
+      },
+      "formal": 0
+    },
+    "100": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 31
+      },
+      "missing_key_incidences": {
+        "field_identity": 31,
+        "current_condition": 31,
+        "positions": 14,
+        "finish": 9,
+        "clock": 9
+      },
+      "formal": 0
+    },
+    "EYE-01": {
+      "counts": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 7,
+        "NO_REQUIRED_KEY": 9,
+        "PARTIAL_CANDIDATE": 15
+      },
+      "missing_key_incidences": {
+        "finish": 9,
+        "reportedWinnerGap": 24
+      },
+      "formal": 0
+    },
+    "EYE-02": {
+      "counts": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 8,
+        "PARTIAL_CANDIDATE": 23
+      },
+      "missing_key_incidences": {
+        "positions": 14,
+        "finish": 9,
+        "clock": 9
+      },
+      "formal": 0
+    },
+    "EYE-03": {
+      "counts": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 8,
+        "PARTIAL_CANDIDATE": 23
+      },
+      "missing_key_incidences": {
+        "positions": 14,
+        "labels": 14,
+        "finish": 9
+      },
+      "formal": 0
+    },
+    "EYE-04": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 14,
+        "NO_REQUIRED_KEY": 17
+      },
+      "missing_key_incidences": {
+        "full_prior_result": 31,
+        "peers": 19,
+        "reportedWinnerGap": 24
+      },
+      "formal": 0
+    },
+    "EYE-05": {
+      "counts": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 12,
+        "NO_REQUIRED_KEY": 19
+      },
+      "missing_key_incidences": {
+        "peers": 19
+      },
+      "formal": 0
+    },
+    "EYE-06": {
+      "counts": {
+        "DIRECT_LIMIT": 31
+      },
+      "missing_key_incidences": {
+        "official_incident": 31,
+        "current_condition": 31,
+        "positions": 14
+      },
+      "formal": 0
+    },
+    "EYE-07": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 22,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missing_key_incidences": {
+        "current_condition": 31,
+        "finish": 9,
+        "distance": 9,
+        "going": 9
+      },
+      "formal": 0
+    },
+    "EYE-08": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 22,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missing_key_incidences": {
+        "course_geometry": 31,
+        "current_condition": 31,
+        "finish": 9
+      },
+      "formal": 0
+    },
+    "EYE-09": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 17,
+        "NO_REQUIRED_KEY": 14
+      },
+      "missing_key_incidences": {
+        "field_identity": 31,
+        "positions": 14,
+        "labels": 14
+      },
+      "formal": 0
+    },
+    "EYE-10": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 30,
+        "NO_REQUIRED_KEY": 1
+      },
+      "missing_key_incidences": {
+        "field_identity": 31,
+        "draw": 11,
+        "positions": 14,
+        "labels": 14
+      },
+      "formal": 0
+    },
+    "EYE-11": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 17,
+        "NO_REQUIRED_KEY": 14
+      },
+      "missing_key_incidences": {
+        "field_identity": 31,
+        "positions": 14,
+        "labels": 14
+      },
+      "formal": 0
+    },
+    "EYE-12": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 30,
+        "NO_REQUIRED_KEY": 1
+      },
+      "missing_key_incidences": {
+        "field_identity": 31,
+        "draw": 11,
+        "positions": 14,
+        "labels": 14
+      },
+      "formal": 0
+    },
+    "EYE-13": {
+      "counts": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 8,
+        "PARTIAL_CANDIDATE": 23
+      },
+      "missing_key_incidences": {
+        "positions": 14,
+        "date": 9,
+        "finish": 9,
+        "clock": 9
+      },
+      "formal": 0
+    },
+    "EYE-14": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 20,
+        "NO_REQUIRED_KEY": 11
+      },
+      "missing_key_incidences": {
+        "class_rule": 31,
+        "current_class": 19,
+        "classLiteral": 11
+      },
+      "formal": 0
+    },
+    "EYE-15": {
+      "counts": {
+        "PARTIAL_CANDIDATE": 31
+      },
+      "missing_key_incidences": {
+        "current_condition": 31,
+        "positions": 14,
+        "finish": 9,
+        "clock": 9
+      },
+      "formal": 0
+    }
+  },
+  "missing_key_incidences": {
+    "field_identity": 744,
+    "positions": 672,
+    "finish": 396,
+    "labels": 280,
+    "course_geometry": 279,
+    "current_condition": 279,
+    "full_prior_result": 279,
+    "official_incident": 279,
+    "lap": 187,
+    "class_rule": 186,
+    "person_registration": 155,
+    "clock": 153,
+    "reportedWinnerGap": 144,
+    "peers": 133,
+    "jockeyRef": 124,
+    "person_results": 124,
+    "draw": 121,
+    "date": 108,
+    "classLiteral": 99,
+    "current_class": 95,
+    "published_time": 93,
+    "final600": 72,
+    "going": 63,
+    "earlier_results": 62,
+    "official_rating": 62,
+    "distance": 54,
+    "current_distance": 48,
+    "margin_semantics": 31,
+    "official_pedigree": 31,
+    "official_training": 31,
+    "official_travel": 31,
+    "trainerRef": 31,
+    "current_equipment": 30,
+    "equipment": 30,
+    "track": 27,
+    "bodyWeight": 22,
+    "surface": 22,
+    "current_weight_body": 19,
+    "bodyWeightDelta": 12,
+    "current_jockey": 12,
+    "current_weight": 12,
+    "ordinalUnlabeled": 12,
+    "direction": 11,
+    "sex_age": 11,
+    "weight": 11
+  },
+  "meaning": {
+    "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": "candidate key presence, not semantic or joint source sufficiency",
+    "PARTIAL_CANDIDATE": "partial source material",
+    "NO_REQUIRED_KEY": "no candidate key in this retained packet, not global nonpublication",
+    "DIRECT_LIMIT": "fixed inventory direct-measurement limitation, not a newly verified publisher refusal or nonpublication",
+    "formal_admitted": "no formal authorization or evidence promotion; not a count of factual observations",
+    "not_applicable": "not established per slot; do not infer from absence",
+    "not_published": "not independently verified per slot",
+    "blocked": "record only specific observed gate or source boundary"
+  }
+}
