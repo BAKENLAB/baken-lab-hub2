@@ -12,7 +12,7 @@ const interval=field=>{
  const f=field.filter(active);
  return {min:f.filter(x=>x.status==='ACTIVE'&&x.roles.length===1&&x.roles[0]==='FORWARD').length,max:f.filter(x=>x.status!=='ACTIVE'||!x.roles.length||x.roles.includes('FORWARD')).length,n:f.length,unknown:f.filter(x=>x.status!=='ACTIVE'||!x.roles.length).map(x=>x.horse),refs:uniq(f.flatMap(x=>x.refs??[]))};
 };
-export function recomputePrimaryAnalysis({horse,field,history,current,claims,items,comparisons,baseline,rosterBound,currentHolds=[],close,refs,emit,pairEvidence=null,historicalReview=[]}){
+export function recomputePrimaryAnalysis({horse,field,history,current,claims,items,comparisons,baseline,rosterBound,currentHolds=[],close,refs,emit,pairEvidence=null,eventRegistry=null,historicalReview=[]}){
  const inventory=prepareFieldInventory({field,pairEvidence}),byEvent=new Map(history.map(x=>[x.event,x])),possible=inventory.possible,own=possible.find(x=>x.horse===horse);
  const fieldRange=interval(possible),holds=uniq([...currentHolds,...(inventory.duplicates.length?['DUPLICATE_ROSTER_ID']:[]),...(!rosterBound?['CURRENT_ROSTER_UNVERIFIED']:[]),...(own?.status!=='ACTIVE'?['SUBJECT_STATUS_UNVERIFIED']:[]),...fieldRange.unknown.map(h=>'FIELD_ROLE_OR_STATUS_UNRESOLVED:'+h)]);
  const supportedItems=[];
@@ -36,7 +36,7 @@ export function recomputePrimaryAnalysis({horse,field,history,current,claims,ite
   const scenario='ORDINAL_'+role,local=claims.filter(c=>c.scenario===scenario);
   const globalField=reconcileFieldTemplates({horse,role,inventory});
   const interaction=reviewFieldInteractions({horse,role,inventory});
-  const hypothesis=reviewCurrentHypothesis({field:possible,horse,role,history,current,comparisons,globalField});
+  const hypothesis=reviewCurrentHypothesis({field:possible,horse,role,history,current,comparisons,globalField,eventRegistry});
   const interactionFindings=[];
   // Operative common analysis of actual pair relationships. Prior EYE
   // claims remain traceable; these findings are used by the same routes.
@@ -79,7 +79,7 @@ export function recomputePrimaryAnalysis({horse,field,history,current,claims,ite
    const original=comparisons.find(c=>c.rival===q.horse);
    const conflictEvents=new Set(globalField.conflictLedger.map(g=>g.event));
    const direct=arr(original?.direct).filter(d=>eventReview.some(z=>z.event===d.event&&z.contextMatch&&!z.holds.length));
-   const common=arr(original?.common).filter(d=>Array.isArray(d.events)&&!d.events.some(e=>conflictEvents.has(e))&&eventReview.some(z=>z.event===d.events[0]&&z.contextMatch&&!z.holds.length));
+   const common=arr(hypothesis.rivals.find(r=>r.rival===q.horse)?.indirect).filter(d=>eventReview.some(z=>z.event===d.events[0]&&z.contextMatch&&!z.holds.length));
    const all=[...direct,...common],s=all.some(d=>d.order==='SUPPORT'),c=all.some(d=>d.order==='COUNTER');
    return {rival:q.horse,status:q.status,roles:q.roles,state:q.status!=='ACTIVE'||!q.roles.length?'HELD':state(s,c),historicalState:original?.historicalState??original?.state??'HELD',direct,common,refs:close(refs(q.refs,all.map(d=>d.refs)))};
   });
