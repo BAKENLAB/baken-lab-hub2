@@ -5,6 +5,7 @@ import {digest} from './work33-typed-projection.mjs';
 import {verifyEvidenceGraph} from './work33-graph-guard.mjs';
 import {epochMicros} from './exact-time.mjs';
 import {matchingTacticalSources} from './work33-lineage.mjs';
+import {validSourceValue as validFieldValue} from './normal-value-contract.mjs';
 const eq=(a,b)=>digest(a)===digest(b);
 const own=(x,k)=>x!==null&&typeof x==='object'&&Object.hasOwn(x,k);
 const fieldMap={distance:['distanceM','m'],current_distance:['distanceM','m'],surface:['surfaceLiteral','literal'],current_surface:['surfaceLiteral','literal'],going:['goingLiteral','literal'],current_going:['goingLiteral','literal'],direction:['directionLiteral','literal'],current_direction:['directionLiteral','literal'],lap:['leaderLapSlots','s_race_level_200m_segments'],finish:['finish','ordinal'],clock:['finishClockLiteral','s'],final600:['final600Ms','s'],weight:['weightG','kg'],current_weight:['weightG','kg'],bodyWeight:['bodyWeightKg','kg'],current_weight_body:['bodyWeightKg','kg'],bodyWeightDelta:['bodyWeightDeltaKg','kg'],current_body_weight_delta:['bodyWeightDeltaKg','kg'],sex_age:['sexAge','literal'],current_sex_age:['sexAge','literal'],positions:['cornerPositionsLiteral','ordinal_sequence_labeled'],labels:['cornerPositionsLiteral','corner_labels'],ordinalUnlabeled:['cornerPositionsLiteral','ordinal_sequence_unlabeled']};
@@ -27,6 +28,7 @@ function convert(field,v){
 }
 export function validateSourceValue(key,field,unit,value){
  const m=fieldMap[key];assert(m&&m[0]===field&&m[1]===unit,'SOURCE_FIELD_OR_UNIT');
+ assert(validFieldValue(field,unit,value),'SHARED_SOURCE_VALUE_CONTRACT');
  if(key==='labels'){assert(validSeq(value,4,4)&&value.every((n,i)=>i===0||n>value[i-1]),'LABEL_VALUE');return null;}
  if(['positions','ordinalUnlabeled'].includes(key))assert(validSeq(value,24,8),'ORDINAL_VALUE');
  const ranges={distanceM:[600,5000,true],finish:[1,24,true],finishClockLiteral:[20,1200,false],final600Ms:[20,90,false],weightG:[40,80,false],bodyWeightKg:[250,800,true],bodyWeightDeltaKg:[-100,100,true]};
