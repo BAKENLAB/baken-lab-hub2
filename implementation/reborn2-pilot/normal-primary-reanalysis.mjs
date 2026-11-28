@@ -38,6 +38,8 @@ export function recomputePrimaryAnalysis({horse,field,history,current,claims,ite
   const interaction=reviewFieldInteractions({horse,role,inventory});
   const hypothesis=reviewCurrentHypothesis({field:possible,horse,role,history,current,comparisons,globalField,eventRegistry});
   const interactionFindings=[];
+  const indirectVerified=hypothesis.rivals.flatMap(r=>r.indirect.map(x=>({...x,rival:r.rival})));
+  if(items.has('RANK36')&&indirectVerified.length)emit('RANK36','COMMON_TWO_EVENT_VERIFIED_REANALYSIS',{scenario,comparisons:indirectVerified},indirectVerified.map(x=>x.refs),['NOT_TRANSITIVE_CURRENT_ORDER'],'CONDITIONAL_HYPOTHESIS');
   // Operative common analysis of actual pair relationships. Prior EYE
   // claims remain traceable; these findings are used by the same routes.
   if(pairEvidence!==null&&interaction.refs.length){
@@ -78,7 +80,7 @@ export function recomputePrimaryAnalysis({horse,field,history,current,claims,ite
   const relative=possible.filter(q=>q.horse!==horse).map(q=>{
    const original=comparisons.find(c=>c.rival===q.horse);
    const conflictEvents=new Set(globalField.conflictLedger.map(g=>g.event));
-   const direct=arr(original?.direct).filter(d=>eventReview.some(z=>z.event===d.event&&z.contextMatch&&!z.holds.length));
+   const direct=arr(hypothesis.rivals.find(r=>r.rival===q.horse)?.direct).filter(d=>eventReview.some(z=>z.event===d.event&&z.contextMatch&&!z.holds.length));
    const common=arr(hypothesis.rivals.find(r=>r.rival===q.horse)?.indirect).filter(d=>eventReview.some(z=>z.event===d.events[0]&&z.contextMatch&&!z.holds.length));
    const all=[...direct,...common],s=all.some(d=>d.order==='SUPPORT'),c=all.some(d=>d.order==='COUNTER');
    return {rival:q.horse,status:q.status,roles:q.roles,state:q.status!=='ACTIVE'||!q.roles.length?'HELD':state(s,c),historicalState:original?.historicalState??original?.state??'HELD',direct,common,refs:close(refs(q.refs,all.map(d=>d.refs)))};
