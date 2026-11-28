@@ -1,0 +1,13 @@
+{
+  "schema": "WORK41_RAW_AUDIT_CODE_ONLY_1",
+  "checks": [
+    "invalid_json_rejected",
+    "invalid_json_rejected",
+    "invalid_json_rejected",
+    "exact_parser_dependencies_loaded",
+    "actual_code_archive_missing_raw_binding_rejected"
+  ],
+  "passed": 5,
+  "actualReparseTests": 0,
+  "formalAdmission": false
+}
