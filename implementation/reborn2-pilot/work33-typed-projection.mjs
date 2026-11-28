@@ -130,8 +130,9 @@ export function projectWork33(s){
   const permitted=admit&&!['CANCELLED','EXCLUDED','DID_NOT_FINISH','DISQUALIFIED'].includes(h.status);
   const f=facts(h.facts,rawHistory,p+'.facts',b,false,permitted);
   if(!permitted){hold(p,'UNBOUND_OR_NONPERFORMANCE_ROW',h);if(!admit)return null;}
-  const identity=rr??Object.values(h.facts).map((x,i)=>root(x.root,p+'.statusIdentity.'+i,b))[0]??null;
-  const statusRoot=identity?{...identity,pointer:p+'.status',packetDigest:digest({rowDigest:digest(h),status:h.status,identityRoot:identity.packetDigest})}:null;
+  const first=Object.entries(h.facts)[0];
+  const identity=rr??(first?root(first[1].root,p+'.facts.'+first[0]+'.root',b):null);
+  const statusRoot=identity?{...identity,pointer:p+'.status',statusBasis:{identityPointer:identity.pointer,identityDigest:identity.packetDigest,rowDigest:digest(h)},packetDigest:digest({rowDigest:digest(h),status:h.status,identityRoot:identity.packetDigest})}:null;
   // Unknown starter classification does not erase an independently bound historical finish/clock fact. Never infer ACTIVE or a complete field from it.
   if(h.status==='UNKNOWN')hold(p,'STARTER_STATUS_UNKNOWN_NOT_FULL_FIELD',h);
   return {event:h.event,pastNo:h.pastNo,horseId:h.horseId,...(archive?{}:{currentNo:h.currentNo}),status:h.status,statusRoot,facts:f,...(identity?{root:identity}:{})};
