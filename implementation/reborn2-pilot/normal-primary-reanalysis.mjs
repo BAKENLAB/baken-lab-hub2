@@ -23,7 +23,7 @@ export function recomputePrimaryAnalysis({horse,field,history,current,claims,ite
  const reviewed=[];
  for(const role of ['FORWARD','OTHER']){
   const scenario='ORDINAL_'+role,local=claims.filter(c=>c.scenario===scenario);
-  const candidateEvents=uniq([...baseline.filter(p=>p.scenario===scenario).flatMap(p=>arr(p.events).map(x=>x.event)),...local.flatMap(c=>c.responses.map(x=>x.event))]);
+  const candidateEvents=uniq([...baseline.filter(p=>p.scenario===scenario).flatMap(p=>[...arr(p.events),...arr(p.counter)].map(x=>x.event)),...local.flatMap(c=>c.responses.map(x=>x.event))]);
   const eventReview=[];
   for(const event of candidateEvents){
    const z=byEvent.get(event);if(!z)continue;
@@ -58,13 +58,13 @@ export function recomputePrimaryAnalysis({horse,field,history,current,claims,ite
    const ahead=relative.filter(r=>['COUNTER','MIXED'].includes(r.state));
    const adverse=negative.length>0||relevantCounters.length>0||inherited.length>0||(kind==='WIN'&&ahead.length>0);
    const unresolved=relative.filter(r=>r.state==='HELD');
-   const routeHolds=uniq([...holds,...(!own?.roles.includes(role)?['SUBJECT_ROLE_NOT_SUPPORTED']:[]),...unresolved.map(r=>'RIVAL_COMPARISON_UNRESOLVED:'+r.rival),...unresolvedCounters.map(()=> 'EYE_COUNTER_RELEVANCE_UNRESOLVED'),...(!repeated&&!adverse?['REPEATED_COMPARABLE_RESPONSE_NOT_ESTABLISHED']:[])]);
+   const routeHolds=uniq([...holds,...(!own?.roles.includes(role)?['SUBJECT_ROLE_NOT_SUPPORTED']:[]),...unresolved.map(r=>'RIVAL_COMPARISON_UNRESOLVED:'+r.rival),...unresolvedCounters.map(()=> 'EYE_COUNTER_RELEVANCE_UNRESOLVED'),...eventReview.filter(z=>z.holds.length&&!qualifies(z)).map(z=>'ADVERSE_RESPONSE_APPLICABILITY_UNRESOLVED:'+z.event),...(!repeated&&!adverse?['REPEATED_COMPARABLE_RESPONSE_NOT_ESTABLISHED']:[])]);
    const routeState=routeHolds.length?'HELD':state(repeated,adverse);
    reviewed.push({kind,scenario,mode:'COMMON_REANALYSIS_RESPONSE',state:routeState,events:positive,counter:negative,holds:routeHolds,field:possible,relative,unresolvedCounters,relevantCounters,fieldProfileComparisons:eventReview.map(z=>({event:z.event,state:z.composition,holds:z.holds,refs:z.refs})),refs:close(refs(current.refs,fieldRange.refs,eventReview.map(z=>z.refs),relative.map(z=>z.refs),inherited.map(p=>p.refs),counters.map(q=>q.refs))),gradeEligible:false,scope:'DIAGNOSTIC_CONDITIONAL_NOT_FORMAL_GRADE'});
   }
  }
  const winPaths=reviewed.filter(p=>p.kind==='WIN'&&p.state==='SUPPORT'),placePaths=reviewed.filter(p=>p.kind==='PLACE'&&p.state==='SUPPORT'),counterPaths=reviewed.filter(p=>['MIXED','COUNTER'].includes(p.state));
- const matched=reviewed.flatMap(p=>p.events),adverse=reviewed.flatMap(p=>p.counter);
+ const matched=reviewed.filter(p=>p.kind==='PLACE').flatMap(p=>p.events),adverse=reviewed.filter(p=>p.kind==='PLACE').flatMap(p=>p.counter);
  const rel=reviewed.flatMap(p=>p.relative);
  const ax=(axis,s,rs,reason)=>({axis,state:s,refs:close(refs(rs)),reason});
  const axes=[
