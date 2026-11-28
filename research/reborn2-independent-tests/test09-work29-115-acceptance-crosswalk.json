@@ -1,0 +1,2796 @@
+{
+  "schema": "TEST09_FIXED_WORK29_CROSSWALK_V1",
+  "scope": "AGGREGATE_CANDIDATE_INVENTORY_ONLY_NOT_ANALYSIS_PROOF",
+  "work29Commit": "12447def195226a061891d41151ff99b9ee55ae7",
+  "coverageBlob": "c82f47abcd3f961d2be337154d18adb45e28bfef",
+  "normalMapBlob": "4a98a25b8ac6772ee78480a65d4aca22de4b1a20",
+  "subjects": 31,
+  "slots": 3565,
+  "categories": {
+    "C": {
+      "items": 69,
+      "counts": {
+        "PARTIAL_CANDIDATE": 983,
+        "NO_REQUIRED_KEY": 512,
+        "DIRECT_LIMIT": 186,
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 458
+      }
+    },
+    "F": {
+      "items": 11,
+      "counts": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 180,
+        "NO_REQUIRED_KEY": 133,
+        "PARTIAL_CANDIDATE": 28
+      }
+    },
+    "M": {
+      "items": 9,
+      "counts": {
+        "DIRECT_LIMIT": 248,
+        "PARTIAL_CANDIDATE": 17,
+        "NO_REQUIRED_KEY": 14
+      }
+    },
+    "S": {
+      "items": 26,
+      "counts": {
+        "NO_REQUIRED_KEY": 495,
+        "PARTIAL_CANDIDATE": 280,
+        "DIRECT_LIMIT": 31
+      }
+    }
+  },
+  "commonEye": {
+    "COMMON": {
+      "items": 100,
+      "counts": {
+        "PARTIAL_CANDIDATE": 1021,
+        "NO_REQUIRED_KEY": 1050,
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 595,
+        "DIRECT_LIMIT": 434
+      }
+    },
+    "EYE": {
+      "items": 15,
+      "counts": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 43,
+        "NO_REQUIRED_KEY": 104,
+        "PARTIAL_CANDIDATE": 287,
+        "DIRECT_LIMIT": 31
+      }
+    }
+  },
+  "counts": {
+    "PARTIAL_CANDIDATE": 1308,
+    "NO_REQUIRED_KEY": 1154,
+    "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 638,
+    "DIRECT_LIMIT": 465
+  },
+  "zeroCandidateItems": [
+    {
+      "id": "04",
+      "name": "後続馬との着差",
+      "missing": {
+        "full_prior_result": 31,
+        "margin_semantics": 31
+      }
+    },
+    {
+      "id": "16",
+      "name": "公式レーティング",
+      "missing": {
+        "official_rating": 31,
+        "published_time": 31
+      }
+    },
+    {
+      "id": "26",
+      "name": "出遅れ・進路などの不利",
+      "missing": {
+        "official_incident": 31,
+        "published_time": 31
+      }
+    },
+    {
+      "id": "35",
+      "name": "今回の出走馬同士の直接対戦",
+      "missing": {
+        "full_prior_result": 31,
+        "field_identity": 31
+      }
+    },
+    {
+      "id": "40",
+      "name": "今回の相手強化・弱化",
+      "missing": {
+        "full_prior_result": 31,
+        "field_identity": 31,
+        "class_rule": 31
+      }
+    },
+    {
+      "id": "67",
+      "name": "最初のコーナーまでの距離",
+      "missing": {
+        "course_geometry": 31
+      }
+    },
+    {
+      "id": "83",
+      "name": "調教内容",
+      "missing": {
+        "official_training": 31,
+        "published_time": 31
+      }
+    },
+    {
+      "id": "85",
+      "name": "騎手の能力・実績",
+      "missing": {
+        "jockeyRef": 31,
+        "person_registration": 31,
+        "person_results": 31
+      }
+    },
+    {
+      "id": "86",
+      "name": "騎手のコース別適性",
+      "missing": {
+        "jockeyRef": 31,
+        "person_registration": 31,
+        "person_results": 31,
+        "course_geometry": 31
+      }
+    },
+    {
+      "id": "87",
+      "name": "馬と騎手の相性",
+      "missing": {
+        "jockeyRef": 31,
+        "person_registration": 31,
+        "person_results": 31,
+        "field_identity": 31
+      }
+    },
+    {
+      "id": "89",
+      "name": "調教師・厩舎の傾向",
+      "missing": {
+        "trainerRef": 31,
+        "person_registration": 31,
+        "person_results": 31
+      }
+    },
+    {
+      "id": "90",
+      "name": "血統",
+      "missing": {
+        "official_pedigree": 31,
+        "field_identity": 31
+      }
+    },
+    {
+      "id": "92",
+      "name": "輸送・遠征",
+      "missing": {
+        "official_travel": 31,
+        "person_registration": 31
+      }
+    },
+    {
+      "id": "96",
+      "name": "前走の敗因解消",
+      "missing": {
+        "official_incident": 31,
+        "current_condition": 31
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "01",
+      "name": "基礎競走能力",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 22,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missingKeyIncidences": {
+        "field_identity": 31,
+        "surface": 11,
+        "classLiteral": 11,
+        "finish": 9,
+        "clock": 9,
+        "reportedWinnerGap": 24,
+        "final600": 9,
+        "distance": 9,
+        "going": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "02",
+      "name": "近走成績・着順",
+      "group": "history",
+      "category": "F",
+      "candidateCoverage": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 22,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missingKeyIncidences": {
+        "finish": 9,
+        "date": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "03",
+      "name": "勝ち馬との着差",
+      "group": "history",
+      "category": "F",
+      "candidateCoverage": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 7,
+        "NO_REQUIRED_KEY": 24
+      },
+      "missingKeyIncidences": {
+        "reportedWinnerGap": 24
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "04",
+      "name": "後続馬との着差",
+      "group": "peer",
+      "category": "C",
+      "candidateCoverage": {
+        "NO_REQUIRED_KEY": 31
+      },
+      "missingKeyIncidences": {
+        "full_prior_result": 31,
+        "margin_semantics": 31
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "05",
+      "name": "走破時計",
+      "group": "history",
+      "category": "F",
+      "candidateCoverage": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 22,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missingKeyIncidences": {
+        "clock": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "06",
+      "name": "上がりタイム",
+      "group": "history",
+      "category": "F",
+      "candidateCoverage": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 22,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missingKeyIncidences": {
+        "final600": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "07",
+      "name": "瞬発力",
+      "group": "split_or_context",
+      "category": "M",
+      "candidateCoverage": {
+        "DIRECT_LIMIT": 31
+      },
+      "missingKeyIncidences": {
+        "final600": 9,
+        "clock": 9,
+        "ordinalUnlabeled": 12
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "08",
+      "name": "持続力",
+      "group": "split_or_context",
+      "category": "C",
+      "candidateCoverage": {
+        "DIRECT_LIMIT": 31
+      },
+      "missingKeyIncidences": {
+        "lap": 17,
+        "positions": 14,
+        "clock": 9,
+        "final600": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "09",
+      "name": "スタートの安定性",
+      "group": "split_or_context",
+      "category": "M",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 17,
+        "NO_REQUIRED_KEY": 14
+      },
+      "missingKeyIncidences": {
+        "field_identity": 31,
+        "positions": 14
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "10",
+      "name": "二の脚・加速力",
+      "group": "split_or_context",
+      "category": "M",
+      "candidateCoverage": {
+        "DIRECT_LIMIT": 31
+      },
+      "missingKeyIncidences": {
+        "lap": 17,
+        "positions": 14
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "11",
+      "name": "距離別の消耗傾向",
+      "group": "split_or_context",
+      "category": "C",
+      "candidateCoverage": {
+        "DIRECT_LIMIT": 31
+      },
+      "missingKeyIncidences": {
+        "lap": 17,
+        "distance": 9,
+        "clock": 9,
+        "final600": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "12",
+      "name": "勝ち切る能力",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 20,
+        "PARTIAL_CANDIDATE": 2,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missingKeyIncidences": {
+        "classLiteral": 11,
+        "finish": 9,
+        "clock": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "13",
+      "name": "成績の安定性",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 20,
+        "PARTIAL_CANDIDATE": 2,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missingKeyIncidences": {
+        "classLiteral": 11,
+        "finish": 9,
+        "date": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "14",
+      "name": "成長・衰え",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 20,
+        "PARTIAL_CANDIDATE": 2,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missingKeyIncidences": {
+        "classLiteral": 11,
+        "date": 9,
+        "finish": 9,
+        "clock": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "15",
+      "name": "潜在能力",
+      "group": "split_or_context",
+      "category": "C",
+      "candidateCoverage": {
+        "DIRECT_LIMIT": 31
+      },
+      "missingKeyIncidences": {
+        "positions": 14,
+        "finish": 9,
+        "clock": 9,
+        "final600": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "16",
+      "name": "公式レーティング",
+      "group": "rating",
+      "category": "S",
+      "candidateCoverage": {
+        "NO_REQUIRED_KEY": 31
+      },
+      "missingKeyIncidences": {
+        "official_rating": 31,
+        "published_time": 31
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "17",
+      "name": "各コーナーの通過順位",
+      "group": "history",
+      "category": "F",
+      "candidateCoverage": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 17,
+        "NO_REQUIRED_KEY": 14
+      },
+      "missingKeyIncidences": {
+        "positions": 14,
+        "labels": 14
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "18",
+      "name": "道中の位置取り変化",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 17,
+        "NO_REQUIRED_KEY": 14
+      },
+      "missingKeyIncidences": {
+        "positions": 14,
+        "labels": 14
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "19",
+      "name": "実ラップ・ペース",
+      "group": "history",
+      "category": "F",
+      "candidateCoverage": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 14,
+        "NO_REQUIRED_KEY": 17
+      },
+      "missingKeyIncidences": {
+        "lap": 17
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "20",
+      "name": "過去走の展開有利・不利",
+      "group": "split_or_context",
+      "category": "C",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 29,
+        "NO_REQUIRED_KEY": 2
+      },
+      "missingKeyIncidences": {
+        "full_prior_result": 31,
+        "lap": 17,
+        "positions": 14
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "21",
+      "name": "道中での後退からの巻き返し",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 8,
+        "PARTIAL_CANDIDATE": 23
+      },
+      "missingKeyIncidences": {
+        "positions": 14,
+        "labels": 14,
+        "finish": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "22",
+      "name": "コーナーでの進出",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 17,
+        "NO_REQUIRED_KEY": 14
+      },
+      "missingKeyIncidences": {
+        "positions": 14,
+        "labels": 14
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "23",
+      "name": "先行争いによる消耗",
+      "group": "split_or_context",
+      "category": "M",
+      "candidateCoverage": {
+        "DIRECT_LIMIT": 31
+      },
+      "missingKeyIncidences": {
+        "full_prior_result": 31,
+        "lap": 17,
+        "positions": 14
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "24",
+      "name": "終盤の失速原因",
+      "group": "split_or_context",
+      "category": "M",
+      "candidateCoverage": {
+        "DIRECT_LIMIT": 31
+      },
+      "missingKeyIncidences": {
+        "official_incident": 31,
+        "lap": 17,
+        "positions": 14,
+        "final600": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "25",
+      "name": "差し損ね・脚の余力",
+      "group": "split_or_context",
+      "category": "C",
+      "candidateCoverage": {
+        "DIRECT_LIMIT": 31
+      },
+      "missingKeyIncidences": {
+        "positions": 14,
+        "finish": 9,
+        "final600": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "26",
+      "name": "出遅れ・進路などの不利",
+      "group": "incident",
+      "category": "S",
+      "candidateCoverage": {
+        "NO_REQUIRED_KEY": 31
+      },
+      "missingKeyIncidences": {
+        "official_incident": 31,
+        "published_time": 31
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "27",
+      "name": "不利を克服した好走",
+      "group": "incident",
+      "category": "S",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 22,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missingKeyIncidences": {
+        "official_incident": 31,
+        "finish": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "28",
+      "name": "僅差の凡走",
+      "group": "history",
+      "category": "C",
+      "candidateCoverage": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 7,
+        "NO_REQUIRED_KEY": 9,
+        "PARTIAL_CANDIDATE": 15
+      },
+      "missingKeyIncidences": {
+        "finish": 9,
+        "reportedWinnerGap": 24
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "29",
+      "name": "負けて強し",
+      "group": "incident",
+      "category": "C",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 22,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missingKeyIncidences": {
+        "official_incident": 31,
+        "finish": 9,
+        "reportedWinnerGap": 24
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "30",
+      "name": "勝利内容の価値",
+      "group": "peer",
+      "category": "C",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 27,
+        "NO_REQUIRED_KEY": 4
+      },
+      "missingKeyIncidences": {
+        "full_prior_result": 31,
+        "peers": 19,
+        "finish": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "31",
+      "name": "特殊条件による凡走",
+      "group": "incident",
+      "category": "S",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 22,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missingKeyIncidences": {
+        "official_incident": 31,
+        "classLiteral": 11,
+        "going": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "32",
+      "name": "前走からの内容改善",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 8,
+        "PARTIAL_CANDIDATE": 23
+      },
+      "missingKeyIncidences": {
+        "positions": 14,
+        "date": 9,
+        "finish": 9,
+        "clock": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "33",
+      "name": "過去走のクラス水準",
+      "group": "class_rules",
+      "category": "S",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 20,
+        "NO_REQUIRED_KEY": 11
+      },
+      "missingKeyIncidences": {
+        "class_rule": 31,
+        "classLiteral": 11
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "34",
+      "name": "過去の対戦相手の能力",
+      "group": "peer",
+      "category": "C",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 12,
+        "NO_REQUIRED_KEY": 19
+      },
+      "missingKeyIncidences": {
+        "full_prior_result": 31,
+        "peers": 19
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "35",
+      "name": "今回の出走馬同士の直接対戦",
+      "group": "peer",
+      "category": "F",
+      "candidateCoverage": {
+        "NO_REQUIRED_KEY": 31
+      },
+      "missingKeyIncidences": {
+        "full_prior_result": 31,
+        "field_identity": 31
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "36",
+      "name": "共通対戦馬による間接比較",
+      "group": "peer",
+      "category": "C",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 12,
+        "NO_REQUIRED_KEY": 19
+      },
+      "missingKeyIncidences": {
+        "full_prior_result": 31,
+        "field_identity": 31,
+        "peers": 19
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "37",
+      "name": "過去の対戦相手の後続実績",
+      "group": "peer",
+      "category": "C",
+      "candidateCoverage": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 12,
+        "NO_REQUIRED_KEY": 19
+      },
+      "missingKeyIncidences": {
+        "peers": 19
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "38",
+      "name": "対戦相手の公式レーティング",
+      "group": "rating",
+      "category": "S",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 12,
+        "NO_REQUIRED_KEY": 19
+      },
+      "missingKeyIncidences": {
+        "official_rating": 31,
+        "peers": 19
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "39",
+      "name": "昇級・降級",
+      "group": "class_rules",
+      "category": "S",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 20,
+        "NO_REQUIRED_KEY": 11
+      },
+      "missingKeyIncidences": {
+        "class_rule": 31,
+        "current_class": 19,
+        "classLiteral": 11
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "40",
+      "name": "今回の相手強化・弱化",
+      "group": "class_rules",
+      "category": "C",
+      "candidateCoverage": {
+        "NO_REQUIRED_KEY": 31
+      },
+      "missingKeyIncidences": {
+        "full_prior_result": 31,
+        "field_identity": 31,
+        "class_rule": 31
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "41",
+      "name": "上位クラスでの通用可能性",
+      "group": "class_rules",
+      "category": "C",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 22,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missingKeyIncidences": {
+        "class_rule": 31,
+        "classLiteral": 11,
+        "finish": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "42",
+      "name": "中央・地方転入による水準変化",
+      "group": "class_rules",
+      "category": "S",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 22,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missingKeyIncidences": {
+        "class_rule": 31,
+        "field_identity": 31,
+        "track": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "43",
+      "name": "距離適性",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 22,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missingKeyIncidences": {
+        "distance": 9,
+        "finish": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "44",
+      "name": "距離延長・短縮への適性",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 19,
+        "NO_REQUIRED_KEY": 9,
+        "PARTIAL_CANDIDATE": 3
+      },
+      "missingKeyIncidences": {
+        "distance": 9,
+        "finish": 9,
+        "current_distance": 12
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "45",
+      "name": "競馬場適性",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 22,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missingKeyIncidences": {
+        "track": 9,
+        "finish": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "46",
+      "name": "コース間相関",
+      "group": "course",
+      "category": "S",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 22,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missingKeyIncidences": {
+        "course_geometry": 31,
+        "track": 9,
+        "finish": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "47",
+      "name": "芝・ダート適性",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 20,
+        "PARTIAL_CANDIDATE": 2,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missingKeyIncidences": {
+        "surface": 11,
+        "finish": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "48",
+      "name": "馬場状態別適性",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 22,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missingKeyIncidences": {
+        "going": 9,
+        "finish": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "49",
+      "name": "左回り・右回り適性",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 20,
+        "PARTIAL_CANDIDATE": 2,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missingKeyIncidences": {
+        "direction": 11,
+        "finish": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "50",
+      "name": "直線の長さへの適性",
+      "group": "course",
+      "category": "S",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 22,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missingKeyIncidences": {
+        "course_geometry": 31,
+        "finish": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "51",
+      "name": "坂・高低差への適性",
+      "group": "course",
+      "category": "S",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 22,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missingKeyIncidences": {
+        "course_geometry": 31,
+        "finish": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "52",
+      "name": "コーナー形状への適性",
+      "group": "course",
+      "category": "S",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 17,
+        "NO_REQUIRED_KEY": 14
+      },
+      "missingKeyIncidences": {
+        "course_geometry": 31,
+        "positions": 14
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "53",
+      "name": "枠順と脚質の相性",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 30,
+        "NO_REQUIRED_KEY": 1
+      },
+      "missingKeyIncidences": {
+        "field_identity": 31,
+        "draw": 11,
+        "positions": 14
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "54",
+      "name": "斤量・斤量増減への適性",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 17,
+        "PARTIAL_CANDIDATE": 5,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missingKeyIncidences": {
+        "weight": 11,
+        "finish": 9,
+        "current_weight": 12
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "55",
+      "name": "砂被り耐性",
+      "group": "split_or_context",
+      "category": "M",
+      "candidateCoverage": {
+        "DIRECT_LIMIT": 31
+      },
+      "missingKeyIncidences": {
+        "official_incident": 31,
+        "draw": 11,
+        "positions": 14
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "56",
+      "name": "馬群・揉まれ耐性",
+      "group": "split_or_context",
+      "category": "M",
+      "candidateCoverage": {
+        "DIRECT_LIMIT": 31
+      },
+      "missingKeyIncidences": {
+        "official_incident": 31,
+        "draw": 11,
+        "positions": 14
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "57",
+      "name": "季節適性",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 22,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missingKeyIncidences": {
+        "date": 9,
+        "finish": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "58",
+      "name": "各馬の脚質",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 17,
+        "NO_REQUIRED_KEY": 14
+      },
+      "missingKeyIncidences": {
+        "positions": 14,
+        "labels": 14
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "59",
+      "name": "前走の先行判定",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 8,
+        "PARTIAL_CANDIDATE": 23
+      },
+      "missingKeyIncidences": {
+        "positions": 14,
+        "labels": 14,
+        "date": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "60",
+      "name": "先行力の再現性",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 8,
+        "PARTIAL_CANDIDATE": 23
+      },
+      "missingKeyIncidences": {
+        "positions": 14,
+        "labels": 14,
+        "date": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "61",
+      "name": "逃げ候補の特定",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 17,
+        "NO_REQUIRED_KEY": 14
+      },
+      "missingKeyIncidences": {
+        "field_identity": 31,
+        "positions": 14,
+        "labels": 14
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "62",
+      "name": "逃げへの依存度",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 8,
+        "PARTIAL_CANDIDATE": 23
+      },
+      "missingKeyIncidences": {
+        "positions": 14,
+        "labels": 14,
+        "finish": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "63",
+      "name": "先行馬占有率",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 17,
+        "NO_REQUIRED_KEY": 14
+      },
+      "missingKeyIncidences": {
+        "field_identity": 31,
+        "positions": 14,
+        "labels": 14
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "64",
+      "name": "先行馬の内外配置",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 30,
+        "NO_REQUIRED_KEY": 1
+      },
+      "missingKeyIncidences": {
+        "field_identity": 31,
+        "draw": 11,
+        "positions": 14,
+        "labels": 14
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "65",
+      "name": "同型馬の競合",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 17,
+        "NO_REQUIRED_KEY": 14
+      },
+      "missingKeyIncidences": {
+        "field_identity": 31,
+        "positions": 14,
+        "labels": 14
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "66",
+      "name": "逃げハサミ",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 30,
+        "NO_REQUIRED_KEY": 1
+      },
+      "missingKeyIncidences": {
+        "field_identity": 31,
+        "draw": 11,
+        "positions": 14,
+        "labels": 14
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "67",
+      "name": "最初のコーナーまでの距離",
+      "group": "course",
+      "category": "S",
+      "candidateCoverage": {
+        "NO_REQUIRED_KEY": 31
+      },
+      "missingKeyIncidences": {
+        "course_geometry": 31
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "68",
+      "name": "序盤の位置取り争い",
+      "group": "split_or_context",
+      "category": "C",
+      "candidateCoverage": {
+        "DIRECT_LIMIT": 31
+      },
+      "missingKeyIncidences": {
+        "field_identity": 31,
+        "draw": 11,
+        "positions": 14,
+        "labels": 14
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "69",
+      "name": "想定ペース",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 29,
+        "NO_REQUIRED_KEY": 2
+      },
+      "missingKeyIncidences": {
+        "field_identity": 31,
+        "lap": 17,
+        "positions": 14
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "70",
+      "name": "想定隊列",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 30,
+        "NO_REQUIRED_KEY": 1
+      },
+      "missingKeyIncidences": {
+        "field_identity": 31,
+        "draw": 11,
+        "positions": 14,
+        "labels": 14
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "71",
+      "name": "想定される距離ロス",
+      "group": "split_or_context",
+      "category": "M",
+      "candidateCoverage": {
+        "DIRECT_LIMIT": 31
+      },
+      "missingKeyIncidences": {
+        "course_geometry": 31,
+        "draw": 11,
+        "positions": 14
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "72",
+      "name": "今回の先行争いによる消耗",
+      "group": "split_or_context",
+      "category": "M",
+      "candidateCoverage": {
+        "DIRECT_LIMIT": 31
+      },
+      "missingKeyIncidences": {
+        "field_identity": 31,
+        "lap": 17,
+        "positions": 14
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "73",
+      "name": "各馬の展開有利・不利",
+      "group": "split_or_context",
+      "category": "C",
+      "candidateCoverage": {
+        "DIRECT_LIMIT": 31
+      },
+      "missingKeyIncidences": {
+        "field_identity": 31,
+        "positions": 14,
+        "finish": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "74",
+      "name": "展開対応力",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 1,
+        "PARTIAL_CANDIDATE": 30
+      },
+      "missingKeyIncidences": {
+        "lap": 17,
+        "positions": 14,
+        "finish": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "75",
+      "name": "展開依存度",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 1,
+        "PARTIAL_CANDIDATE": 30
+      },
+      "missingKeyIncidences": {
+        "lap": 17,
+        "positions": 14,
+        "finish": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "76",
+      "name": "当日の内外馬場傾向",
+      "group": "day",
+      "category": "S",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 20,
+        "NO_REQUIRED_KEY": 11
+      },
+      "missingKeyIncidences": {
+        "earlier_results": 31,
+        "course_geometry": 31,
+        "draw": 11
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "77",
+      "name": "当日の前残り・差し傾向",
+      "group": "day",
+      "category": "S",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 17,
+        "NO_REQUIRED_KEY": 14
+      },
+      "missingKeyIncidences": {
+        "earlier_results": 31,
+        "positions": 14
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "78",
+      "name": "休養期間",
+      "group": "history",
+      "category": "F",
+      "candidateCoverage": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 22,
+        "PARTIAL_CANDIDATE": 9
+      },
+      "missingKeyIncidences": {
+        "date": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "79",
+      "name": "出走間隔・連闘",
+      "group": "history",
+      "category": "F",
+      "candidateCoverage": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 22,
+        "PARTIAL_CANDIDATE": 9
+      },
+      "missingKeyIncidences": {
+        "date": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "80",
+      "name": "休養明けからの出走回数",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 22,
+        "PARTIAL_CANDIDATE": 9
+      },
+      "missingKeyIncidences": {
+        "date": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "81",
+      "name": "馬体重・増減",
+      "group": "history",
+      "category": "F",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 8,
+        "NO_REQUIRED_KEY": 11,
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 12
+      },
+      "missingKeyIncidences": {
+        "current_weight_body": 19,
+        "bodyWeight": 11,
+        "bodyWeightDelta": 12
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "82",
+      "name": "過去の好走時馬体重",
+      "group": "history",
+      "category": "C",
+      "candidateCoverage": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 20,
+        "PARTIAL_CANDIDATE": 2,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missingKeyIncidences": {
+        "bodyWeight": 11,
+        "finish": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "83",
+      "name": "調教内容",
+      "group": "training",
+      "category": "S",
+      "candidateCoverage": {
+        "NO_REQUIRED_KEY": 31
+      },
+      "missingKeyIncidences": {
+        "official_training": 31,
+        "published_time": 31
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "84",
+      "name": "馬具変更",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "NO_REQUIRED_KEY": 30,
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 1
+      },
+      "missingKeyIncidences": {
+        "equipment": 30,
+        "current_equipment": 30
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "85",
+      "name": "騎手の能力・実績",
+      "group": "people",
+      "category": "S",
+      "candidateCoverage": {
+        "NO_REQUIRED_KEY": 31
+      },
+      "missingKeyIncidences": {
+        "jockeyRef": 31,
+        "person_registration": 31,
+        "person_results": 31
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "86",
+      "name": "騎手のコース別適性",
+      "group": "people",
+      "category": "S",
+      "candidateCoverage": {
+        "NO_REQUIRED_KEY": 31
+      },
+      "missingKeyIncidences": {
+        "jockeyRef": 31,
+        "person_registration": 31,
+        "person_results": 31,
+        "course_geometry": 31
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "87",
+      "name": "馬と騎手の相性",
+      "group": "people",
+      "category": "S",
+      "candidateCoverage": {
+        "NO_REQUIRED_KEY": 31
+      },
+      "missingKeyIncidences": {
+        "jockeyRef": 31,
+        "person_registration": 31,
+        "person_results": 31,
+        "field_identity": 31
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "88",
+      "name": "乗り替わり",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 19,
+        "NO_REQUIRED_KEY": 12
+      },
+      "missingKeyIncidences": {
+        "jockeyRef": 31,
+        "current_jockey": 12
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "89",
+      "name": "調教師・厩舎の傾向",
+      "group": "people",
+      "category": "S",
+      "candidateCoverage": {
+        "NO_REQUIRED_KEY": 31
+      },
+      "missingKeyIncidences": {
+        "trainerRef": 31,
+        "person_registration": 31,
+        "person_results": 31
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "90",
+      "name": "血統",
+      "group": "pedigree",
+      "category": "S",
+      "candidateCoverage": {
+        "NO_REQUIRED_KEY": 31
+      },
+      "missingKeyIncidences": {
+        "official_pedigree": 31,
+        "field_identity": 31
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "91",
+      "name": "年齢・性別・成長段階",
+      "group": "history",
+      "category": "F",
+      "candidateCoverage": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 20,
+        "PARTIAL_CANDIDATE": 2,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missingKeyIncidences": {
+        "sex_age": 11,
+        "date": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "92",
+      "name": "輸送・遠征",
+      "group": "travel",
+      "category": "S",
+      "candidateCoverage": {
+        "NO_REQUIRED_KEY": 31
+      },
+      "missingKeyIncidences": {
+        "official_travel": 31,
+        "person_registration": 31
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "93",
+      "name": "前走からの条件好転",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 10,
+        "NO_REQUIRED_KEY": 9,
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 12
+      },
+      "missingKeyIncidences": {
+        "current_class": 19,
+        "finish": 9,
+        "clock": 9,
+        "going": 9,
+        "current_distance": 12
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "94",
+      "name": "前走からの条件悪化",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 10,
+        "NO_REQUIRED_KEY": 9,
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 12
+      },
+      "missingKeyIncidences": {
+        "current_class": 19,
+        "finish": 9,
+        "clock": 9,
+        "going": 9,
+        "current_distance": 12
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "95",
+      "name": "過去の好走条件への復帰",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 10,
+        "NO_REQUIRED_KEY": 9,
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 12
+      },
+      "missingKeyIncidences": {
+        "current_class": 19,
+        "finish": 9,
+        "distance": 9,
+        "going": 9,
+        "current_distance": 12
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "96",
+      "name": "前走の敗因解消",
+      "group": "incident",
+      "category": "S",
+      "candidateCoverage": {
+        "NO_REQUIRED_KEY": 31
+      },
+      "missingKeyIncidences": {
+        "official_incident": 31,
+        "current_condition": 31
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "97",
+      "name": "複数の好転材料の重なり",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 31
+      },
+      "missingKeyIncidences": {
+        "current_condition": 31,
+        "positions": 14,
+        "finish": 9,
+        "clock": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "98",
+      "name": "潜在能力を発揮できる可能性",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 31
+      },
+      "missingKeyIncidences": {
+        "current_condition": 31,
+        "positions": 14,
+        "finish": 9,
+        "clock": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "99",
+      "name": "過去の好走の再現性",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 31
+      },
+      "missingKeyIncidences": {
+        "current_condition": 31,
+        "positions": 14,
+        "finish": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "100",
+      "name": "今回の勝ち切り可能性",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 31
+      },
+      "missingKeyIncidences": {
+        "field_identity": 31,
+        "current_condition": 31,
+        "positions": 14,
+        "finish": 9,
+        "clock": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "EYE-01",
+      "name": "着順と着差のギャップ",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 7,
+        "NO_REQUIRED_KEY": 9,
+        "PARTIAL_CANDIDATE": 15
+      },
+      "missingKeyIncidences": {
+        "finish": 9,
+        "reportedWinnerGap": 24
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "EYE-02",
+      "name": "着順と過去走内容のギャップ",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 8,
+        "PARTIAL_CANDIDATE": 23
+      },
+      "missingKeyIncidences": {
+        "positions": 14,
+        "finish": 9,
+        "clock": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "EYE-03",
+      "name": "道中後退からの巻き返し",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 8,
+        "PARTIAL_CANDIDATE": 23
+      },
+      "missingKeyIncidences": {
+        "positions": 14,
+        "labels": 14,
+        "finish": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "EYE-04",
+      "name": "強い相手との僅差敗戦",
+      "group": "peer",
+      "category": "C",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 14,
+        "NO_REQUIRED_KEY": 17
+      },
+      "missingKeyIncidences": {
+        "full_prior_result": 31,
+        "peers": 19,
+        "reportedWinnerGap": 24
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "EYE-05",
+      "name": "対戦相手の後続実績",
+      "group": "peer",
+      "category": "C",
+      "candidateCoverage": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 12,
+        "NO_REQUIRED_KEY": 19
+      },
+      "missingKeyIncidences": {
+        "peers": 19
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "EYE-06",
+      "name": "前走の展開不利の解消",
+      "group": "split_or_context",
+      "category": "S",
+      "candidateCoverage": {
+        "DIRECT_LIMIT": 31
+      },
+      "missingKeyIncidences": {
+        "official_incident": 31,
+        "current_condition": 31,
+        "positions": 14
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "EYE-07",
+      "name": "得意距離・条件への復帰",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 22,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missingKeyIncidences": {
+        "current_condition": 31,
+        "finish": 9,
+        "distance": 9,
+        "going": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "EYE-08",
+      "name": "コース変更による適性向上",
+      "group": "course",
+      "category": "S",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 22,
+        "NO_REQUIRED_KEY": 9
+      },
+      "missingKeyIncidences": {
+        "course_geometry": 31,
+        "current_condition": 31,
+        "finish": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "EYE-09",
+      "name": "先行馬占有率による恩恵",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 17,
+        "NO_REQUIRED_KEY": 14
+      },
+      "missingKeyIncidences": {
+        "field_identity": 31,
+        "positions": 14,
+        "labels": 14
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "EYE-10",
+      "name": "逃げハサミによる恩恵",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 30,
+        "NO_REQUIRED_KEY": 1
+      },
+      "missingKeyIncidences": {
+        "field_identity": 31,
+        "draw": 11,
+        "positions": 14,
+        "labels": 14
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "EYE-11",
+      "name": "同型馬の減少",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 17,
+        "NO_REQUIRED_KEY": 14
+      },
+      "missingKeyIncidences": {
+        "field_identity": 31,
+        "positions": 14,
+        "labels": 14
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "EYE-12",
+      "name": "想定隊列による位置取り改善",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 30,
+        "NO_REQUIRED_KEY": 1
+      },
+      "missingKeyIncidences": {
+        "field_identity": 31,
+        "draw": 11,
+        "positions": 14,
+        "labels": 14
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "EYE-13",
+      "name": "着順に表れていない能力上昇",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "ALL_KEYS_SOMEWHERE_NOT_CERTIFIED": 8,
+        "PARTIAL_CANDIDATE": 23
+      },
+      "missingKeyIncidences": {
+        "positions": 14,
+        "date": 9,
+        "finish": 9,
+        "clock": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "EYE-14",
+      "name": "転入・クラス変更による相手弱化",
+      "group": "class_rules",
+      "category": "S",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 20,
+        "NO_REQUIRED_KEY": 11
+      },
+      "missingKeyIncidences": {
+        "class_rule": 31,
+        "current_class": 19,
+        "classLiteral": 11
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    },
+    {
+      "id": "EYE-15",
+      "name": "複数の条件好転の組み合わせ",
+      "group": "history_compare",
+      "category": "C",
+      "candidateCoverage": {
+        "PARTIAL_CANDIDATE": 31
+      },
+      "missingKeyIncidences": {
+        "current_condition": 31,
+        "positions": 14,
+        "finish": 9,
+        "clock": 9
+      },
+      "formalAdmitted": 0,
+      "semanticCalculation": "NOT_VERIFIED_ON_WORK29",
+      "requiredAcceptance": [
+        "SOURCE_ID_TIME_UNIT_BINDING",
+        "PER_CLAIM_SUPPORT_COUNTER_AND_HOLDS",
+        "DEPENDENCY_CLOSURE",
+        "PAST_CURRENT_SEPARATION"
+      ]
+    }
+  ]
+}
