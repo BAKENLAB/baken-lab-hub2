@@ -23,7 +23,10 @@ export function recomputePrimaryAnalysis({horse,field,history,current,claims,ite
  const reviewed=[];
  for(const role of ['FORWARD','OTHER']){
   const scenario='ORDINAL_'+role,local=claims.filter(c=>c.scenario===scenario);
-  const candidateEvents=uniq([...baseline.filter(p=>p.scenario===scenario).flatMap(p=>[...arr(p.events),...arr(p.counter)].map(x=>x.event)),...local.flatMap(c=>c.responses.map(x=>x.event))]);
+  const sourcePaths=baseline.filter(p=>p.scenario===scenario);
+  const supportEvents=uniq([...sourcePaths.flatMap(p=>arr(p.events).map(x=>x.event)),...local.flatMap(c=>c.responses.map(x=>x.event))]);
+  const candidateEvents=uniq([...supportEvents,...sourcePaths.flatMap(p=>arr(p.counter).map(x=>x.event)),...local.flatMap(c=>c.counters.flatMap(q=>arr(q.responseEvents??q.events??[q.newer,q.older]).filter(Boolean)))]);
+  const missingEvents=candidateEvents.filter(id=>!byEvent.has(id));
   const eventReview=[];
   for(const event of candidateEvents){
    const z=byEvent.get(event);if(!z)continue;
@@ -47,7 +50,7 @@ export function recomputePrimaryAnalysis({horse,field,history,current,claims,ite
   const counters=local.flatMap(c=>c.counters.map(q=>({...q,commonItem:c.commonItem})));
   for(const kind of ['WIN','PLACE']){
    const qualifies=z=>kind==='WIN'?z.finish===1:Number.isInteger(z.finish)&&z.finish<=3;
-   const applicable=eventReview.filter(z=>!z.holds.length),positive=applicable.filter(qualifies),negative=applicable.filter(z=>!qualifies(z));
+   const applicable=eventReview.filter(z=>!z.holds.length),positive=applicable.filter(z=>qualifies(z)&&supportEvents.includes(z.event)),negative=applicable.filter(z=>!qualifies(z));
    const grids=uniq(positive.map(z=>z.grid));
    const repeated=grids.some(g=>new Set(positive.filter(z=>z.grid===g).map(z=>z.event)).size>=2);
    const inherited=baseline.filter(p=>p.scenario===scenario&&p.kind===kind&&['COUNTER','MIXED'].includes(p.state));
@@ -58,21 +61,27 @@ export function recomputePrimaryAnalysis({horse,field,history,current,claims,ite
    const ahead=relative.filter(r=>['COUNTER','MIXED'].includes(r.state));
    const adverse=negative.length>0||relevantCounters.length>0||inherited.length>0||(kind==='WIN'&&ahead.length>0);
    const unresolved=relative.filter(r=>r.state==='HELD');
-   const routeHolds=uniq([...holds,...(!own?.roles.includes(role)?['SUBJECT_ROLE_NOT_SUPPORTED']:[]),...unresolved.map(r=>'RIVAL_COMPARISON_UNRESOLVED:'+r.rival),...unresolvedCounters.map(()=> 'EYE_COUNTER_RELEVANCE_UNRESOLVED'),...eventReview.filter(z=>z.holds.length&&!qualifies(z)).map(z=>'ADVERSE_RESPONSE_APPLICABILITY_UNRESOLVED:'+z.event),...(!repeated&&!adverse?['REPEATED_COMPARABLE_RESPONSE_NOT_ESTABLISHED']:[])]);
+   const routeHolds=uniq([...holds,...missingEvents.map(id=>'RESPONSE_EVENT_UNBOUND:'+id),...(!own?.roles.includes(role)?['SUBJECT_ROLE_NOT_SUPPORTED']:[]),...unresolved.map(r=>'RIVAL_COMPARISON_UNRESOLVED:'+r.rival),...unresolvedCounters.map(()=> 'EYE_COUNTER_RELEVANCE_UNRESOLVED'),...eventReview.filter(z=>z.holds.length&&!qualifies(z)).map(z=>'ADVERSE_RESPONSE_APPLICABILITY_UNRESOLVED:'+z.event),...(!repeated&&!adverse?['REPEATED_COMPARABLE_RESPONSE_NOT_ESTABLISHED']:[])]);
    const routeState=routeHolds.length?'HELD':state(repeated,adverse);
-   reviewed.push({kind,scenario,mode:'COMMON_REANALYSIS_RESPONSE',state:routeState,events:positive,counter:negative,holds:routeHolds,field:possible,relative,unresolvedCounters,relevantCounters,fieldProfileComparisons:eventReview.map(z=>({event:z.event,state:z.composition,holds:z.holds,refs:z.refs})),refs:close(refs(current.refs,fieldRange.refs,eventReview.map(z=>z.refs),relative.map(z=>z.refs),inherited.map(p=>p.refs),counters.map(q=>q.refs))),gradeEligible:false,scope:'DIAGNOSTIC_CONDITIONAL_NOT_FORMAL_GRADE'});
+   reviewed.push({kind,scenario,mode:'COMMON_REANALYSIS_RESPONSE',state:routeState,events:positive,counter:negative,holds:routeHolds,field:possible,relative,commonReturns:local.map(c=>({item:c.commonItem,findingId:c.commonFindingId,eye:c.eye})),unresolvedCounters,relevantCounters,fieldProfileComparisons:eventReview.map(z=>({event:z.event,state:z.composition,holds:z.holds,refs:z.refs})),refs:close(refs(current.refs,fieldRange.refs,eventReview.map(z=>z.refs),relative.map(z=>z.refs),inherited.map(p=>p.refs),counters.map(q=>q.refs))),gradeEligible:false,scope:'DIAGNOSTIC_CONDITIONAL_NOT_FORMAL_GRADE'});
   }
  }
  const winPaths=reviewed.filter(p=>p.kind==='WIN'&&p.state==='SUPPORT'),placePaths=reviewed.filter(p=>p.kind==='PLACE'&&p.state==='SUPPORT'),counterPaths=reviewed.filter(p=>['MIXED','COUNTER'].includes(p.state));
  const matched=reviewed.filter(p=>p.kind==='PLACE').flatMap(p=>p.events),adverse=reviewed.filter(p=>p.kind==='PLACE').flatMap(p=>p.counter);
- const rel=reviewed.flatMap(p=>p.relative);
+ const applicableRoutes=reviewed.filter(p=>own?.roles.includes(p.scenario.slice(8)));
+ const rel=applicableRoutes.flatMap(p=>p.relative);
+ const relative=possible.filter(x=>x.horse!==horse).map(x=>{
+  const scenarioReview=applicableRoutes.filter(p=>p.kind==='PLACE').map(p=>({scenario:p.scenario,...p.relative.find(r=>r.rival===x.horse)}));
+  const states=scenarioReview.map(r=>r.state),historical=comparisons.find(c=>c.rival===x.horse);
+  return {rival:x.horse,status:x.status,strictState:'HELD',reportedState:x.status!=='ACTIVE'||!states.length||states.includes('HELD')?'HELD':state(states.some(s=>['SUPPORT','MIXED'].includes(s)),states.some(s=>['COUNTER','MIXED'].includes(s))),historicalState:historical?.historicalState??historical?.state??'HELD',scenarioReview,refs:close(refs(x.refs,scenarioReview.map(r=>r.refs)))};
+ });
  const ax=(axis,s,rs,reason)=>({axis,state:s,refs:close(refs(rs)),reason});
  const axes=[
  ax('A',state(new Set(matched.map(z=>z.event)).size>=2,adverse.length>0),[matched.map(z=>z.refs),adverse.map(z=>z.refs)],'REVIEWED_COMPARABLE_RESPONSE_AND_COUNTER'),
  ax('B',holds.length?'HELD':matched.some(z=>z.contextMatch)?'SUPPORT':'HELD',reviewed.map(p=>p.refs),'EXACT_CONTEXT_AND_DECLARATION_APPLICABILITY'),
  ax('C',rel.some(r=>r.state==='HELD')?'HELD':state(rel.some(r=>['SUPPORT','MIXED'].includes(r.state)),rel.some(r=>['COUNTER','MIXED'].includes(r.state))),rel.map(r=>r.refs),'SCENARIO_SPECIFIC_ALL_RIVAL_COMPARISON'),
  ax('D',state(winPaths.length>0||placePaths.length>0,counterPaths.length>0),reviewed.map(p=>p.refs),'RECOMPUTED_RESPONSE_PATH_AND_FIELD_CONDITIONS'),
- ax('E',supportedItems.length?'CONDITIONAL_DISCOVERY':'HELD',supportedItems.map(x=>x.refs),'COMMON_REANALYSIS_PROVENANCE_NOT_EXTRA_VOTE')];
+ ax('E',!claims.length?'HELD':state(claims.some(c=>c.responses.some(z=>!z.holds.length)),claims.some(c=>c.counters.length)),supportedItems.map(x=>x.refs),'COMMON_REANALYSIS_SUPPORT_COUNTER_AND_HOLDS_NOT_EXTRA_VOTE')];
  // Replace the operative route items rather than append a contradictory
  // path claim. Retain prior item contents in caller's baseline snapshot.
  for(const [item,kind,paths] of [['RANK99','PLACE',placePaths],['RANK100','WIN',winPaths]]){
@@ -80,5 +89,5 @@ export function recomputePrimaryAnalysis({horse,field,history,current,claims,ite
   const routes=reviewed.filter(p=>p.kind===kind);
   if(routes.some(p=>p.state!=='HELD'))emit(item,'COMMON_REANALYZED_'+kind+'_RESPONSE',{paths,routes},routes.map(p=>p.refs),['CONDITIONAL_RESEARCH_NOT_GRADE'],'CONDITIONAL_HYPOTHESIS');
  }
- return {axes,winPaths,placePaths,counterPaths,routes:reviewed,field:possible,fieldRange,holds,commonReturns:supportedItems,currentAbility:winPaths.length||placePaths.length?'CONDITIONAL_REPORTED_PERFORMANCE_SUPPORT':'HELD',formalGrade:null,scope:'PRIMARY_PRIVATE_RESEARCH_ANALYSIS_NOT_ADOPTED_SABC'};
+ return {axes,winPaths,placePaths,counterPaths,routes:reviewed,relative,field:possible,fieldRange,holds,commonReturns:supportedItems,currentAbility:winPaths.length||placePaths.length?'CONDITIONAL_REPORTED_PERFORMANCE_SUPPORT':'HELD',formalGrade:null,scope:'PRIMARY_PRIVATE_RESEARCH_ANALYSIS_NOT_ADOPTED_SABC'};
 }
