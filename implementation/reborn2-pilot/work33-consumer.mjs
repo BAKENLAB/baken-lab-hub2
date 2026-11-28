@@ -6,6 +6,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {projectWork33,digest} from './work33-typed-projection.mjs';
+import {verifyEvidenceGraph} from './work33-graph-guard.mjs';
 import {pairedOrdinalRoots,matchingTacticalSources,mergeStatusEntries,checkEyeClaimLink} from './work33-lineage.mjs';
 // Same hash semantics as the pinned adapter, without loading its fixture/runtime dependencies before approval.
 const sha=x=>createHash('sha256').update(typeof x==='string'?x:JSON.stringify(x)).digest('hex');
@@ -53,9 +54,10 @@ function toGraph(p,{resolveCornerSources,assertTargetOutcomeIsolation}){
   const ref=add('ROW_IDENTITY',{eventId:e.eventId,horseId:id,horseNo:no},[witness]);
   const row={nativeId:id,observations:{no:{state:observed,value:no,evidenceId:ref}}};e.rows.push(row);return row;
  };
- const sourceNode=(e,r,k,x,unit,extra)=>add('SOURCE_FIELD',{eventId:e.eventId,horseId:r?.nativeId??null,field:k,root:{original:x,rowPointer:JSON.stringify(extra),unit},state:'REPORTED',reason:'TYPED_REPORTED_NOT_NATIVE_CERTIFIED'},[e.eventRoot,r?.observations.no.evidenceId??base]);
- const sources=(e,r,k,f,extra={})=>uniq([f.root,...(f.corroboratingRoots??[])].map(x=>sourceNode(e,r,k,x,f.unit,extra)));
+ const sourceNode=(e,r,k,x,unit,extra,sourceValue)=>add('SOURCE_FIELD',{eventId:e.eventId,horseId:r?.nativeId??null,field:k,root:{original:x,rowPointer:JSON.stringify(extra),unit,sourceValue},state:'REPORTED',reason:'TYPED_REPORTED_NOT_NATIVE_CERTIFIED'},[e.eventRoot,r?.observations.no.evidenceId??base]);
+ const sources=(e,r,k,f,extra={})=>uniq([f.root,...(f.corroboratingRoots??[])].map(x=>sourceNode(e,r,k,x,f.unit,extra,f.value)));
  const queue=(e,r,k,f,v,extra={},explicitRefs=null)=>{
+  if(f.value===undefined)f={...f,value:v};
   const key=JSON.stringify([e.eventId,r?.nativeId??null,k]),a=pending.get(key)??{e,r,k,entries:[]};a.entries.push({value:v,refs:explicitRefs??sources(e,r,k,f,extra),labels:extra.cornerLabels??null});pending.set(key,a);
  };
  const contextMap={distance:'distanceM',surface:'surfaceLiteral',going:'goingLiteral',direction:'directionLiteral',lap:'leaderLapSlots'};
@@ -69,8 +71,8 @@ function toGraph(p,{resolveCornerSources,assertTargetOutcomeIsolation}){
   if(a&&b&&a.value.length===b.value.length&&a.value.length>=2){
    const pairs=pairedOrdinalRoots(a,b);
    if(pairs.length){
-    const labelled=uniq(pairs.flatMap(({position,label})=>[sourceNode(e,r,'cornerPositionsLiteral',position,a.unit,{cornerLabels:b.value,pairedRootDigest:label.packetDigest,sourceRole:'POSITION'}),sourceNode(e,r,'cornerPositionsLiteral',label,b.unit,{cornerLabels:b.value,pairedRootDigest:position.packetDigest,sourceRole:'LABEL'})]));
-    const rest=[a.root,...a.corroboratingRoots].filter(x=>!pairs.some(q=>q.position.packetDigest===x.packetDigest)).map(x=>sourceNode(e,r,'cornerPositionsLiteral',x,a.unit,{unlabeledCorroboration:true}));
+    const labelled=uniq(pairs.flatMap(({position,label})=>[sourceNode(e,r,'cornerPositionsLiteral',position,a.unit,{cornerLabels:b.value,pairedRootDigest:label.packetDigest,sourceRole:'POSITION'},a.value),sourceNode(e,r,'cornerPositionsLiteral',label,b.unit,{cornerLabels:b.value,pairedRootDigest:position.packetDigest,sourceRole:'LABEL'},b.value)]));
+    const rest=[a.root,...a.corroboratingRoots].filter(x=>!pairs.some(q=>q.position.packetDigest===x.packetDigest)).map(x=>sourceNode(e,r,'cornerPositionsLiteral',x,a.unit,{unlabeledCorroboration:true},a.value));
     const unusedLabels=[b.root,...b.corroboratingRoots].filter(x=>!pairs.some(q=>q.label.packetDigest===x.packetDigest));
     if(unusedLabels.length)held.push({event:e.eventId,horse:r.nativeId,reason:'UNPAIRED_LABEL_ROOTS',sourceDigest:digest(unusedLabels)});
     queue(e,r,'cornerPositionsLiteral',a,a.value.join(','),{cornerLabels:b.value},uniq([...labelled,...rest]));
@@ -134,6 +136,7 @@ function toGraph(p,{resolveCornerSources,assertTargetOutcomeIsolation}){
  for(const z of p.local.laps){const e=events.get(lid(z.event)),d=e?.observations.distanceM;if(d?.state!==observed||z.segments.at(-1).to_m!==d.value){held.push({reason:'LAP_DISTANCE_UNBOUND',sourceDigest:digest(z)});continue;}const total=z.segments.reduce((n,q)=>n+q.seconds,0);add('RACE_LEVEL_LAP_WITNESS',{eventId:e.eventId,distanceM:d.value,segments:z.segments,winnerTimeSeconds:total,root:z.root,individualHorseSectionals:false},[e.eventRoot,d.evidenceId]);}
  const packet={scope:'PRIVATE_REPORTED_FACT_GRAPH_ONLY',target:{eventId:target},cutoff:t.cutoff,events:[...events.values()],roots:[...roots.values()]};
  assertTargetOutcomeIsolation(packet);
+ verifyEvidenceGraph(packet);
  return {packet,roster,held,sourceLinks:p.sourceLinks};
 }
 // Compare actual claim semantics, not just counts or evidence-ID changes.
