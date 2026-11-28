@@ -122,7 +122,8 @@ export function projectWork33(s){
   const permitted=admit&&!['CANCELLED','EXCLUDED','DID_NOT_FINISH','DISQUALIFIED'].includes(h.status);
   const f=facts(h.facts,rawHistory,p+'.facts',b,false,permitted);
   if(!permitted){hold(p,'UNBOUND_OR_NONPERFORMANCE_ROW',h);return null;}
-  if(h.status==='UNKNOWN'){for(const k of ['finish','clock','final600'])if(f[k]){hold(p+'.facts.'+k,'STATUS_UNKNOWN_PERFORMANCE_HELD',h.facts[k]);delete f[k];}}
+  // Unknown starter classification does not erase an independently bound historical finish/clock fact. Never infer ACTIVE or a complete field from it.
+  if(h.status==='UNKNOWN')hold(p,'STARTER_STATUS_UNKNOWN_NOT_FULL_FIELD',h);
   return {event:h.event,pastNo:h.pastNo,horseId:h.horseId,...(archive?{}:{currentNo:h.currentNo}),status:h.status,facts:f,...(rr?{root:rr}:{})};
  }
  const history=[];for(const [i,h] of array(s.history,'history').entries()){const p='history.'+i,z=run(h,p);const key=h.event+'|'+h.horseId+'|'+h.pastNo;ok(!seen.has(key),'DUPLICATE_HISTORY');seen.add(key);if(z)history.push(z);}
