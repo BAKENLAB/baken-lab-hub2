@@ -26,7 +26,8 @@ const needed={
  EYE14:'EFFECTIVE_CLASS_TRANSFER_RULE_AND_RIVAL_STRENGTH',
  EYE15:'INDEPENDENT_CURRENT_BENEFITS_IN_SAME_SCENARIO'
 };
-const existing=new Set(['EYE02','EYE03','EYE05','EYE07']);
+const existing=new Set(ids.filter(id=>!['EYE06','EYE08','EYE14'].includes(id)));
+const scoped=new Set(['EYE06','EYE08','EYE14']);
 export function auditAllEye(on,off,graph,routeReviews){
  const nodes=verifyEvidenceGraph(graph);
  const closure=refs=>{const seen=new Set();function visit(id){if(seen.has(id))return;assert(nodes.has(id),'EYE_UNKNOWN_ROOT');seen.add(id);nodes.get(id).depends.forEach(visit);}refs.forEach(visit);return uniq([...seen]);};
@@ -68,7 +69,7 @@ export function auditAllEye(on,off,graph,routeReviews){
    }
    discoveries.push({findingId:f.id,type:f.type,refs:f.refs,limits:f.limits??[],counterTerms,sourceDependencies,sourceGroups,independence:'NOT_ESTABLISHED_BY_DISTINCT_HASHES',relatedCounters,returns,state:returns.some(x=>x.semanticNovelty)?'COMMON_REANALYSIS_PRESENT_CURRENT_EFFECT_UNCERTIFIED':'NO_SUBSTANTIVE_COMMON_RETURN',formalEffect:false});
   }
-  results.push({eye,onState:a.state,offState:b.state,onReason:a.reason??null,offReason:b.reason??null,discoveryCount:discoveries.length,discoveries,requiredEvidence:needed[eye],implementation:existing.has(eye)?'EXISTING_BOUNDED_DISCOVERY':'DISCOVERY_RULE_NOT_IMPLEMENTED_IN_CURRENT_NATIVE_ENGINE',state:discoveries.length?'DISCOVERY_REVIEWED_NOT_CERTIFIED':existing.has(eye)?'NO_DISCOVERY_OR_HELD':'UNIMPLEMENTED_NOT_NEGATIVE_EVIDENCE',formalEffect:false});
+  results.push({eye,onState:a.state,offState:b.state,onReason:a.reason??null,offReason:b.reason??null,discoveryCount:discoveries.length,discoveries,requiredEvidence:needed[eye],implementation:existing.has(eye)?'BOUND_COMPARATIVE_RULE_IMPLEMENTED':scoped.has(eye)?'SCOPED_RULE_IMPLEMENTED_SOURCE_EXTENSION_NOT_ADMITTED':'RULE_MISSING',state:discoveries.length?'DISCOVERY_REVIEWED_NOT_CERTIFIED':existing.has(eye)?'NO_DISCOVERY_OR_HELD':'SOURCE_EXTENSION_HELD_NOT_NEGATIVE_EVIDENCE',ruleReview:on.eyeRuleReview?.review.find(r=>r.eye===eye)??null,formalEffect:false});
  }
  // No effect is allowed to disappear merely because feedback was not
  // emitted. Reject an orphan common-return reference or an OFF leak.
