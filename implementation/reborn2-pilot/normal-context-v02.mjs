@@ -54,7 +54,7 @@ export function analyzeNormalContext(packet,roster,base,{fixture=false,diagnosti
   const f=o(r,'cornerPositionsLiteral')??(fixture?o(r,'fixtureCheckpointRanks'):null);if(!f)return null;
   const a=Array.isArray(f.value)&&fixture?f.value:ordinal(f.value);if(!a||a.length<2||a.some(n=>!Number.isInteger(n)||n<1||n>24))return null;
   const source=close([f.evidenceId]).map(id=>nodes.get(id)).filter(n=>n.kind.endsWith('_SOURCE_FIELD')&&n.payload.field===(Array.isArray(f.value)?'fixtureCheckpointRanks':'cornerPositionsLiteral'));
-  const labels=source.map(n=>{try{const p=JSON.parse(n.payload.root.rowPointer);return Array.isArray(f.value)?p.fixtureCheckpointDistancesM:p.cornerLabels;}catch{return null;}});
+  const labels=source.filter(n=>{try{return JSON.parse(n.payload.root.rowPointer).unlabeledCorroboration!==true;}catch{return true;}}).map(n=>{try{const p=JSON.parse(n.payload.root.rowPointer);return Array.isArray(f.value)?p.fixtureCheckpointDistancesM:p.cornerLabels;}catch{return null;}});
   if(!labels.length||!labels.every(x=>Array.isArray(x)&&x.length===a.length&&x.every((n,i)=>Number.isInteger(n)&&n>=1&&(Array.isArray(f.value)||n<=4)&&(!i||n>x[i-1]))&&JSON.stringify(x)===JSON.stringify(labels[0])))return null;
   const count=v(e,'declaredCount');if(!finite(count)||count<4||a.some(n=>n>count))return null;
   return {positions:a,convention:(Array.isArray(f.value)?'FIXTURE_DISTANCE:':'CORNER:')+labels[0].join(','),role:a[0]<=3?'FORWARD':'OTHER',last:a.at(-1),refs:refs(f,o(e,'declaredCount'))};
@@ -240,11 +240,11 @@ export function analyzeNormalContext(packet,roster,base,{fixture=false,diagnosti
      const r=row(e,q.horseId),f=o(r,'cornerPositionsLiteral'),p=ordinal(f?.value);
      if(!p||p.length<2||p.some(n=>n<1||n>24))return [];
      const witnesses=close([f.evidenceId]).map(id=>nodes.get(id)).filter(n=>n.kind.endsWith('_SOURCE_FIELD')&&n.payload.field==='cornerPositionsLiteral');
-     const labels=witnesses.map(n=>{try{return JSON.parse(n.payload.root.rowPointer).cornerLabels;}catch{return null;}});
+     const labels=witnesses.filter(n=>{try{return JSON.parse(n.payload.root.rowPointer).unlabeledCorroboration!==true;}catch{return true;}}).map(n=>{try{return JSON.parse(n.payload.root.rowPointer).cornerLabels;}catch{return null;}});
      const convention=labels.length&&labels.every(a=>Array.isArray(a)&&a.length===p.length&&JSON.stringify(a)===JSON.stringify(labels[0]))?'EXPLICIT_CORNERS:'+labels[0].join(','):'REPORTED_ORDER_UNLABELED';
-     return [{event:e.eventId,role:p[0]<=3?'FORWARD':'OTHER',convention,refs:close(refs(f,e.eventRoot,o(e,'distanceM')))}];
+     return [{event:e.eventId,role:packet.roots.some(n=>n.kind==='DIAGNOSTIC_STAGE1_PACKET')&&convention==='REPORTED_ORDER_UNLABELED'?null:p[0]<=3?'FORWARD':'OTHER',convention,refs:close(refs(f,e.eventRoot,o(e,'distanceM')))}];
     });
-    return {horse:q.horseId,status:q.status,roles:unique(rows.map(z=>z.role)),observations:rows,refs:close(refs(o(row(card,q.horseId),'status'),o(row(card,q.horseId),'no'),rows.map(z=>z.refs),rosterWitnesses.filter(n=>n.payload.horseId===q.horseId).map(n=>n.id)))};
+    return {horse:q.horseId,status:q.status,roles:unique(rows.map(z=>z.role).filter(Boolean)),observations:rows,refs:close(refs(o(row(card,q.horseId),'status'),o(row(card,q.horseId),'no'),rows.map(z=>z.refs),rosterWitnesses.filter(n=>n.payload.horseId===q.horseId).map(n=>n.id)))};
    });
    const relative=possible.filter(q=>q.horseId!==horse).map(q=>{
     const strict=comparisons.find(c=>c.rival===q.horseId);
