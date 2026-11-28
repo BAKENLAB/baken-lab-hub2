@@ -15,7 +15,7 @@ export function reconcileFieldTemplates({field,horse,role,pairEvidence}){
  if(!Array.isArray(pairEvidence))return {state:'HELD',templates:[],invalid:[],holds:['PAIR_INPUT_INVALID'],refs:[],scope:'NOT_A_GLOBAL_FEASIBILITY_PROOF'};
  for(const [index,w] of pairEvidence.entries()){
   const labels=gridLabels(w?.grid),rs=w?.runners;
-  const valid=typeof w?.event==='string'&&w.event.length&&labels.length>=2&&labels.every((n,i)=>!i||n>labels[i-1])&&Number.isInteger(w.count)&&w.count>=2&&w.starterBound===true&&boundRefs(w.refs)&&Array.isArray(w.horses)&&w.horses.length===2&&new Set(w.horses).size===2&&w.horses.every(h=>byHorse.has(h))&&Array.isArray(rs)&&rs.length===2&&key(rs.map(r=>r.horse))===key(w.horses)&&rs.every(r=>validRole(r.role)&&validResponseRank({finish:r.finish,count:w.count,starterBound:w.starterBound,status:r.status})&&r.status==='FINISHED'&&Array.isArray(r.positions)&&r.positions.length===labels.length&&r.positions.every(n=>Number.isInteger(n)&&n>=1&&n<=w.count)&&r.first===r.positions[0]&&r.last===r.positions.at(-1)&&boundRefs(r.refs)&&r.refs.every(x=>w.refs.includes(x)));
+  const valid=typeof w?.event==='string'&&w.event.length&&labels.length>=2&&labels.every((n,i)=>!i||n>labels[i-1])&&Number.isInteger(w.count)&&w.count>=2&&w.starterBound===true&&boundRefs(w.refs)&&Array.isArray(w.horses)&&w.horses.length===2&&new Set(w.horses).size===2&&w.horses.every(h=>byHorse.has(h))&&Array.isArray(rs)&&rs.length===2&&key(rs.map(r=>r.horse))===key(w.horses)&&rs.every(r=>validRole(r.role)&&r.role===(r.positions?.[0]<=3?'FORWARD':'OTHER')&&validResponseRank({finish:r.finish,count:w.count,starterBound:w.starterBound,status:r.status})&&r.status==='FINISHED'&&Array.isArray(r.positions)&&r.positions.length===labels.length&&r.positions.every(n=>Number.isInteger(n)&&n>=1&&n<=w.count)&&r.first===r.positions[0]&&r.last===r.positions.at(-1)&&boundRefs(r.refs)&&r.refs.every(x=>w.refs.includes(x)));
   if(!valid){invalid.push({index,event:w?.event??null,reason:'PAIR_WITNESS_DOMAIN_OR_BINDING_INVALID'});continue;}
   const g=groups.get(w.event)??{event:w.event,grid:w.grid,count:w.count,runners:new Map(),pairs:new Map(),refs:[],conflicts:[]};
   if(g.grid!==w.grid||g.count!==w.count)g.conflicts.push('EVENT_GRID_OR_COUNT_CONFLICT');
@@ -41,11 +41,47 @@ export function reconcileFieldTemplates({field,horse,role,pairEvidence}){
   const state=g.conflicts.length?'CONFLICTING_SAME_EVENT_EVIDENCE':incompatible.length?'INCOMPATIBLE_HISTORICAL_TEMPLATE':missing.length||missingPairs.length?'PARTIAL_TEMPLATE_HELD':'COHERENT_HISTORICAL_TEMPLATE';
   templates.push({event:g.event,grid:g.grid,count:g.count,state,missing,missingPairs,incompatible,conflicts:uniq(g.conflicts),assignments:rr.map(r=>({horse:r.horse,role:r.role,positions:r.positions,finish:r.finish,refs:r.refs})),refs:g.refs});
  }
+ const roleConstraints=[];
+ for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){
+  const a=ids[i],b=ids[j],allowed=[];
+  for(const g of groups.values())if(!g.conflicts.length&&g.pairs.has(key([a,b]))){const x=g.runners.get(a),y=g.runners.get(b);if(x&&y)allowed.push([x.role,y.role]);}
+  if(allowed.length)roleConstraints.push({a,b,allowed});
+ }
+ const roleCompatibility=solveObservedRoleConstraints({domains:possible.map(x=>({horse:x.horse,roles:x.horse===horse?x.roles.filter(r=>r===role):x.roles})),constraints:roleConstraints});
+ if(roleCompatibility.state==='INCOMPATIBLE_OBSERVED_ROLE_HYPOTHESIS')held.push('OBSERVED_PAIR_ROLE_COMBINATIONS_NOT_SIMULTANEOUS');
  if(invalid.length)held.push('INVALID_PAIR_WITNESS_PRESENT');
  if(templates.some(t=>t.conflicts.length))held.push('CONFLICTING_HISTORICAL_PAIR_EVIDENCE');
  const coherent=templates.filter(t=>t.state==='COHERENT_HISTORICAL_TEMPLATE');
  if(!coherent.length)held.push('SIMULTANEOUS_FIELD_TEMPLATE_UNPROVEN');
  // Direct co-racing is sufficient for an observed template, not necessary
  // for ability. No direct history is UNKNOWN, never a negative ability vote.
- return {state:held.length?'HELD':'COHERENT_HISTORICAL_TEMPLATE_NOT_CURRENT_CERTIFICATION',templates,invalid,holds:uniq(held),coherentEvents:coherent.map(t=>t.event),refs:uniq(templates.flatMap(t=>t.refs)),scope:'SINGLE_EVENT_GRID_COHERENCE_NOT_CURRENT_PACE_OR_ORDER_PREDICTION'};
+ return {state:held.length?'HELD':'COHERENT_HISTORICAL_TEMPLATE_NOT_CURRENT_CERTIFICATION',templates,invalid,roleCompatibility,holds:uniq(held),coherentEvents:coherent.map(t=>t.event),refs:uniq(templates.flatMap(t=>t.refs)),scope:'SINGLE_EVENT_GRID_COHERENCE_NOT_CURRENT_PACE_OR_ORDER_PREDICTION'};
+}
+
+// Two-role constraint satisfiability via implications. Observed pair
+// combinations are a bounded hypothesis only, not an exhaustive statement
+// of what the horses can do in today's race. Unobserved pairs are unconstrained.
+export function solveObservedRoleConstraints({domains,constraints}){
+ const names=domains.map(d=>d.horse),idx=new Map(names.map((h,i)=>[h,i])),n=names.length*2;
+ if(idx.size!==names.length||domains.some(d=>!Array.isArray(d.roles)||!d.roles.length||d.roles.some(r=>!validRole(r))))return {state:'HELD_ROLE_DOMAIN_UNBOUND'};
+ const adj=Array.from({length:n},()=>[]),rev=Array.from({length:n},()=>[]),lit=(h,r)=>2*idx.get(h)+(r==='FORWARD'?1:0);
+ const edge=(u,v)=>{adj[u].push(v);rev[v].push(u);};
+ const force=(h,r)=>{const a=lit(h,r);edge(a^1,a);};
+ for(const d of domains)if(new Set(d.roles).size===1)force(d.horse,d.roles[0]);
+ for(const c of constraints){
+  if(!idx.has(c.a)||!idx.has(c.b)||c.a===c.b||!Array.isArray(c.allowed)||!c.allowed.length||c.allowed.some(p=>!Array.isArray(p)||p.length!==2||p.some(r=>!validRole(r))))return {state:'HELD_CONSTRAINT_DOMAIN_UNBOUND'};
+  for(const a of ['FORWARD','OTHER'])for(const b of ['FORWARD','OTHER'])if(!c.allowed.some(p=>p[0]===a&&p[1]===b)){
+   const x=lit(c.a,a),y=lit(c.b,b);edge(x,y^1);edge(y,x^1);
+  }
+ }
+ const seen=new Set(),order=[];function visit(x){if(seen.has(x))return;seen.add(x);adj[x].forEach(visit);order.push(x);}
+ for(let i=0;i<n;i++)visit(i);
+ const comp=Array(n).fill(-1);function mark(x,i){if(comp[x]>=0)return;comp[x]=i;rev[x].forEach(y=>mark(y,i));}
+ let k=0;for(const x of order.reverse())if(comp[x]<0)mark(x,k++);
+ const conflict=names.filter((h,i)=>comp[2*i]===comp[2*i+1]);
+ if(conflict.length)return {state:'INCOMPATIBLE_OBSERVED_ROLE_HYPOTHESIS',conflictingHorses:conflict,scope:'NOT_EVIDENCE_OF_ABILITY_DEFICIENCY'};
+ const assignment=names.map((horse,i)=>({horse,role:comp[2*i+1]>comp[2*i]?'FORWARD':'OTHER'}));
+ const chosen=new Map(assignment.map(r=>[r.horse,r.role]));
+ if(domains.some(d=>!d.roles.includes(chosen.get(d.horse)))||constraints.some(c=>!c.allowed.some(p=>p[0]===chosen.get(c.a)&&p[1]===chosen.get(c.b))))throw Error('ROLE_SOLVER_INTERNAL_ASSIGNMENT');
+ return {state:'SATISFIABLE_OBSERVED_ROLE_HYPOTHESIS',assignment,constraintCount:constraints.length,scope:'LOGICAL_HYPOTHESIS_NOT_PREDICTED_ROLE_ASSIGNMENT'};
 }
