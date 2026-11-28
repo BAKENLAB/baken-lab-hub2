@@ -2,6 +2,7 @@
 // No read/write/network, no authority grant. Invoked exclusively inside the
 // separately reviewed consumer, after exact producer pins and source rights.
 import assert from 'node:assert/strict';
+import {epochMicros} from './exact-time.mjs';
 import {createHash} from 'node:crypto';
 const canon=x=>x===null||typeof x!=='object'?JSON.stringify(x):Array.isArray(x)?'['+x.map(canon).join(',')+']':'{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+canon(x[k])).join(',')+'}';
 export const digest=x=>createHash('sha256').update(canon(x)).digest('hex');
@@ -16,9 +17,8 @@ const hash=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 const gitPin=x=>typeof x==='string'&&/^[a-f0-9]{40}$/.test(x);
 const uuid=x=>typeof x==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(x);
 const date=x=>typeof x==='string'&&/^\d{4}-\d\d-\d\d$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
-const time=x=>typeof x==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,6})?(?:Z|[+-]\d\d:\d\d)$/.test(x)&&date(x.slice(0,10))&&Number.isFinite(Date.parse(x));
-// Compare microsecond precision; Date.parse alone truncates fractional ms.
-const instant=x=>{ok(time(x),'TIME_FORMAT');const m=x.match(/\.(\d+)(?=Z|[+-]\d\d:\d\d$)/);return BigInt(Date.parse(x))*1000n+BigInt((m?.[1]??'').padEnd(6,'0').slice(3)||'0');};
+const time=x=>epochMicros(x)!==null;
+const instant=x=>{const n=epochMicros(x);ok(n!==null,'TIME_FORMAT');return n;};
 const JRA={札幌:'01',函館:'02',福島:'03',新潟:'04',東京:'05',中山:'06',中京:'07',京都:'08',阪神:'09',小倉:'10'};
 const LOCAL={盛岡:'10',水沢:'11',浦和:'18',船橋:'19',大井:'20',川崎:'21',金沢:'22',笠松:'23',名古屋:'24',園田:'27',姫路:'28',高知:'31',佐賀:'32',門別:'36'};
 const eventId=(t,track,d,no)=>(t.circuit==='JRA'?'JRA':'NAR')+'-'+(t.circuit==='JRA'?JRA:LOCAL)[track]+'-'+d.replaceAll('-','')+'-'+String(no).padStart(2,'0');
