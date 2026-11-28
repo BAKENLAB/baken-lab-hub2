@@ -1,0 +1,53 @@
+# Codex26 native execution log extract
+Run 46196057885 / job 141137400398 / executable aecd80383da45119f934f5232393e4c983ceae0c
+Selected exact lines from native Actions log; all 45 original expectations retained.
+2026-11-28T22:19:32.1320082Z TEST12_RULE {"id":"all15-empty-held","expected":true,"actual":true,"pass":true}
+2026-11-28T22:19:32.1321235Z TEST12_RULE {"id":"EYE06-unadmitted-extension","expected":[0,0,true],"actual":[0,0,true],"pass":true}
+2026-11-28T22:19:32.1322308Z TEST12_RULE {"id":"EYE08-unadmitted-extension","expected":[0,0,true],"actual":[0,0,true],"pass":true}
+2026-11-28T22:19:32.1323312Z TEST12_RULE {"id":"EYE14-unadmitted-extension","expected":[0,0,true],"actual":[0,0,true],"pass":true}
+2026-11-28T22:19:32.1378882Z TEST12_RULE {"id":"EYE01-smaller-gap","expected":[1,0,false],"actual":[1,0,false],"pass":true}
+2026-11-28T22:19:32.1380371Z TEST12_RULE {"id":"EYE01-larger-gap","expected":[0,1,false],"actual":[0,1,false],"pass":true}
+2026-11-28T22:19:32.1386117Z TEST12_RULE {"id":"EYE02-faster-rank","expected":[1,0,false],"actual":[1,0,false],"pass":true}
+2026-11-28T22:19:32.1387261Z TEST12_RULE {"id":"EYE02-slower-rank","expected":[0,1,false],"actual":[0,1,false],"pass":true}
+2026-11-28T22:19:32.1388867Z TEST12_RULE {"id":"EYE02-unknown-count","expected":[0,0,true],"actual":[0,0,true],"pass":true}
+2026-11-28T22:19:32.1392497Z TEST12_RULE {"id":"EYE03-recovery","expected":[1,0,false],"actual":[1,0,false],"pass":true}
+2026-11-28T22:19:32.1393702Z TEST12_RULE {"id":"EYE03-no-recovery","expected":[0,1,false],"actual":[0,1,false],"pass":true}
+2026-11-28T22:19:32.1394655Z TEST12_RULE {"id":"EYE03-unknown-convention","expected":[0,0,true],"actual":[0,0,true],"pass":true}
+2026-11-28T22:19:32.1396944Z TEST12_RULE {"id":"EYE04-smaller-relative-gap","expected":[1,0,false],"actual":[1,0,false],"pass":true}
+2026-11-28T22:19:32.1398110Z TEST12_RULE {"id":"EYE04-larger-relative-gap","expected":[0,1,false],"actual":[0,1,false],"pass":true}
+2026-11-28T22:19:32.1399379Z TEST12_RULE {"id":"EYE04-poor-peer-later-not-positive","expected":[0,0,true],"actual":[0,1,false],"pass":false}
+2026-11-28T22:19:32.1400536Z TEST12_RULE {"id":"EYE05-good-peer","expected":[1,0,false],"actual":[1,0,false],"pass":true}
+2026-11-28T22:19:32.1401510Z TEST12_RULE {"id":"EYE05-poor-peer","expected":[0,1,false],"actual":[0,1,false],"pass":true}
+2026-11-28T22:19:32.1402528Z TEST12_RULE {"id":"EYE05-incomplete-peer","expected":[0,0,true],"actual":[0,0,true],"pass":true}
+2026-11-28T22:19:32.1403675Z TEST12_RULE {"id":"EYE05-duplicate-witness","expected":1,"actual":1,"pass":true}
+2026-11-28T22:19:32.1404763Z TEST12_RULE {"id":"EYE07-return-good","expected":[1,0,false],"actual":[0,0,true],"pass":false}
+2026-11-28T22:19:32.1405495Z TEST12_RULE {"id":"EYE07-return-poor","expected":[0,1,false],"actual":[0,0,true],"pass":false}
+2026-11-28T22:19:32.1406342Z TEST12_RULE {"id":"EYE07-unknown-latest","expected":[0,0,true],"actual":[0,0,true],"pass":true}
+2026-11-28T22:19:32.1415124Z TEST12_RULE {"id":"EYE09-forward-fraction-support","expected":[1,0,false],"actual":[1,0,false],"pass":true}
+2026-11-28T22:19:32.1416899Z TEST12_RULE {"id":"EYE09-forward-fraction-counter","expected":[0,1,false],"actual":[0,1,false],"pass":true}
+2026-11-28T22:19:32.1418086Z TEST12_RULE {"id":"EYE09-unknown-alternative-status","expected":[0,0,true],"actual":[0,0,true],"pass":true}
+2026-11-28T22:19:32.1419185Z TEST12_RULE {"id":"EYE10-sandwich-support","expected":[1,0,false],"actual":[1,0,false],"pass":true}
+2026-11-28T22:19:32.1420933Z TEST12_RULE {"id":"EYE10-sandwich-counter","expected":[0,1,false],"actual":[0,1,false],"pass":true}
+2026-11-28T22:19:32.1422032Z TEST12_RULE {"id":"EYE11-same-role-support","expected":[1,0,false],"actual":[1,0,false],"pass":true}
+2026-11-28T22:19:32.1423144Z TEST12_RULE {"id":"EYE11-same-role-counter","expected":[0,1,false],"actual":[0,1,false],"pass":true}
+2026-11-28T22:19:32.1424161Z TEST12_RULE {"id":"EYE12-known-alternative-support","expected":[1,0,false],"actual":[1,0,false],"pass":true}
+2026-11-28T22:19:32.1425184Z TEST12_RULE {"id":"EYE12-known-alternative-counter","expected":[0,1,false],"actual":[0,1,false],"pass":true}
+2026-11-28T22:19:32.1426094Z TEST12_RULE {"id":"EYE12-unknown-alternative","expected":[0,0,true],"actual":[0,0,true],"pass":true}
+2026-11-28T22:19:32.1426950Z TEST12_RULE {"id":"EYE12-unknown-convention","expected":[0,0,true],"actual":[0,0,true],"pass":true}
+2026-11-28T22:19:32.1427725Z TEST12_RULE {"id":"EYE13-dual-improvement","expected":[1,0,false],"actual":[1,0,false],"pass":true}
+2026-11-28T22:19:32.1428451Z TEST12_RULE {"id":"EYE13-dual-deterioration","expected":[0,1,false],"actual":[0,1,false],"pass":true}
+2026-11-28T22:19:32.1429355Z TEST12_RULE {"id":"EYE13-missing-common-opponent","expected":[0,0,true],"actual":[0,0,true],"pass":true}
+2026-11-28T22:19:32.1451084Z TEST12_RULE {"id":"EYE01-common-actual-return","expected":[["EYE01","RANK28","CONDITIONAL_REANALYSIS_SUPPORT",false]],"actual":[["EYE01","RANK28","CONDITIONAL_REANALYSIS_SUPPORT",false]],"pass":true}
+2026-11-28T22:19:32.1454983Z TEST12_RULE {"id":"EYE02-counter-common-return","expected":[["RANK25","REANALYSIS_COUNTER_ONLY"]],"actual":[["RANK25","REANALYSIS_COUNTER_ONLY"]],"pass":true}
+2026-11-28T22:19:32.1457468Z TEST12_RULE {"id":"EYE03-no-existing-route-held","expected":["REANALYSIS_HELD_WITH_SUPPORT"],"actual":["CONDITIONAL_REANALYSIS_SUPPORT"],"pass":false}
+2026-11-28T22:19:32.1461891Z TEST12_RULE {"id":"EYE03-relevant-counter-held","expected":["REANALYSIS_HELD_WITH_SUPPORT"],"actual":["REANALYSIS_HELD_WITH_SUPPORT"],"pass":true}
+2026-11-28T22:19:32.1462758Z TEST12_RULE {"id":"EYE15-actual-EYE07-detail-no-scenario","expected":true,"actual":true,"pass":true}
+2026-11-28T22:19:32.1467633Z TEST12_RULE {"id":"EYE15-same-dimension-not-independent","expected":0,"actual":0,"pass":true}
+2026-11-28T22:19:32.1470168Z TEST12_RULE {"id":"EYE15-overlapping-source-groups","expected":0,"actual":0,"pass":true}
+2026-11-28T22:19:32.1474920Z TEST12_RULE {"id":"EYE15-combinator-distinct-dimension-same-scenario","expected":1,"actual":0,"pass":false}
+2026-11-28T22:19:32.1477574Z TEST12_RULE {"id":"EYE15-hold-not-counter","expected":0,"actual":0,"pass":true}
+2026-11-28T22:19:32.1478849Z TEST12_RULE_SUMMARY {"total":45,"match":40,"mismatch":5,"scope":"detached function numeric controls; no race-level study, no actual inputs or grades"}
+2026-11-28T22:19:32.2072186Z CODEX26_CHECKPOINT_PEER_CONTROLS_OK
+2026-11-28T22:19:32.2106422Z CODEX26_PRIMARY_CONTROL {"off":"HELD","on":"CONDITIONAL_REPORTED_PERFORMANCE_SUPPORT","unknownRival":"HELD","offAxes":["HELD","HELD","HELD","HELD","HELD"],"onAxes":["SUPPORT","SUPPORT","SUPPORT","SUPPORT","SUPPORT"],"winBefore":0,"winAfter":1,"formalGrade":null}
+2026-11-28T22:19:32.2190863Z CODEX26_ACTUAL_RULE_COMMON_PRIMARY_CHAIN {"off":"HELD","on":"CONDITIONAL_REPORTED_PERFORMANCE_SUPPORT","rank74":1,"rank100":1,"grade":null,"scope":"DETACHED_FUNCTION_CHAIN_ONLY"}
+2026-11-28T22:19:32.2195574Z {"loadedModules":23,"lockedFiles":24,"originalTest12SHA":"79b6cc11332b79b8865078fc5aec9472407d88f7c69604b077ac8abaa74d3a5f","reads":0,"actualRaceInvocations":0,"formalAdmission":false}
