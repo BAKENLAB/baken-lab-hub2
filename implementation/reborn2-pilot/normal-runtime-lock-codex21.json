@@ -1,0 +1,176 @@
+{
+  "schema": "REBORN2_NORMAL_PRIVATE_RUNTIME_LOCK_CANDIDATE_3",
+  "sourceCommit": "febeadebeb94ac371232c948931dc904807e6b9d",
+  "engine": "f565e88af3404c84328a6cd035d2f21df3ea49dc",
+  "files": [
+    {
+      "path": "implementation/reborn2-pilot/work33-consumer.mjs",
+      "gitBlob": "2e811754bc5769387d880e53791c238926d35169",
+      "sha256": "bdd82f7e67fdbc995ff373c51a20ba888830b86c2a882ed4fcbab85a8824d943",
+      "imports": [
+        "node:assert/strict",
+        "node:crypto",
+        "./work33-typed-projection.mjs",
+        "./work33-graph-guard.mjs",
+        "./work33-lineage.mjs",
+        "./work-common-contract.mjs",
+        "./stage1-input-guard.mjs",
+        "./normal-target-isolation.mjs",
+        "./normal-engine.mjs"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/work33-typed-projection.mjs",
+      "gitBlob": "d054358cd30ee8a39fadd61704d4f87517437bc4",
+      "sha256": "5d113756b965d7517ebe333b455c89d31c444a695650926f9057a7ad21f41468",
+      "imports": [
+        "node:assert/strict",
+        "./exact-time.mjs",
+        "node:crypto"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/work33-lineage.mjs",
+      "gitBlob": "c1e56e54abea6a25eeddf5154608621ea36b15f9",
+      "sha256": "3c875b1a20a511cfff3694a23fc5572ab7898d604c25bda2b025551e4b3f742b",
+      "imports": [
+        "node:assert/strict",
+        "./exact-time.mjs",
+        "./work33-graph-guard.mjs"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/normal-engine.mjs",
+      "gitBlob": "05e8b0fb49e1f9b90d8d14d9d098b53fdc3b60dd",
+      "sha256": "8a2ef3e08d43855d632b44c735c8d87dabbdf8e2a41bb1ad8e67eb9abe005c16",
+      "imports": [
+        "node:assert/strict",
+        "node:fs",
+        "node:crypto",
+        "./normal-pure-runtime.mjs",
+        "./normal-context-v02.mjs"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/normal-context-v02.mjs",
+      "gitBlob": "fb49f695f6fecd5a27b17e328a346f2f7fd897b0",
+      "sha256": "d26f6e8665b6e10203e79811949bd5a6595f910494e6ff42be315eea5f0aa9db",
+      "imports": [
+        "node:assert/strict",
+        "./normal-pure-runtime.mjs",
+        "./normal-reported-evidence.mjs"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/normal-reported-evidence.mjs",
+      "gitBlob": "9e1cac33bd92b9fa3a7e23eefc2b70dbc2c4e467",
+      "sha256": "8ec477b4610f2ae06cd95828fe6a638cf619873901cbc8bdbea432fc8789fb1b",
+      "imports": [
+        "node:assert/strict",
+        "./normal-pure-runtime.mjs"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/normal-pure-runtime.mjs",
+      "gitBlob": "70ca9110adff4a06a607e5d7c3e4e6b387a7c30a",
+      "sha256": "1995bff7eae15a9f17154e62d20608469f6c2a95a35c090e2666ce4e2885f33c",
+      "imports": [
+        "node:crypto"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/normal-target-isolation.mjs",
+      "gitBlob": "3130c4db105966471602def84375b9459072890c",
+      "sha256": "3ee4ff0dfb50a883897de800e1345b98775671209e8a4a78c3adcd47693c7107",
+      "imports": [
+        "node:assert/strict"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/stage1-input-guard.mjs",
+      "gitBlob": "358b9f7bfe1fccbf03eb10fc9453e4d49aa15856",
+      "sha256": "6f7603af8f2ea47fe00590ae78f40f11bb7883c1d9f32f063b833c5e080d616f",
+      "imports": [
+        "node:assert/strict"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-work09/normal-material-115.json",
+      "gitBlob": "4a98a25b8ac6772ee78480a65d4aca22de4b1a20",
+      "sha256": "a0d82831add1f2bba420f085b56e647371cbe349e2b86268b4dcc06266d69399",
+      "imports": []
+    },
+    {
+      "path": "implementation/reborn2-pilot/work-common-contract.mjs",
+      "gitBlob": "6eaa288ca310c6b934429c85ea6039e690d6cde3",
+      "sha256": "067016ad14705cf01bbe3d1cc3ce18875898485f7c209891d32e25454418f5a6",
+      "imports": [
+        "node:assert/strict",
+        "./verify-normal-runtime-codex20.mjs"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/verify-normal-runtime-codex20.mjs",
+      "gitBlob": "25825c9939ad3578ab36eb725346dc3453a75c62",
+      "sha256": "1bd24879a4b3b8824a466abd631b2e74dec03611faa3f4b9c24cd7c2b6e01b09",
+      "imports": [
+        "node:assert/strict",
+        "node:fs",
+        "node:crypto",
+        "node:path"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/exact-time.mjs",
+      "gitBlob": "199be40f602f41c063fb2a352be06a76fda22c2a",
+      "sha256": "0626fe50ff8e397494ed0ac68a0fab33a7b3ca0d41fc9e871f91e4c8572e1cc9",
+      "imports": []
+    },
+    {
+      "path": "implementation/reborn2-pilot/work33-graph-guard.mjs",
+      "gitBlob": "392e0f0b2b9d48d7b51038ffaff38050e61a6c92",
+      "sha256": "96fd40a0b8800b6c138e45477ee0fbd282aa1deeab201dd344d548a9325772e4",
+      "imports": [
+        "node:assert/strict",
+        "node:crypto",
+        "./exact-time.mjs"
+      ]
+    }
+  ],
+  "builtins": [
+    "node:assert/strict",
+    "node:crypto",
+    "node:fs",
+    "node:path"
+  ],
+  "dataRead": "implementation/reborn2-work09/normal-material-115.json",
+  "runtime": {
+    "node": "22.16.0",
+    "v8": "12.4.254.21-node.26",
+    "openssl": "3.0.16",
+    "platform": "linux",
+    "arch": "x64",
+    "nodeExecutableSHA256": "8142d37c6f2f372ef040419e7a111a6baf17df89f8078d02447d6c639ae20c1d",
+    "referenceOnly": true,
+    "linkedLibrariesSHA256": {
+      "/lib/x86_64-linux-gnu/libdl.so.2": "295fa521a03cd2faa99974f378c9e23dd622021ec7d32bcad4f8ea61aec8a872",
+      "/lib/x86_64-linux-gnu/libstdc++.so.6": "972bb2a18b71140dab0240f8a1f68ab3fb1d56bcd4c4f824a91b70888faf5a00",
+      "/lib/x86_64-linux-gnu/libm.so.6": "6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3",
+      "/lib/x86_64-linux-gnu/libgcc_s.so.1": "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af",
+      "/lib/x86_64-linux-gnu/libpthread.so.0": "85e21f7dba0394411d00959176fd18b470e575b0b05f1f4f41e5636802ce0500",
+      "/lib/x86_64-linux-gnu/libc.so.6": "fa430b8f298f817a266046af84a77533185ad6fc4406c7d3787b5a0a0c207826",
+      "/lib64/ld-linux-x86-64.so.2": "438c546d8e8cc48496bf3a95f753051afd9db66a629a74e31a9ded71586b56e0"
+    }
+  },
+  "isolation": {
+    "nativeProcessPermissionRequired": true,
+    "noWrites": true,
+    "noChildProcess": true,
+    "noWorkers": true,
+    "noAddons": true,
+    "networkIsolation": "EXTERNAL_OS_ENFORCEMENT_REQUIRED_NOT_VERIFIED",
+    "sourceRuntimeRights": "NOT_APPROVED",
+    "normalAdmission": "NOT_APPROVED",
+    "runtimeRelease": false
+  }
+}
