@@ -107,10 +107,12 @@ export function evaluateEyeRules({history,current,field,horse,extra=null}){
  out.EYE05.conflicts=[...peerWitnesses].filter(([,v])=>v.size!==1).map(([key,v])=>({key,alternatives:[...v.values()],reason:'UNRESOLVED_SOURCE_CONTRADICTION'}));
  for(const k of ['support','counter'])out.EYE04[k]=out.EYE04[k].filter(q=>!conflictPeers.has(JSON.stringify([horse,q.events[0],q.detail.peer,q.events[2]])));
  if(conflictPeers.size)out.EYE04.holds.push('CONFLICTING_PEER_WITNESS_HELD');
+ for(const k of ['support','counter','historical']){const m=new Map();for(const q of out.EYE04[k]){const key=JSON.stringify([q.events,q.detail,q.state??null]),p=m.get(key);m.set(key,p?{...p,refs:uniq([...p.refs,...q.refs])}:q);}out.EYE04[k]=[...m.values()];}
  out.EYE06=evaluateScopedEye({eye:'EYE06',history:H,current,extra});
  out.EYE07={...result([],[],[]),historical:[]};
  if(latest&&!same(latest,current)&&contextKeys.every(k=>latest.context[k]!=null&&current.context[k]!=null)){
   const exactHist=H.filter(x=>x!==latest&&same(x,current)&&complete(x));
+  for(const z of H.filter(x=>x!==latest&&same(x,current)&&!complete(x)&&Number.isInteger(x.finish)&&x.finish>=1&&x.finish<=24&&x.status==='FINISHED'))out.EYE07.historical.push({...edge(z,latest,{returnContext:current.context,finish:z.finish}),state:'HISTORICAL_REPORTED_FINISH_UNCLASSIFIED',responseEvent:z.event,role:z.role??null,convention:z.convention??null,currentEffect:'NOT_ADJUDICATED',holds:['STARTER_COUNT_OR_CLASSIFICATION_UNBOUND']});
   // Keep actual outcome even if role/grid or repeated response is unknown.
   // Historical favorable/adverse observation is not a current route claim.
   for(const z of exactHist){
