@@ -14,7 +14,7 @@ const {verifyDetachedEd25519,verifyLimitedReleaseEnvelope,verifyFormalAdoptionEn
 // RFC 8032 section 7.1 TEST 1 public verification vector. It is NOT a trusted authority key.
 const der=Buffer.from('302a300506032b6570032100d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a','hex');
 const pem=createPublicKey({key:der,format:'der',type:'spki'}).export({type:'spki',format:'pem'});
-const sig=Buffer.from('e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e0652249015555fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b','hex').toString('base64');
+const sig=Buffer.from('e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e065224901555fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b','hex').toString('base64');
 const pin=createHash('sha256').update(der).digest('hex');
 assert.equal(verifyDetachedEd25519(Buffer.alloc(0),sig,pem,pin),true);
 assert.throws(()=>verifyDetachedEd25519(Buffer.from('changed'),sig,pem,pin),/SIGNATURE_INVALID/);
