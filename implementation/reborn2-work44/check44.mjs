@@ -1,0 +1,23 @@
+// New code-only tests. No real or fictional race, witness, or source record is constructed.
+import assert from 'node:assert/strict';
+import {inspectScopedCandidate} from './producer/scoped-candidate.mjs';
+import {inspectStrictScopedCandidate} from './strict-scoped-json.mjs';
+import {strictOriginal} from './producer/strict-original.mjs';
+import {eventDate,closure,relationRequest,inspectRelation} from './relation-boundary.mjs';
+import {classifySupplyEnvelope,verifyApprovedExecution} from './consumer/work-common-contract.mjs';
+const cases=[];const good=(n,f)=>{f();cases.push(n)};
+const rejectBefore=(f,s,pattern)=>{let reads=0;const x={raw:Buffer.from(s),get record(){reads++;throw Error('READ');},get graph(){reads++;throw Error('READ');}};assert.throws(()=>f(x),pattern);assert.equal(reads,0);};
+good('direct_old_producer_entry_mandatory_strict',()=>rejectBefore(inspectScopedCandidate,'{"a":1,"a":2}',/DUPLICATE_JSON_MEMBER/));
+good('compat_alias_same_callable',()=>assert.equal(inspectStrictScopedCandidate,inspectScopedCandidate));
+good('numeric_fraction_held_before_record',()=>rejectBefore(inspectScopedCandidate,'{"x":0.123456789012345678901}',/SCOPED_EXACT_INTEGER_TOKEN_REQUIRED/));
+good('numeric_exponent_held_before_record',()=>rejectBefore(inspectScopedCandidate,'{"x":1e0}',/SCOPED_EXACT_INTEGER_TOKEN_REQUIRED/));
+good('negative_zero_held_before_record',()=>rejectBefore(inspectScopedCandidate,'{"x":-0}',/SCOPED_EXACT_INTEGER_TOKEN_REQUIRED/));
+good('canonical_integer_parser',()=>assert.deepEqual(strictOriginal(Buffer.from('{"x":42,"y":-3}'),{integerOnly:true}),{x:42,y:-3}));
+good('noncanonical_event_rejected',()=>assert.throws(()=>eventDate('not-an-event'),/EVENT_ID/));
+good('missing_root_rejected',()=>assert.throws(()=>closure(new Map(),['a'.repeat(64)]),/RELATION_MISSING_ROOT/));
+good('duplicate_refs_rejected',()=>assert.throws(()=>closure(new Map(),['a'.repeat(64),'a'.repeat(64)]),/RELATION_REFS/));
+good('indirect_requires_two_events',()=>assert.throws(()=>relationRequest({kind:'INDIRECT',subject:null,rival:null,peer:null,events:[],refs:[]}),/TWO_DISTINCT_EVENTS_REQUIRED/));
+good('current_hypothesis_not_historical',()=>assert.throws(()=>inspectRelation(null,{kind:'CURRENT_HYPOTHESIS'}),/HISTORICAL_RELATION_ONLY_CURRENT_HYPOTHESIS_SEPARATE/));
+good('new_receipt_not_admitted',()=>assert.equal(classifySupplyEnvelope({schema:'WORK44_RELATION_CLOSURE_DIAGNOSTIC_1'}).analysisAllowed,false));
+await assert.rejects(verifyApprovedExecution(null),/NO_REVIEWED_EXECUTION_RELEASE/);cases.push('fixed_release_stays_closed');
+console.log(JSON.stringify({schema:'WORK44_CODE_ONLY_DELTA_1',checks:cases,passed:cases.length,actualRelationWitnesses:0,actualScopedRecords:0,actualRaceInvocations:0,formalAdmission:false,sourceRights:false},null,2));
