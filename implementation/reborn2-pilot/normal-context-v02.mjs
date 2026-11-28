@@ -148,7 +148,7 @@ export function analyzeNormalContext(packet,roster,base,{fixture=false,diagnosti
   }
   // Opponent level witness: a later observed top3 against at least four
   // reported finishers in the same family. No global class rating.
-  for(const z of usable)for(const p of z.e.rows.filter(q=>q.nativeId!==horse&&finite(v(q,'finish'))))for(const e of hist.filter(e=>e.nativeRaceIdentity.dateJst>z.e.nativeRaceIdentity.dateJst&&compare(z.e,e).kind==='EXACT_REPORTED')){
+  for(const z of usable)for(const p of z.e.rows.filter(q=>q.nativeId!==horse&&classification.finishers.includes(q.nativeId)&&classification.rankBound&&Number.isInteger(v(q,'finish'))))for(const e of hist.filter(e=>e.nativeRaceIdentity.dateJst>z.e.nativeRaceIdentity.dateJst&&compare(z.e,e).kind==='EXACT_REPORTED')){
    const later=past(e,p.nativeId);if(!later?.top3)continue;
    const f=emit('RANK34','OPPONENT_LATER_COMPARABLE_TOP3',{event:z.event,later:later.event,opponent:p.nativeId,subjectFinish:z.finish,opponentFinish:v(p,'finish'),laterFinish:later.finish},refs(z.refs,later.refs,o(p,'finish'),o(p,'no')),['NOT_GLOBAL_STRENGTH_OR_TRANSITIVE_ORDER']);peerLevel.push({event:z.event,opponent:p.nativeId,order:z.finish<v(p,'finish')?'SUPPORT':z.finish>v(p,'finish')?'COUNTER':'NEUTRAL',refs:f.refs});
   }
@@ -308,10 +308,10 @@ export function analyzeNormalContext(packet,roster,base,{fixture=false,diagnosti
     const sectionRank=starterBound&&measured.length===count&&finite(final)?[1+measured.filter(q=>v(q,'final600Ms')<final).length,measured.filter(q=>v(q,'final600Ms')<=final).length]:null;
     const opponents=e.rows.filter(q=>q.nativeId!==horse&&finite(v(q,'finish'))).map(q=>{
      const later=hist.filter(l=>l.nativeRaceIdentity.dateJst>e.nativeRaceIdentity.dateJst&&compare(e,l).kind==='EXACT_REPORTED').flatMap(l=>{
-      const x=row(l,q.nativeId);if(!x||!finite(v(x,'finish')))return [];
-      return [{event:l.eventId,finish:v(x,'finish'),complete:completed(l),comparable:true,refs:refs(l.eventRoot,o(x,'finish'),o(x,'no'),o(l,'declaredCount'),l.rows.map(x=>o(x,'status')),compare(e,l).refs)}];
+      const x=row(l,q.nativeId);if(!x||!classified(l).finishers.includes(x.nativeId)||!classified(l).rankBound||!Number.isInteger(v(x,'finish')))return [];
+      return [{event:l.eventId,finish:v(x,'finish'),count:classified(l).count,status:v(x,'status'),starterBound:classified(l).starterBound,complete:completed(l),comparable:true,refs:refs(l.eventRoot,o(x,'finish'),o(x,'no'),o(l,'declaredCount'),l.rows.map(x=>o(x,'status')),compare(e,l).refs)}];
      });
-     return {horse:q.nativeId,finish:v(q,'finish'),winner:v(q,'finish')===1,later,refs:refs(o(q,'no'),o(q,'finish'))};
+     return {horse:q.nativeId,finish:v(q,'finish'),status:v(q,'status'),winner:v(q,'finish')===1,later,refs:refs(o(q,'no'),o(q,'finish'))};
     });
     const profile=pastProfile(e);
     return [{event:e.eventId,date:e.nativeRaceIdentity.dateJst,venue:e.nativeRaceIdentity.venueId,context:context(e),contextRefs:refs(e.eventRoot,keys.map(k=>o(e,k))),responseRefs:refs(o(r,'no'),o(r,'status'),o(r,'finish'),o(e,'declaredCount'),o(e,'starterCount'),e.rows.map(q=>o(q,'status')),p?.refs),finish,count,starterBound,status:v(r,'status'),gap,final,sectionRank,positions:p?.positions??null,convention:p?.convention??null,role:p?.role??null,profile,opponents,refs:refs(e.eventRoot,keys.map(k=>o(e,k)),o(e,'declaredCount'),o(r,'no'),o(r,'finish'),o(r,'finishClockLiteral'),o(r,'final600Ms'),winners.map(q=>[o(q,'no'),o(q,'finish'),o(q,'finishClockLiteral')]),e.rows.map(q=>[o(q,'status'),o(q,'no'),o(q,'finish'),o(q,'final600Ms')]),p?.refs,profile?.map(q=>q.refs))}];
