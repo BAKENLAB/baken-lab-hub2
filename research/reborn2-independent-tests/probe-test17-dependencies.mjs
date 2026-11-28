@@ -67,8 +67,8 @@ const indirectResults={};for(const [k,c] of Object.entries(mutations))indirectRe
 console.log('TEST17_INDIRECT '+JSON.stringify(indirectResults));
 t('indirect-shaped-positive',()=>[indirectResults.validShape.hyp,indirectResults.validShape.primary],['OBSERVED_CONDITIONAL_SUPPORT','SUPPORT']);
 for(const k of Object.keys(mutations).filter(k=>k!=='validShape')){t('indirect-'+k+'-hyp-held',()=>indirectResults[k].hyp,'HELD');t('indirect-'+k+'-primary-held',()=>indirectResults[k].primary,'HELD');}
-const dup=pairPrimary(witnesses,[claim],[...field,field[0]]);
-t('duplicate-roster-held-six',()=>[dup.out.winPaths.length,dup.out.routes[0].interaction.pairCount,dup.out.routes[0].interaction.pairs.some(x=>x.horses[0]===x.horses[1])],[0,6,false]);
+const dupRoster=pairPrimary(witnesses,[claim],[...field,field[0]]);
+t('duplicate-roster-held-six',()=>[dupRoster.out.winPaths.length,dupRoster.out.routes[0].interaction.pairCount,dupRoster.out.routes[0].interaction.pairs.some(x=>x.horses[0]===x.horses[1])],[0,6,false]);
 const noEvidence=hyp({field,horse,role:'OTHER',history:[],current,comparisons:[],globalField:global({field,horse,role:'OTHER',pairEvidence:[]})});
 console.log('TEST17_HYPOTHESIS '+JSON.stringify(noEvidence));
 t('unconstrained-hypothesis-not-certification',()=>[noEvidence.state,noEvidence.rivals.every(x=>x.relation==='HELD')],['CONDITIONAL_ROLE_HYPOTHESIS_ONLY',true]);
