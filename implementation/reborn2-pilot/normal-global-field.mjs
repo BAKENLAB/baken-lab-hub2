@@ -10,14 +10,14 @@ export function normalizeField(field){
  const unique=new Map(),duplicates=[];for(const raw of field){const x={...raw,roles:Array.isArray(raw?.roles)?raw.roles:[],refs:Array.isArray(raw?.refs)?raw.refs:[]};if(unique.has(x.horse)){duplicates.push({horse:x.horse,alternatives:[unique.get(x.horse),x]});continue;}unique.set(x.horse,x);}
  return {field:[...unique.values()],duplicates};
 }
-export function reconcileFieldTemplates({field,horse,role,pairEvidence}){
+function buildInventory({field,pairEvidence}){
  const normalized=normalizeField(field),possible=normalized.field.filter(active),ids=possible.map(x=>x.horse),byHorse=new Map(possible.map(x=>[x.horse,x]));
  const held=[],invalid=[],groups=new Map(),templates=[],canonicalWitnesses=[],conflictLedger=[];
  if(normalized.duplicates.length)held.push('DUPLICATE_ROSTER_ID');
  const fieldValid=ids.length===byHorse.size&&possible.every(x=>typeof x.horse==='string'&&x.horse.length&&x.status==='ACTIVE'&&Array.isArray(x.roles)&&x.roles.length&&x.roles.every(validRole));
  if(!fieldValid)held.push('FIELD_IDENTITY_STATUS_OR_ROLE_UNBOUND');
- if(pairEvidence==null)return {state:'HELD',templates:[],invalid:[],canonicalWitnesses,conflictLedger,duplicates:normalized.duplicates,holds:uniq([...held,'PAIR_EVIDENCE_NOT_SUPPLIED']),refs:[],scope:'NOT_A_GLOBAL_FEASIBILITY_PROOF'};
- if(!Array.isArray(pairEvidence))return {state:'HELD',templates:[],invalid:[],canonicalWitnesses,conflictLedger,duplicates:normalized.duplicates,holds:uniq([...held,'PAIR_INPUT_INVALID']),refs:[],scope:'NOT_A_GLOBAL_FEASIBILITY_PROOF'};
+ if(pairEvidence==null)return {possible,roleConstraints:[],evidenceSupplied:false,templates:[],invalid:[],canonicalWitnesses,conflictLedger,duplicates:normalized.duplicates,holds:uniq([...held,'PAIR_EVIDENCE_NOT_SUPPLIED']),refs:[],scope:'NOT_A_GLOBAL_FEASIBILITY_PROOF'};
+ if(!Array.isArray(pairEvidence))return {possible,roleConstraints:[],evidenceSupplied:false,templates:[],invalid:[],canonicalWitnesses,conflictLedger,duplicates:normalized.duplicates,holds:uniq([...held,'PAIR_INPUT_INVALID']),refs:[],scope:'NOT_A_GLOBAL_FEASIBILITY_PROOF'};
  for(const [index,w] of pairEvidence.entries()){
   const labels=gridLabels(w?.grid),rs=w?.runners;
   const valid=typeof w?.event==='string'&&w.event.length&&labels.length>=2&&labels.every((n,i)=>!i||n>labels[i-1])&&Number.isInteger(w.count)&&w.count>=2&&w.starterBound===true&&boundRefs(w.refs)&&Array.isArray(w.horses)&&w.horses.length===2&&new Set(w.horses).size===2&&w.horses.every(h=>byHorse.has(h))&&Array.isArray(rs)&&rs.length===2&&rs.every(r=>r&&typeof r==='object')&&key(rs.map(r=>r.horse))===key(w.horses)&&rs.every(r=>validRole(r.role)&&r.role===(r.positions?.[0]<=3?'FORWARD':'OTHER')&&validResponseRank({finish:r.finish,count:w.count,starterBound:w.starterBound,status:r.status})&&r.status==='FINISHED'&&Array.isArray(r.positions)&&r.positions.length===labels.length&&r.positions.every(n=>Number.isInteger(n)&&n>=1&&n<=w.count)&&r.first===r.positions[0]&&r.last===r.positions.at(-1)&&boundRefs(r.refs)&&r.refs.every(x=>w.refs.includes(x)));
@@ -41,7 +41,7 @@ export function reconcileFieldTemplates({field,horse,role,pairEvidence}){
    const ranks=rr.map(r=>r.positions[i]);if(new Set(ranks).size!==ranks.length)g.conflicts.push('SAME_CHECKPOINT_ORDER_NOT_UNIQUE:'+i);
   }
   if(new Set(rr.map(r=>r.finish)).size!==rr.length)g.conflicts.push('FINISH_ORDER_NOT_UNIQUE');
-  const incompatible=rr.filter(r=>!byHorse.get(r.horse).roles.includes(r.role)||r.horse===horse&&r.role!==role).map(r=>r.horse);
+  const incompatible=[];
   const missingPairs=[];
   for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++)if(!g.pairs.has(key([ids[i],ids[j]])))missingPairs.push([ids[i],ids[j]]);
   const state=g.conflicts.length?'CONFLICTING_SAME_EVENT_EVIDENCE':incompatible.length?'INCOMPATIBLE_HISTORICAL_TEMPLATE':missing.length||missingPairs.length?'PARTIAL_TEMPLATE_HELD':'COHERENT_HISTORICAL_TEMPLATE';
@@ -55,17 +55,34 @@ export function reconcileFieldTemplates({field,horse,role,pairEvidence}){
   for(const g of groups.values())if(!g.conflicts.length&&g.pairs.has(key([a,b]))){const x=g.runners.get(a),y=g.runners.get(b);if(x&&y)allowed.push([x.role,y.role]);}
   if(allowed.length)roleConstraints.push({a,b,allowed});
  }
- const roleCompatibility=solveObservedRoleConstraints({domains:possible.map(x=>({horse:x.horse,roles:x.horse===horse?x.roles.filter(r=>r===role):x.roles})),constraints:roleConstraints});
- if(roleCompatibility.state==='INCOMPATIBLE_OBSERVED_ROLE_HYPOTHESIS')held.push('OBSERVED_PAIR_ROLE_COMBINATIONS_NOT_SIMULTANEOUS');
  if(invalid.length)held.push('INVALID_PAIR_WITNESS_PRESENT');
- if(templates.some(t=>t.conflicts.length))held.push('CONFLICTING_HISTORICAL_PAIR_EVIDENCE');
- const coherent=templates.filter(t=>t.state==='COHERENT_HISTORICAL_TEMPLATE');
- if(!coherent.length)held.push('SIMULTANEOUS_FIELD_TEMPLATE_UNPROVEN');
- // Direct co-racing is sufficient for an observed template, not necessary
- // for ability. No direct history is UNKNOWN, never a negative ability vote.
- return {state:held.length?'HELD':'COHERENT_HISTORICAL_TEMPLATE_NOT_CURRENT_CERTIFICATION',templates,invalid,canonicalWitnesses,conflictLedger,duplicates:normalized.duplicates,roleCompatibility,holds:uniq(held),coherentEvents:coherent.map(t=>t.event),refs:uniq(templates.flatMap(t=>t.refs)),scope:'SINGLE_EVENT_GRID_COHERENCE_NOT_CURRENT_PACE_OR_ORDER_PREDICTION'};
+ if(conflictLedger.length)held.push('CONFLICTING_HISTORICAL_PAIR_EVIDENCE');
+ return {possible,templates,invalid,canonicalWitnesses,conflictLedger,duplicates:normalized.duplicates,roleConstraints,holds:uniq(held),evidenceSupplied:true,refs:uniq(canonicalWitnesses.flatMap(w=>w.refs))};
+
 }
 
+const inventories=new WeakSet(),reviews=new WeakMap();
+function freezeDeep(x){if(x&&typeof x==='object'&&!Object.isFrozen(x)){for(const v of Object.values(x))freezeDeep(v);Object.freeze(x);}return x;}
+export function prepareFieldInventory({field,pairEvidence}){
+ const result=buildInventory({field:structuredClone(field),pairEvidence:structuredClone(pairEvidence)});
+ result.diagnosticRefs=uniq([...result.conflictLedger.flatMap(g=>g.refs),...result.invalid.flatMap(x=>Array.isArray(x.witness?.refs)?x.witness.refs.filter(r=>typeof r==='string'):[]),...result.duplicates.flatMap(x=>x.alternatives.flatMap(r=>r.refs??[]))]);
+ freezeDeep(result);inventories.add(result);reviews.set(result,new Map());return result;
+}
+export function reconcileFieldTemplates({field,horse,role,pairEvidence,inventory}){
+ const inv=inventory??prepareFieldInventory({field,pairEvidence});
+ if(!inventories.has(inv))throw Error('UNVERIFIED_FIELD_INVENTORY');
+ const cache=reviews.get(inv),k=JSON.stringify([horse,role]);if(cache.has(k))return cache.get(k);
+ const byHorse=new Map(inv.possible.map(x=>[x.horse,x]));
+ const templates=inv.templates.map(t=>{
+  const incompatible=t.assignments.filter(r=>!byHorse.get(r.horse).roles.includes(r.role)||r.horse===horse&&r.role!==role).map(r=>r.horse);
+  return {...t,incompatible,state:t.conflicts.length?'CONFLICTING_SAME_EVENT_EVIDENCE':incompatible.length?'INCOMPATIBLE_HISTORICAL_TEMPLATE':t.state};
+ });
+ const roleCompatibility=solveObservedRoleConstraints({domains:inv.possible.map(x=>({horse:x.horse,roles:x.horse===horse?x.roles.filter(r=>r===role):x.roles})),constraints:inv.roleConstraints});
+ const coherent=templates.filter(t=>t.state==='COHERENT_HISTORICAL_TEMPLATE');
+ const holds=uniq([...inv.holds,...(roleCompatibility.state==='INCOMPATIBLE_OBSERVED_ROLE_HYPOTHESIS'?['OBSERVED_PAIR_ROLE_COMBINATIONS_NOT_SIMULTANEOUS']:[]),...(!coherent.length?['SIMULTANEOUS_FIELD_TEMPLATE_UNPROVEN']:[])]);
+ const result=freezeDeep({...inv,inventory:inv,templates,roleCompatibility,holds,coherentEvents:coherent.map(t=>t.event),state:holds.length?'HELD':'COHERENT_HISTORICAL_TEMPLATE_NOT_CURRENT_CERTIFICATION',scope:'SINGLE_EVENT_GRID_COHERENCE_NOT_CURRENT_PACE_OR_ORDER_PREDICTION'});
+ cache.set(k,result);return result;
+}
 // Two-role constraint satisfiability via implications. Observed pair
 // combinations are a bounded hypothesis only, not an exhaustive statement
 // of what the horses can do in today's race. Unobserved pairs are unconstrained.
