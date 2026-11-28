@@ -85,7 +85,7 @@ export function projectWork33(s){
   for(const k of ['pointer','sourceKind','kind','tier','sourceTimeSemantics','sourceRefSemantics'])if(r[k]!==undefined)text(r[k],p+'.'+k);
   // Do not copy arbitrary raw metadata to the engine. The immutable parent
   // digest + exact JSON path + root digest retain the source dependency.
-  return {pin:inputDigest,observedAt:ts,pointer:p,packetDigest:digest(r),binding:{event:b.event??null,horseId:b.horseId??null,pastNo:b.pastNo??null,sourcePin:r.pin??r.snapshotId??null,sourceRef:r.sourceRef??null,sourceEvent:locator?.event??tuple??r.event??null,sourceHorseId:r.horseId??locator?.horseId??null,sourcePastNo:r.pastNo??r.sourceLocator?.pastNo??null}};
+  return {pin:inputDigest,observedAt:ts,pointer:p,packetDigest:digest(r),binding:{event:b.event??null,horseId:b.horseId??null,pastNo:b.pastNo??null,sourcePin:r.pin??r.snapshotId??null,sourceRef:r.sourceRef??null,sourceEvent:locator?.event??tuple??r.event??null,sourceHorseId:r.horseId??locator?.horseId??null,sourcePastNo:r.pastNo??r.sourceLocator?.pastNo??null,sourceRow:r.index??r.projectionRow??r.pointer??r.line??r.sourceLocator?.projectionIndex??null,pairKey:digest(Object.fromEntries(Object.entries(r).filter(([k])=>k!=='sourceField')))}};
  }
  function val(k,v,u,p){
   ok(fieldUnits[k]?.includes(u),'UNIT:'+p);
