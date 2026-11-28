@@ -1,7 +1,7 @@
 // NORMAL EYE research rules. Pure computation, no I/O or formal grades.
 // Historical comparisons never imply current ability. No thresholds added
 // beyond fixed ordinal/top3 semantics; compare actual alternative histories.
-import {intervalRelation,independentConditionPair,recomputeConditionalRoutes} from './normal-eye-response.mjs';
+import {intervalRelation,independentConditionPair,recomputeConditionalRoutes,validResponseRank} from './normal-eye-response.mjs';
 import {isVerifiedScopedEye} from './normal-eye-scoped.mjs';
 const uniq=a=>[...new Set(a)].sort(),finite=Number.isFinite;
 const allKnown=(a,keys)=>keys.every(k=>a[k]!==null&&a[k]!==undefined);
@@ -80,7 +80,7 @@ export function evaluateEyeRules({history,current,field,horse,extra=null}){
  const peerWitnesses=new Map();
  for(const z of H)for(const p of z.opponents??[]){
   if(!p.later?.length)continue;
-  for(const l of p.later){if(!l.comparable||!l.complete||!Number.isInteger(l.finish)||l.finish<1||typeof p.horse!=='string'||!p.horse||typeof l.event!=='string'||!l.event||l.event===z.event)continue;
+  for(const l of p.later){if(!l.comparable||!l.complete||!validResponseRank(l)||!validResponseRank({finish:p.finish,count:z.count,status:p.status,starterBound:z.starterBound})||typeof p.horse!=='string'||!p.horse||typeof l.event!=='string'||!l.event||l.event===z.event)continue;
    const q={events:[z.event,l.event],detail:{peer:p.horse,ownFinish:z.finish,peerFinish:p.finish,laterFinish:l.finish},refs:uniq([...z.refs,...p.refs,...l.refs])};
    // Later success is an opponent result, not a proof of today's superiority.
    const key=JSON.stringify([horse,z.event,p.horse,l.event]);
@@ -109,7 +109,9 @@ export function evaluateEyeRules({history,current,field,horse,extra=null}){
  if(conflictPeers.size)out.EYE04.holds.push('CONFLICTING_PEER_WITNESS_HELD');
  for(const k of ['support','counter','historical']){const m=new Map();for(const q of out.EYE04[k]){const key=JSON.stringify([q.events,q.detail,q.state??null]),p=m.get(key);m.set(key,p?{...p,refs:uniq([...p.refs,...q.refs])}:q);}out.EYE04[k]=[...m.values()];}
  out.EYE06=evaluateScopedEye({eye:'EYE06',history:H,current,extra});
- out.EYE07={...result([],[],[]),historical:[]};
+ out.EYE07={...result([],[],[]),historical:[],unresolvedContextHistory:[]};
+ const contextKnown=latest&&contextKeys.every(k=>latest.context[k]!=null&&current.context[k]!=null);
+ if(!contextKnown)for(const z of H.filter(x=>validResponseRank(x)))out.EYE07.unresolvedContextHistory.push({...rowEvidence(z,{finish:z.finish,context:z.context}),state:'HISTORICAL_FACT_CURRENT_CONTEXT_UNBOUND',currentEffect:'HELD'});
  if(latest&&!same(latest,current)&&contextKeys.every(k=>latest.context[k]!=null&&current.context[k]!=null)){
   const exactHist=H.filter(x=>x!==latest&&same(x,current)&&complete(x));
   for(const z of H.filter(x=>x!==latest&&same(x,current)&&!complete(x)&&Number.isInteger(x.finish)&&x.finish>=1&&x.finish<=24&&x.status==='FINISHED'))out.EYE07.historical.push({...edge(z,latest,{returnContext:current.context,finish:z.finish}),state:'HISTORICAL_REPORTED_FINISH_UNCLASSIFIED',responseEvent:z.event,role:z.role??null,convention:z.convention??null,currentEffect:'NOT_ADJUDICATED',holds:['STARTER_COUNT_OR_CLASSIFICATION_UNBOUND']});
@@ -117,9 +119,9 @@ export function evaluateEyeRules({history,current,field,horse,extra=null}){
   // Historical favorable/adverse observation is not a current route claim.
   for(const z of exactHist){
    const q=edge(z,latest,{returnContext:current.context,finish:z.finish});
-   out.EYE07.historical.push({...q,state:top(z)?'HISTORICAL_SUPPORT':'HISTORICAL_COUNTER',responseEvent:z.event,role:z.role??null,convention:z.convention??null,currentEffect:'NOT_ADJUDICATED',holds:[...(!z.role||!z.convention?['ROLE_OR_CHECKPOINT_UNBOUND']:[])]});
+   out.EYE07.historical.push({...q,state:top(z)?'HISTORICAL_SUPPORT':'HISTORICAL_COUNTER',responseEvent:z.event,role:z.role??null,convention:z.convention??null,currentEffect:'NOT_ADJUDICATED',holds:[...(!['FORWARD','OTHER'].includes(z.role)||!(z.convention==='BOUND'||checkpointGrid(z))?['ROLE_OR_CHECKPOINT_UNBOUND']:[])]});
   }
-  const matches=exactHist.filter(x=>x.role&&x.convention);
+  const matches=exactHist.filter(x=>['FORWARD','OTHER'].includes(x.role)&&(x.convention==='BOUND'||checkpointGrid(x)));
   for(const role of ['FORWARD','OTHER']){
    const rs=matches.filter(z=>z.role===role),good=rs.filter(top),bad=rs.filter(z=>!top(z));
    for(const z of bad){const q=edge(z,latest,{scenario:'ORDINAL_'+role,role,returnContext:current.context,finish:z.finish});q.responseEvents=[z.event];q.conditionRefs=z.contextRefs??[];q.responseRefs=z.responseRefs??z.refs;out.EYE07.counter.push(q);}
@@ -191,7 +193,7 @@ export function recalculateEyeClaims({rules,history,current,field,horse,paths,co
    return {events,detail:q.detail,scenario,conditionRefs:q.conditionRefs??[],responseRefs:q.responseRefs??[],responseEvents:q.responseEvents??[],applicable:responseApplicable.map(z=>z.event),routes:positive.map(p=>({kind:p.kind,scenario:p.scenario,mode:p.mode,refs:p.refs})),counterRoutes:counter.map(p=>({kind:p.kind,scenario:p.scenario,mode:p.mode,refs:p.refs})),relatedCounters:relevantCounters,rivals,holds:uniq(holds),refs:refs(q.refs,current.refs,responseApplicable.map(z=>z.refs),relevant.map(p=>p.refs),relevantCounters.map(c=>c.refs),rivals.map(c=>c.refs)),state:holds.length?'CURRENT_EFFECT_HELD':'CONDITIONAL_CANDIDATE_NOT_CERTIFIED'};
    });
   });
-  return {eye,dimension:dimension[eye]??'COMBINATION',support,counter:r.counter,historical:r.historical??[],holds:r.holds};
+  return {eye,dimension:dimension[eye]??'COMBINATION',support,counter:r.counter,historical:r.historical??[],unresolvedContextHistory:r.unresolvedContextHistory??[],holds:r.holds};
  }
  for(const [eye,r] of Object.entries(rules))if(eye!=='EYE15')review.push(assess(eye,r));
  // Independent conditions, not two descriptions of the same evidence.
