@@ -8,9 +8,17 @@ const str=x=>typeof x==='string'&&x.length>0;
 const hex=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 const pin=x=>typeof x==='string'&&/^(?:[a-f0-9]{40}|[a-f0-9]{64}|[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/i.test(x);
 const event=x=>typeof x==='string'&&/^(?:JRA|NAR)-\d{2}-\d{8}-\d{2}$/.test(x);
-const validOwner=b=>b&&event(b.event)&&typeof b.horseId==='string'&&(b.event.startsWith('JRA-')?/^\d{10}$/:/^\d{11}$/).test(b.horseId)&&Number.isInteger(b.pastNo)&&b.pastNo>=1&&b.pastNo<=24;
+const validOwner=b=>b&&validEvent(b.event)&&typeof b.horseId==='string'&&(b.event.startsWith('JRA-')?/^\d{10}$/:/^\d{11}$/).test(b.horseId)&&Number.isInteger(b.pastNo)&&b.pastNo>=1&&b.pastNo<=24;
 const validRow=x=>Number.isSafeInteger(x)&&x>=0||typeof x==='string'&&/^\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+$/.test(x);
-const validSource=r=>r&&hex(r.packetDigest)&&epochMicros(r.observedAt)!==null&&validOwner(r.binding)&&pin(r.binding.sourcePin)&&hex(r.binding.pairKey)&&str(r.binding.sourceRef)&&r.binding.sourceEvent===r.binding.event&&validRow(r.binding.sourceRow);
+const validEvent=e=>event(e)&&epochMicros(e.slice(7,11)+'-'+e.slice(11,13)+'-'+e.slice(13,15)+'T00:00:00Z')!==null&&Number(e.slice(-2))>=1&&Number(e.slice(-2))<=14;
+const sourceEvent=ref=>{
+ if(typeof ref!=='string')return null;
+ const j=/^\/JRADB\/accessS\.html\?CNAME=pw01sde(?:01|10)(\d\d)\d{4}\d\d\d\d(\d\d)(\d{8})\/[a-fA-F0-9]{2}$/.exec(ref);
+ if(j)return 'JRA-'+j[1]+'-'+j[3]+'-'+j[2];
+ try{const u=new URL(ref),p=u.searchParams;if(u.origin!=='https://www.keiba.go.jp'||u.username||u.password||u.hash||u.pathname!=='/KeibaWeb/TodayRaceInfo/RaceMarkTable'||[...p].length!==3||p.getAll('k_babaCode').length!==1||p.getAll('k_raceDate').length!==1||p.getAll('k_raceNo').length!==1||!/^\d{2}$/.test(p.get('k_babaCode'))||!/^\d{4}\/\d\d\/\d\d$/.test(p.get('k_raceDate'))||!/^\d{1,2}$/.test(p.get('k_raceNo')))return null;
+ return 'NAR-'+p.get('k_babaCode')+'-'+p.get('k_raceDate').replaceAll('/','')+'-'+p.get('k_raceNo').padStart(2,'0');}catch{return null;}
+};
+const validSource=r=>r&&hex(r.packetDigest)&&epochMicros(r.observedAt)!==null&&validOwner(r.binding)&&pin(r.binding.sourcePin)&&hex(r.binding.pairKey)&&sourceEvent(r.binding.sourceRef)===r.binding.event&&r.binding.sourceEvent===r.binding.event&&validRow(r.binding.sourceRow);
 const sameOwner=(a,b)=>validOwner(a)&&validOwner(b)&&a.event===b.event&&a.horseId===b.horseId&&a.pastNo===b.pastNo;
 const samePair=(a,b)=>validSource(a)&&validSource(b)&&sameOwner(a.binding,b.binding)&&a.binding.pairKey===b.binding.pairKey&&a.observedAt===b.observedAt&&a.binding.sourcePin===b.binding.sourcePin&&a.binding.sourceRef===b.binding.sourceRef&&a.binding.sourceRow===b.binding.sourceRow;
 export function pairedOrdinalRoots(position,label){
@@ -29,7 +37,7 @@ export function matchingTacticalSources({eventId,row,nodes,time,snapshotPin}){
   if(n?.kind!=='DIAGNOSTIC_SOURCE_FIELD'||n.payload.field!=='cornerPositionsLiteral'||n.payload.eventId!==eventId||n.payload.horseId!==row.nativeId)return false;
   const r=n.payload.root?.original,b=r?.binding;if(!validSource(r))return false;
   let tag;try{tag=JSON.parse(n.payload.root.rowPointer);}catch{return false;}
-  return Array.isArray(tag.cornerLabels)&&!tag.unlabeledCorroboration&&['POSITION','LABEL'].includes(tag.sourceRole)&&r.observedAt===time&&b?.sourcePin===snapshotPin&&b.event===eventId&&b.horseId===row.nativeId&&b.pastNo===row.observations.no?.value&&b.sourceEvent===eventId&&b.sourceRow!==null;
+  return (tag.sourceRole==='POSITION'?n.payload.root.unit==='ordinal_sequence_labeled'&&Array.isArray(n.payload.root.sourceValue)&&n.payload.root.sourceValue.join(',')===o.value:tag.sourceRole==='LABEL'&&n.payload.root.unit==='corner_labels'&&JSON.stringify(n.payload.root.sourceValue)===JSON.stringify(tag.cornerLabels))&&Array.isArray(tag.cornerLabels)&&!tag.unlabeledCorroboration&&['POSITION','LABEL'].includes(tag.sourceRole)&&r.observedAt===time&&b?.sourcePin===snapshotPin&&b.event===eventId&&b.horseId===row.nativeId&&b.pastNo===row.observations.no?.value&&b.sourceEvent===eventId&&b.sourceRow!==null;
  });
  const getTag=n=>JSON.parse(n.payload.root.rowPointer);
  const result=[];
