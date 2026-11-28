@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {sha} from './adapter.mjs';
 import {computeNormalDiagnostic} from './normal-engine.mjs';
 import {assertTargetOutcomeIsolation} from './work11-original-replay.mjs';
+import {validateStage1Supply,resolveCornerSources} from './stage1-input-guard.mjs';
 const canonical=x=>x===null||typeof x!=='object'?JSON.stringify(x):Array.isArray(x)?'['+x.map(canonical).join(',')+']':'{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+canonical(x[k])).join(',')+'}';
 const pins=new Set(['670d8ffaa89a584f695982fb4dc7361afcfef1792a531b51036f0c5cdbeecb4c','54086598591800da0fea70c86bb21a4ef41c2ce1fa61d417dfae48d56124a87c','d2553c28eee8db8aace7ee943a7e11dfc79fe9660b08362a41cd9115733b7b7c']);
 const P='5d364d4cc8c7843167390b1400058e85c8579f3dbc732084d7cee4b25ee97e17',W='c5c812ada7aad222bf5408053e31ca0a5a5f6da8d4b7f928ed0b059515541654';
@@ -13,6 +14,7 @@ const eid=(c,t,d,n)=>(c==='JRA'?'JRA':'NAR')+'-'+codes[t]+'-'+d.replaceAll('-','
 const uniq=a=>[...new Set(a)].sort(),same=(a,b)=>canonical(a)===canonical(b),integer=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b,finite=(n,a,b)=>Number.isFinite(n)&&n>=a&&n<=b;
 const state='REPORTED_DIAGNOSTIC_FACT';
 function graph(s,mode){
+ const inputValidation=validateStage1Supply(s);
  assert.equal(s.schema,'REBORN2_STAGE1_STORED_FACT_SUPPLY_1');assert.equal(s.scope,'PRIVATE_PARTIAL_CANDIDATE_NOT_NATIVE');
  for(const k of ['formalAdmission','publicationAllowed','persistenceAllowed'])assert.equal(s[k],false);
  const {digest,...body}=s;assert.equal(sha(canonical(body)),digest,'STAGE1_CANONICAL_DIGEST');
@@ -44,7 +46,7 @@ function graph(s,mode){
  }
  const queue=(e,r,k,f,value,extra={})=>{
   if(!rootOK(f?.root)||value===null||value===undefined){held.push({event:e.eventId,horse:r?.nativeId??null,field:k,reason:'VALUE_UNIT_OR_SOURCE_HELD'});return;}
-  const key=JSON.stringify([e.eventId,r?.nativeId??null,k]);const a=pending.get(key)??{e,r,k,list:[]};a.list.push({value,ref:source(e,r,k,f,extra)});pending.set(key,a);mapped.add(k);
+  const key=JSON.stringify([e.eventId,r?.nativeId??null,k]);const a=pending.get(key)??{e,r,k,list:[]};a.list.push({value,ref:source(e,r,k,f,k==='cornerPositionsLiteral'&&!extra.cornerLabels?{...extra,unlabeledCorroboration:true}:extra)});pending.set(key,a);mapped.add(k);
  };
  const literal=f=>typeof f?.value==='string'&&f.value.trim()&&f.unit==='literal'?f.value:null;
  const number=(f,unit,a,b,whole=false)=>f?.unit===unit&&(whole?integer(f.value,a,b):finite(f.value,a,b))?f.value:null;
@@ -60,7 +62,7 @@ function graph(s,mode){
   const a=f.positions,b=f.labels,u=f.ordinalUnlabeled,seq=x=>Array.isArray(x)&&x.length>=2&&x.every(n=>integer(n,1,24));
   if(a&&b&&a.unit==='ordinal_sequence_labeled'&&b.unit==='corner_labels'&&seq(a.value)&&Array.isArray(b.value)&&b.value.length===a.value.length&&b.value.every((n,i)=>integer(n,1,4)&&(!i||n>b.value[i-1]))&&rootOK(b.root)){
    const v={...a,root:{...a.root,labelsRoot:b.root}};queue(e,r,'cornerPositionsLiteral',v,a.value.join(','),{cornerLabels:b.value});
-   if(u&&seq(u.value)&&!same(u.value,a.value))queue(e,r,'cornerPositionsLiteral',u,u.value.join(','));
+   if(u&&u.unit==='ordinal_sequence_unlabeled'&&seq(u.value))queue(e,r,'cornerPositionsLiteral',u,u.value.join(','));
   }else if(u&&u.unit==='ordinal_sequence_unlabeled'&&seq(u.value))queue(e,r,'cornerPositionsLiteral',u,u.value.join(','));
  };
  for(const h of s.roster){assert.ok(['ACTIVE','CANCELLED','EXCLUDED','UNKNOWN'].includes(h.status));const r=row(card,h.horseId,h.no,h.identityRoot);
@@ -88,11 +90,13 @@ function graph(s,mode){
  }
  for(const [key,a] of pending){const dest=a.r?a.r.observations:a.e.observations,subject=a.r?.nativeId??null,refs=uniq(a.list.map(x=>x.ref));
   if(blocked.has(key)||!a.list.every(x=>same(x.value,a.list[0].value))){const ref=add('UNAVAILABLE_FIELD',{eventId:a.e.eventId,horseId:subject,field:a.k,state:'CONFLICT',value:null,reason:'STAGE1_SOURCE_CONFLICT'},refs);dest[a.k]={state:'CONFLICT',value:null,evidenceId:ref,reason:'STAGE1_SOURCE_CONFLICT'};continue;}
-  // Prefer the explicitly labelled source only where all values match;
-  // retaining an unlabeled root must not erase a known label convention.
-  const labelled=refs.filter(id=>{try{return Array.isArray(JSON.parse(roots.get(id).payload.root.rowPointer).cornerLabels);}catch{return false;}});
-  const deps=a.k==='cornerPositionsLiteral'&&labelled.length?labelled:refs;
-  const ref=add('OBSERVATION',{eventId:a.e.eventId,horseId:subject,field:a.k,state:'REPORTED',value:a.list[0].value},deps);dest[a.k]={state,value:a.list[0].value,evidenceId:ref};
+  // Same numeric sequence with incompatible labelled checkpoints is a
+  // convention conflict. All matching labelled AND unlabeled sources remain.
+  if(a.k==='cornerPositionsLiteral'){
+   const c=resolveCornerSources(refs.map(id=>({ref:id,labels:JSON.parse(roots.get(id).payload.root.rowPointer).cornerLabels??null})),a.list[0].value.split(',').length);
+   if(c.state==='LABEL_CONFLICT'){const reason='STAGE1_CORNER_LABEL_CONFLICT',ref=add('UNAVAILABLE_FIELD',{eventId:a.e.eventId,horseId:subject,field:a.k,state:'CONFLICT',value:null,reason},c.deps);dest[a.k]={state:'CONFLICT',value:null,evidenceId:ref,reason};held.push({event:a.e.eventId,horse:subject,field:a.k,reason});continue;}
+  }
+  const ref=add('OBSERVATION',{eventId:a.e.eventId,horseId:subject,field:a.k,state:'REPORTED',value:a.list[0].value},refs);dest[a.k]={state,value:a.list[0].value,evidenceId:ref};
  }
  // Explicitly preserve conflict even when the upstream supply removed both ordinals.
  for(const z of s.conflicts??[]){if(!z.reason?.includes('ORDINAL'))continue;const ev=z.event??z.key?.split('|')[0],id=z.horseId??z.key?.split('|')[2],e=events.get(ev),r=e?.rows.find(q=>q.nativeId===id);if(!r||r.observations.cornerPositionsLiteral?.state==='CONFLICT')continue;
@@ -103,18 +107,23 @@ function graph(s,mode){
  const localId=z=>eid('LOCAL',z.track,z.raceDate,z.raceNo);
  for(const z of s.local?.peers??[]){const a=events.get(localId(z.priorRace)),b=events.get(localId(z.followupRace)),h=byNo.get(z.currentNo),r=a?.rows.find(q=>q.nativeId===h?.horseId),f=r?.observations.finish;
   if(!a||!b||!h||f?.state!==state||!rootOK(z.root)||!before(z.root.followupObservedAt)||!/^\d{11}$/.test(z.peerId)||z.peerId===h.horseId||a.nativeRaceIdentity.dateJst>=b.nativeRaceIdentity.dateJst||!integer(z.priorFinish,1,24)||!integer(z.followupFinish,1,24)){held.push({reason:'PEER_EVENT_OR_ID_TIME_HELD'});continue;}
+  const priorCorner=r.observations.cornerPositionsLiteral;
+  const explicit=(ev,q)=>{const f=q.observations.cornerPositionsLiteral;if(!f)return false;const n=roots.get(f.evidenceId);return f.state==='CONFLICT'||n?.depends.some(id=>{const x=roots.get(id);return x?.kind==='DIAGNOSTIC_SOURCE_FIELD'&&Array.isArray(JSON.parse(x.payload.root.rowPointer).cornerLabels);});};
+  const followupRows=b.rows.filter(q=>explicit(b,q));
+  const priorOK=priorCorner&&(priorCorner.state==='CONFLICT'||explicit(a,r));
+  if(!priorOK||!followupRows.length||z.strictSameSubjectWitness===true&&!followupRows.some(q=>q.nativeId===h.horseId)){held.push({event:a.eventId,horse:h.horseId,reason:'PEER_CORNER_LINEAGE_HELD'});continue;}
   const pr=add('PEER_SOURCE_FIELD',{eventId:a.eventId,horseId:z.peerId,field:'finish',value:z.priorFinish,root:z.root},[a.eventRoot]);
   const fr=add('PEER_SOURCE_FIELD',{eventId:b.eventId,horseId:z.peerId,field:'finish',value:z.followupFinish,root:z.root},[b.eventRoot]);
-  add('PEER_FOLLOWUP_WITNESS',{eventId:a.eventId,followupEventId:b.eventId,horseId:h.horseId,peerId:z.peerId,subjectFinish:f.value,peerPriorFinish:z.priorFinish,peerFollowupFinish:z.followupFinish,strictSameSubjectWitness:z.strictSameSubjectWitness??null,ordinalConflictInPriorWitness:!!z.ordinalConflictInPriorWitness||r.observations.cornerPositionsLiteral?.state==='CONFLICT',sourceIndex:z.root.index,scope:'REPORTED_PEER_HISTORY_NOT_CLASS_CERTIFIED'},[pr,fr,f.evidenceId,r.observations.no.evidenceId,...(r.observations.cornerPositionsLiteral?[r.observations.cornerPositionsLiteral.evidenceId]:[])]);
+  add('PEER_FOLLOWUP_WITNESS',{eventId:a.eventId,followupEventId:b.eventId,horseId:h.horseId,peerId:z.peerId,subjectFinish:f.value,peerPriorFinish:z.priorFinish,peerFollowupFinish:z.followupFinish,strictSameSubjectWitness:z.strictSameSubjectWitness??null,ordinalConflictInPriorWitness:!!z.ordinalConflictInPriorWitness||r.observations.cornerPositionsLiteral?.state==='CONFLICT',sourceIndex:z.root.index,scope:'REPORTED_PEER_HISTORY_NOT_CLASS_CERTIFIED'},[pr,fr,f.evidenceId,r.observations.no.evidenceId,priorCorner.evidenceId,...followupRows.flatMap(q=>[q.observations.no.evidenceId,q.observations.cornerPositionsLiteral.evidenceId])]);
  }
  for(const z of s.local?.laps??[]){const e=events.get(localId(z.event));let d=0,total=0;const valid=e&&rootOK(z.root)&&Array.isArray(z.segments)&&z.segments.length&&z.segments.every(q=>{if(q.from_m!==d||!finite(q.seconds,1,100)||q.to_m<=d)return false;d=q.to_m;total+=q.seconds;return Math.abs(total-q.cumulative_seconds)<0.051;});
   if(!valid||e.observations.distanceM?.value!==d){held.push({reason:'RACE_LEVEL_LAP_HELD'});continue;}
   add('RACE_LEVEL_LAP_WITNESS',{eventId:e.eventId,distanceM:d,segments:z.segments,winnerTimeSeconds:total,root:z.root,individualHorseSectionals:false},[e.eventRoot,e.observations.distanceM.evidenceId]);
  }
  const packet={scope:'PRIVATE_REPORTED_FACT_GRAPH_ONLY',target:{eventId:targetId},cutoff:t.cutoff,events:[...events.values()],roots:[...roots.values()]};assertTargetOutcomeIsolation(packet);
- return {packet,roster,held,mapped:[...mapped].sort(),post:t.post,digest,mode};
+ return {packet,roster,held,mapped:[...mapped].sort(),post:t.post,digest,mode,inputValidation};
 }
-function execute(g,eyeEnabled){const out=computeNormalDiagnostic(g.packet,g.roster,{eyeEnabled});assert.ok(out.runners.every(h=>h.formalGrade===null));return {...out,stage1:{digest:g.digest,mode:g.mode,mapped:g.mapped,held:g.held,post:g.post,analysisAt:new Date().toISOString(),timing:'RETROSPECTIVE_ONLY_NO_PROSPECTIVE_CLAIM'},publicationAllowed:false,persistenceAllowed:false};}
+function execute(g,eyeEnabled){const out=computeNormalDiagnostic(g.packet,g.roster,{eyeEnabled});assert.ok(out.runners.every(h=>h.formalGrade===null));return {...out,stage1:{digest:g.digest,mode:g.mode,mapped:g.mapped,held:g.held,inputValidation:g.inputValidation,post:g.post,analysisAt:new Date().toISOString(),timing:'RETROSPECTIVE_ONLY_NO_PROSPECTIVE_CLAIM'},publicationAllowed:false,persistenceAllowed:false};}
 export function runWork29Supply(s,{eyeEnabled=true}={}){assert.ok(pins.has(s?.digest),'WORK29_FULL_SUPPLY_PIN_REQUIRED_NOT_RECEIPT');return execute(graph(s,'EXACT_WORK29_SUPPLY'),eyeEnabled);}
 export function buildOverlapInput(p,w){
  assert.equal(sha(p),P);assert.equal(sha(w),W);assert.equal(p.target.targetOutcomeIncluded,false);assert.ok(['marketUsed','oddsIncluded','popularityIncluded','claimStarted','predictionSaved','frozenModified'].every(k=>p.guards[k]===false)&&p.guards.rankingEffect==='NONE_UNTIL_REVIEWED'&&Object.values(w.guards).every(x=>x===false));
