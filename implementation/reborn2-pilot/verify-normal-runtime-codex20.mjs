@@ -10,10 +10,10 @@ export function verifyCodeLock(root,expectedSHA256){
  assert(process.permission,'NODE_PERMISSION_REQUIRED');
  for(const scope of ['fs.write','child','worker','addons','wasi'])assert(!process.permission.has(scope),'EXCESS_PERMISSION:'+scope);
  const base=realpathSync(root),file=p=>{assert(typeof p==='string'&&!isAbsolute(p)&&!p.split('/').includes('..'),'LOCK_PATH');const x=resolve(base,p),real=realpathSync(x),r=relative(base,real);assert(real===x&&!r.startsWith('..')&&!isAbsolute(r),'LOCK_SYMLINK_OR_ESCAPE');return readFileSync(real);};
- const bytes=file('implementation/reborn2-pilot/normal-runtime-lock-codex20.json');assert.equal(sha(bytes),expectedSHA256,'LOCK_BYTES');const lock=JSON.parse(bytes);
- assert.equal(lock.schema,'REBORN2_NORMAL_PRIVATE_RUNTIME_LOCK_CANDIDATE_2');assert.equal(lock.engine,'f565e88af3404c84328a6cd035d2f21df3ea49dc');assert.equal(lock.isolation.runtimeRelease,false);
+ const bytes=file('implementation/reborn2-pilot/normal-runtime-lock-codex21.json');assert.equal(sha(bytes),expectedSHA256,'LOCK_BYTES');const lock=JSON.parse(bytes);
+ assert.equal(lock.schema,'REBORN2_NORMAL_PRIVATE_RUNTIME_LOCK_CANDIDATE_3');assert.equal(lock.engine,'f565e88af3404c84328a6cd035d2f21df3ea49dc');assert.equal(lock.isolation.runtimeRelease,false);
  const seen=new Set();for(const e of lock.files){assert(!seen.has(e.path));seen.add(e.path);assert.equal(sha(file(e.path)),e.sha256,'LOCKED_SOURCE:'+e.path);}
- assert.equal(seen.size,12);
+ assert.equal(seen.size,14);
  return {lock,codeIntegrity:'EXACT_LOCKED_FILES',files:seen.size,analysisAllowed:false};
 }
 export function verifyReferenceRuntime(lock){
