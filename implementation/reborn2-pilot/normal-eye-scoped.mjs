@@ -7,7 +7,7 @@ import {epochMicros} from './exact-time.mjs';
 const verified=new WeakSet();
 const hex=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
-const shapes={INCIDENT:'incident',GEOMETRY:'geometry',CLASS_RULE:'classRule',TRANSFER:'transfer'};
+const shapes={INCIDENT:'incident',GEOMETRY:'geometry',CLASS_RULE:'classRule',TRANSFER:'transfer',INCIDENT_CONDITION:'incidentCondition'};
 const RELEASE=null; // Exact separately reviewed source classes/pins absent.
 export const isVerifiedScopedEye=x=>x!==null&&typeof x==='object'&&verified.has(x);
 const exact=(x,k)=>assert(x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).sort().join('|')===k.split(' ').sort().join('|'),'SCOPED_SCHEMA');
@@ -27,6 +27,7 @@ export function verifyScopedRecord(record,graph,original){
  assert(root.depends.includes(event.eventRoot),'SCOPED_EVENT_ROOT');
  if(record.horseId!==null){const r=event.rows.find(r=>r.nativeId===record.horseId);assert(r&&root.depends.includes(r.observations.no.evidenceId),'SCOPED_HORSE_ROOT');}
  if(record.role==='INCIDENT'){exact(record.value,'kind affectedPhase officialDocumentId');assert(event.role==='HISTORICAL_RESULT'&&record.horseId!==null&&Object.values(record.value).every(x=>typeof x==='string'&&x.length),'INCIDENT_LITERAL');}
+ if(record.role==='INCIDENT_CONDITION'){exact(record.value,'incidentEvent incidentKind scenario mechanism requiredField historicalValue absentValue');assert(event.role==='TARGET_CARD'&&record.horseId!==null&&graph.events.some(e=>e.eventId===record.value.incidentEvent&&e.role==='HISTORICAL_RESULT')&&['ORDINAL_FORWARD','ORDINAL_OTHER'].includes(record.value.scenario)&&['surfaceLiteral','distanceM','goingLiteral','directionLiteral','classLiteral'].includes(record.value.requiredField)&&typeof record.value.mechanism==='string'&&record.value.mechanism.length&&record.value.historicalValue!==record.value.absentValue,'INCIDENT_CONDITION_ROLE');}
  if(record.role==='GEOMETRY'){exact(record.value,'shapeId effectiveFrom effectiveTo surface distanceM');const a=epochMicros(record.value.effectiveFrom),b=epochMicros(record.value.effectiveTo),d=epochMicros(event.nativeRaceIdentity.dateJst+'T00:00:00+09:00');assert(record.horseId===null&&a!==null&&b!==null&&d!==null&&a<=d&&d<b&&record.value.shapeId&&record.value.surface===event.observations.surfaceLiteral?.value&&record.value.distanceM===event.observations.distanceM?.value,'GEOMETRY_EFFECTIVE');}
  if(record.role==='CLASS_RULE'){exact(record.value,'fromEvent toEvent relation effectiveFrom effectiveTo ruleId');const a=epochMicros(record.value.effectiveFrom),b=epochMicros(record.value.effectiveTo);assert(record.horseId===null&&record.value.toEvent===record.eventId&&graph.events.some(e=>e.eventId===record.value.fromEvent&&e.role==='HISTORICAL_RESULT')&&event.role==='TARGET_CARD'&&['LOWER_COMPETITION_LEVEL','HIGHER_COMPETITION_LEVEL','SAME_LEVEL'].includes(record.value.relation)&&a!==null&&b!==null&&a<=cut&&cut<b,'CLASS_EFFECTIVE');}
  if(record.role==='TRANSFER'){exact(record.value,'fromEvent toEvent kind');assert(record.horseId!==null&&event.role==='TARGET_CARD'&&record.value.toEvent===event.eventId&&graph.events.some(e=>e.eventId===record.value.fromEvent&&e.role==='HISTORICAL_RESULT'&&e.rows.some(r=>r.nativeId===record.horseId))&&typeof record.value.kind==='string'&&record.value.kind.length,'TRANSFER_BINDING');}
@@ -44,9 +45,20 @@ export function dispatchScopedEye({graph,horse,history,current,comparisons,origi
  if(geometry.some(r=>r.event===current.event))out.EYE08={geometries:geometry,refs:geometry.flatMap(r=>r.refs)};
  const rule=bound.find(r=>r.role==='CLASS_RULE'&&r.eventId===current.event),transfer=bound.find(r=>r.role==='TRANSFER'&&r.horseId===horse&&r.eventId===current.event&&r.value.fromEvent===rule?.value.fromEvent);
  if(rule&&transfer)out.EYE14={rule:{...rule.value,effective:true},transfer:{verified:true},currentRivals:comparisons.map(c=>c.rival),rivalRelations:comparisons.flatMap(c=>c.direct.map(d=>({rival:c.rival,event:d.event,order:d.order,refs:d.refs}))),refs:[rule.rootId,transfer.rootId]};
- // Incident removal requires a separately verified scenario/response
- // mechanism, not the absence of a reported incident. Remains held.
+ const incident=bound.find(r=>r.role==='INCIDENT'&&r.horseId===horse&&r.eventId===history[0]?.event);
+ const condition=bound.find(r=>r.role==='INCIDENT_CONDITION'&&r.horseId===horse&&r.value.incidentEvent===incident?.eventId&&r.value.incidentKind===incident?.value.kind);
+ if(incident&&condition){const z=history.find(x=>x.event===incident.eventId),c=condition.value,k=c.requiredField;
+  // The approved condition relation is a bounded mechanism claim; merely
+  // not reporting the same incident does not establish its removal.
+  const alternatives=history.filter(h=>h.event!==z?.event&&h.context[k]===c.absentValue&&h.role===c.scenario.slice(8));
+  if(z?.context[k]===c.historicalValue&&current.context[k]===c.absentValue&&alternatives.length)out.EYE06={incident:{event:incident.eventId,kind:incident.value.kind,official:true},removal:{explicitMechanism:c.mechanism,scenario:c.scenario,state:'MECHANISM_ABSENT_IN_CONDITIONAL_SCENARIO'},comparableResponses:alternatives.map(h=>({event:h.event,scenario:c.scenario})),refs:[incident.rootId,condition.rootId]};
+ }
  for(const e of Object.values(out)){deepFreeze(e);verified.add(e);}
  return out;
 }
-export function scopedInputForNormal(){return null;} // Until actual limited release/producer graph supports scoped roles.
+export function scopedInputForNormal({packet,horse,history,current,comparisons}){
+ if(RELEASE===null)return null;
+ // Admission pins must be installed by separate reviewed release; this
+ // branch does not infer originals or permit arbitrary caller extensions.
+ return dispatchScopedEye({graph:packet,horse,history,current,comparisons,originals:RELEASE.originals,records:RELEASE.records});
+}
