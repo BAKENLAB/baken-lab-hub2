@@ -1,0 +1,34 @@
+{
+  "scope": "actual saved Work13 card+snapshot with manually projected native CSV monthly rows, historical diagnostic, not daily result",
+  "originalCardDigest": "5d364d4cc8c7843167390b1400058e85c8579f3dbc732084d7cee4b25ee97e17",
+  "monthlyZipHashes": {
+    "202606": "90a524f2f9d0679448f5ebb72501fb14a258d059ed0580a6f07185d81ec8e859",
+    "202607": "632800fc8d83e986ccb8cdc771196c7997afeb8b9ba6f1ab7d7929ef2827fd6d",
+    "202608": "909db4352865749452cb013638fd4b500aef07894228a326396ef039d8b603a8"
+  },
+  "roster": 7,
+  "history": 34,
+  "monthlyMatched": 7,
+  "cancellations": 1,
+  "newFactKeys": 54,
+  "conflictsPreserved": 1,
+  "newLiteralCollisions": 0,
+  "archiveEvents": 5,
+  "archiveRawRows": 54,
+  "archiveIDBoundRowsIncludingCancellation": 8,
+  "archiveUnboundRows": 46,
+  "baseline": {
+    "slots": 3910,
+    "any": 2308,
+    "allListed": 440
+  },
+  "extended": {
+    "slots": 3910,
+    "any": 2352,
+    "allListed": 468
+  },
+  "digest": "85e5374536e59e006f092545e60c34fb2d9debac031c14b66b9683257ca0ca24",
+  "formal": false,
+  "limitations": "Actual V8 fixed Work18 modules, limited manually transferred projection, no native replay of complete monthly archive; 46 unbound rows remain in private Python output, not in V8 payload. Separate source view; old peer/lap/result archive not supplied in either comparison. No new official source authenticity, current race prediction, target outcome, poststart profile fact or market.",
+  "bridgeCommit": "eac77de48f44cbdbedad7c375c724cd8d937dc59"
+}
