@@ -129,17 +129,21 @@ export function analyzeNormalContext(packet,roster,base,{fixture=false,diagnosti
   // Rival evidence has two separate channels. Cross-event common opponent
   // comparisons require same reported surface/distance/class AND same
   // venue/going/direction between the two events; no transitive certainty.
+  // Exact graph-derived comparison registry: each event has separate
+  // classified denominator and independently identified runner observations.
+  const eventRegistry=diagnostic?hist.map(e=>{const cl=classified(e);return {event:e.eventId,venue:e.nativeRaceIdentity.venueId,context:context(e),count:cl.count,starterBound:cl.starterBound,rankBound:cl.rankBound,refs:close(refs(e.eventRoot,keys.map(k=>o(e,k)),o(e,'declaredCount'),o(e,'starterCount'),e.rows.map(r=>[o(r,'no'),o(r,'status'),o(r,'finish')]))),rows:e.rows.map(r=>{const p=position(e,r);return {horse:r.nativeId,status:v(r,'status'),finish:v(r,'finish'),role:p?.role??null,grid:p?.convention??null,positions:p?.positions??null,refs:close(refs(o(r,'no'),o(r,'status'),o(r,'finish'),p?.refs))};})};}):null;
+  const eventRefs=(e,hs)=>{const q=eventRegistry?.find(x=>x.event===e.eventId);return q?refs(q.refs,q.rows.filter(r=>hs.includes(r.horse)).map(r=>r.refs)):[];};
   const comparisons=[],peerLevel=[];
   for(const rival of possible.filter(q=>q.horseId!==horse)){
    const rr=profiles.get(rival.horseId)??[],direct=[],common=[];
    for(const z of usable){
-    const q=row(z.e,rival.horseId),f=v(q,'finish');if(finite(f)&&(!diagnostic||classified(z.e).rankBound&&classified(z.e).finishers.includes(rival.horseId)))direct.push({event:z.event,order:z.finish<f?'SUPPORT':z.finish>f?'COUNTER':'NEUTRAL',refs:refs(z.refs,o(q,'finish'),o(q,'no'),o(q,'status'),o(z.e,'declaredCount'),o(z.e,'starterCount'))});
+    const q=row(z.e,rival.horseId),f=v(q,'finish');if(finite(f)&&(!diagnostic||classified(z.e).rankBound&&classified(z.e).finishers.includes(rival.horseId)))direct.push({event:z.event,order:z.finish<f?'SUPPORT':z.finish>f?'COUNTER':'NEUTRAL',refs:refs(z.refs,o(q,'finish'),o(q,'no'),o(q,'status'),o(z.e,'declaredCount'),o(z.e,'starterCount'),eventRefs(z.e,[horse,rival.horseId]))});
     for(const rz of rr.filter(q=>q.validFinish&&q.event!==z.event&&compare(z.e,q.e).kind==='EXACT_REPORTED'))for(const p of z.e.rows.filter(p=>p.nativeId!==horse&&p.nativeId!==rival.horseId)){
      const p2=row(rz.e,p.nativeId),a=v(p,'finish'),bb=v(p2,'finish');if(!finite(a)||!finite(bb)||diagnostic&&(!classified(z.e).rankBound||!classified(rz.e).rankBound||!classified(z.e).finishers.includes(p.nativeId)||!classified(rz.e).finishers.includes(p.nativeId)))continue;
      const left=Math.sign(a-z.finish),right=Math.sign(bb-rz.finish);
      const order=left>0&&right<0?'SUPPORT':left<0&&right>0?'COUNTER':'NEUTRAL';
      const val={events:[z.event,rz.event],rival:rival.horseId,peer:p.nativeId,ownFinish:z.finish,peerA:a,rivalFinish:rz.finish,peerB:bb,order,scope:'CONDITIONAL_COMMON_OPPONENT_NOT_TRANSITIVE'};
-     const f=emit('RANK36','COMMON_OPPONENT_RELATIVE_RESPONSE',val,refs(z.refs,rz.refs,o(p,'finish'),o(p2,'finish'),o(p,'no'),o(p2,'no'),o(p,'status'),o(p2,'status'),o(z.e,'declaredCount'),o(rz.e,'declaredCount')),['NOT_A_DETERMINISTIC_ORDER']);common.push({...val,refs:f.refs});
+     const f=emit('RANK36','COMMON_OPPONENT_RELATIVE_RESPONSE',val,refs(z.refs,rz.refs,o(p,'finish'),o(p2,'finish'),o(p,'no'),o(p2,'no'),o(p,'status'),o(p2,'status'),o(z.e,'declaredCount'),o(rz.e,'declaredCount'),eventRefs(z.e,[horse,p.nativeId]),eventRefs(rz.e,[rival.horseId,p.nativeId])),['NOT_A_DETERMINISTIC_ORDER']);common.push({...val,refs:f.refs});
     }
    }
    const all=[...direct,...common],s=all.some(q=>q.order==='SUPPORT'),c=all.some(q=>q.order==='COUNTER');
@@ -344,7 +348,7 @@ export function analyzeNormalContext(packet,roster,base,{fixture=false,diagnosti
     conditionalResponse=eyeRuleReview.response;
    }else conditionalResponse=recomputeConditionalRoutes({field:fieldInput,horse,claims:[],baseline:paths,rosterBound,comparisons,currentHolds:keys.filter(k=>current.context[k]==null).map(k=>'CURRENT_MISSING_'+k)});
    baselineSnapshot={axes:integratedDecision?.axes??axes,winPaths,placePaths,counterPaths,routeItems:['RANK99','RANK100'].map(id=>({id,...items.get(id),findings:[...items.get(id).findings]}))};
-   primary=recomputePrimaryAnalysis({horse,field:fieldInput,history:rows,current,claims:eyeRuleReview?.claims??[],items,comparisons,baseline:paths,rosterBound,currentHolds:integratedDecision?.currentHolds??keys.filter(k=>current.context[k]==null).map(k=>'CURRENT_MISSING_'+k),close,refs,emit,pairEvidence,historicalReview:eyeRuleReview?.review.find(x=>x.eye==='EYE07')?.historical??[]});
+   primary=recomputePrimaryAnalysis({horse,field:fieldInput,history:rows,current,claims:eyeRuleReview?.claims??[],items,comparisons,baseline:paths,rosterBound,currentHolds:integratedDecision?.currentHolds??keys.filter(k=>current.context[k]==null).map(k=>'CURRENT_MISSING_'+k),close,refs,emit,pairEvidence,eventRegistry,historicalReview:eyeRuleReview?.review.find(x=>x.eye==='EYE07')?.historical??[]});
    if(integratedDecision){
     integratedDecision.primaryResearch=primary;
     integratedDecision.conditionalResponse=conditionalResponse;
