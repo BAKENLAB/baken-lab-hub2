@@ -1,6 +1,7 @@
 // Global simultaneous feasibility of a historical template, not a forecast.
 // Never merge ordinal positions across different events or grids.
-import {uniq,validResponseRank} from './normal-eye-response.mjs';
+import {uniq,validResponseRank,classifyHistoricalField} from './normal-eye-response.mjs';
+import {epochMicros} from './exact-time.mjs';
 const active=x=>!['CANCELLED','EXCLUDED'].includes(x.status);
 const validRole=x=>['FORWARD','OTHER'].includes(x);
 const gridLabels=g=>typeof g==='string'&&/^CORNER:[1-4](?:,[1-4]){1,3}$/.test(g)?g.slice(7).split(',').map(Number):[];
@@ -114,24 +115,27 @@ export function solveObservedRoleConstraints({domains,constraints}){
 // Conditional current hypotheses are separate from observed same-event
 // templates. Direct and common-opponent comparisons constrain only the
 // evidence review; their directions are not transitive position orders.
-export function reviewCurrentHypothesis({field,horse,role,history,current,comparisons,globalField,eventRegistry=null}){
+export function reviewCurrentHypothesis({field,horse,role,history,current,comparisons,globalField,eventRegistry=null,verifiedRegistry=null}){
  const own=field.find(x=>x.horse===horse),holds=[],rivals=[];
  const domains=field.map(x=>({horse:x.horse,roles:x.horse===horse?x.roles.filter(r=>r===role):x.roles}));
  const feasible=solveObservedRoleConstraints({domains,constraints:[]});
- const byEvent=new Map(history.map(z=>[z.event,z]));
- const conflictingEvents=new Set(globalField.conflictLedger.map(g=>g.event));
+ const binding=verifiedRegistry?bindHistoryToRegistry({history,horse,current,registry:verifiedRegistry}):{valid:history,held:[]};
+ const byEvent=new Map(binding.valid.map(z=>[z.event,z]));
+ if(verifiedRegistry)eventRegistry=registryEvents(verifiedRegistry,current);
+ const conflictingEvents=new Set([...globalField.conflictLedger.map(g=>g.event),...binding.held.map(h=>h.event)]);
  const comparable=z=>z&&!conflictingEvents.has(z.event)&&validResponseRank(z)&&Object.keys(current.context).every(k=>current.context[k]!=null&&z.context[k]===current.context[k])&&z.venue===current.venue;
  for(const x of field.filter(x=>x.horse!==horse)){
   const c=comparisons.find(q=>q.rival===x.horse);
   const directReviews=(c?.direct??[]).map(d=>reviewDirectComparison({comparison:d,horse,rival:x.horse,current,eventRegistry,globalField,history:byEvent}));
   const direct=directReviews.filter(d=>d.state==='OBSERVED_CONDITIONAL_COMPARISON');
-  const indirectReviews=(c?.common??[]).map(d=>reviewIndirectComparison({comparison:d,horse,rival:x.horse,current,eventRegistry,blockedEvents:[...conflictingEvents]}));
+  const indirectReviews=(c?.common??[]).map(d=>reviewIndirectComparison({comparison:d,horse,rival:x.horse,current,eventRegistry,blockedEvents:[...conflictingEvents],subjectHistory:byEvent}));
   const indirect=indirectReviews.filter(v=>v.state==='OBSERVED_CONDITIONAL_COMPARISON');
   const coRace=globalField.canonicalWitnesses.filter(w=>w.horses.includes(horse)&&w.horses.includes(x.horse));
   const known=x.status==='ACTIVE'&&x.roles.length>0;
   const supported=[...direct,...indirect].some(d=>d.order==='SUPPORT'),adverse=[...direct,...indirect].some(d=>d.order==='COUNTER');
   rivals.push({rival:x.horse,roles:x.roles,status:x.status,individualEvidenceRefs:x.refs??[],direct,indirect,directReviews,indirectReviews,coRaceEvents:uniq(coRace.map(w=>w.event)),conflictingComparisons:[...(c?.direct??[]).filter(d=>conflictingEvents.has(d.event)),...(c?.common??[]).filter(d=>Array.isArray(d.events)&&d.events.some(e=>conflictingEvents.has(e)))],relation:!known?'HELD':supported&&adverse?'MIXED':supported?'OBSERVED_CONDITIONAL_SUPPORT':adverse?'OBSERVED_CONDITIONAL_COUNTER':'HELD',scope:'RELATIVE_EVIDENCE_NOT_PREDICTED_ORDER',refs:uniq([...(x.refs??[]),...direct.flatMap(d=>d.refs),...indirect.flatMap(d=>d.refs),...coRace.flatMap(w=>w.refs)])});
  }
+ if(binding.held.length)holds.push('SUBJECT_HISTORY_REGISTRY_MISMATCH');
  if(own?.status!=='ACTIVE'||feasible.state!=='SATISFIABLE_OBSERVED_ROLE_HYPOTHESIS')holds.push('CURRENT_ROLE_DOMAIN_UNBOUND');
  if(field.some(x=>x.status!=='ACTIVE'||!x.roles.length||!boundRefs(x.refs)))holds.push('CURRENT_INDIVIDUAL_ROLE_EVIDENCE_UNBOUND');
  const individualResponses=field.map(x=>({horse:x.horse,observations:(eventRegistry??[]).filter(e=>!conflictingEvents.has(e.event)&&e.rankBound===true&&e.starterBound===true&&e.venue===current.venue&&Object.keys(current.context).every(k=>current.context[k]!=null&&e.context?.[k]===current.context[k])).flatMap(e=>e.rows.filter(r=>r.horse===x.horse&&r.status==='FINISHED'&&validResponseRank({...r,count:e.count,starterBound:true})&&x.roles.includes(r.role)&&boundRefs(r.refs)).map(r=>({event:e.event,role:r.role,finish:r.finish,count:e.count,grid:r.grid,positions:r.positions,refs:uniq([...e.refs,...r.refs])})))}));
@@ -142,23 +146,24 @@ export function reviewCurrentHypothesis({field,horse,role,history,current,compar
  const adjacent=field.filter(x=>x.horse!==horse&&Number.isInteger(x.no)&&Number.isInteger(own?.no)&&Math.abs(x.no-own.no)===1).map(x=>({horse:x.horse,roles:x.roles}));
  // The unconstrained role assignment is a candidate, never a forecast.
  // Missing direct meeting does not imply adverse evidence.
- return {state:holds.length?'HELD':'CONDITIONAL_ROLE_HYPOTHESIS_ONLY',historicalTemplateEvents:globalField.coherentEvents??[],candidateRoleAssignment:feasible.assignment??[],forwardRange,adjacent,rivals,alternative,holds,refs:uniq([...(current.refs??[]),...field.flatMap(x=>x.refs??[]),...rivals.flatMap(r=>r.refs),...alternative.refs]),scope:'DIRECT_INDIRECT_INDIVIDUAL_CONTEXT_REVIEW_NOT_SIMULTANEOUS_PACE_CERTIFICATION'};
+ return {state:holds.length?'HELD':'CONDITIONAL_ROLE_HYPOTHESIS_ONLY',historicalTemplateEvents:globalField.coherentEvents??[],candidateRoleAssignment:feasible.assignment??[],forwardRange,adjacent,rivals,alternative,historyBindingHolds:binding.held,holds,refs:uniq([...(current.refs??[]),...field.flatMap(x=>x.refs??[]),...rivals.flatMap(r=>r.refs),...alternative.refs]),scope:'DIRECT_INDIRECT_INDIVIDUAL_CONTEXT_REVIEW_NOT_SIMULTANEOUS_PACE_CERTIFICATION'};
 }
 
 // Registry is projected from the already verified graph by NORMAL. The
 // detached interface is not a source authority; both race events and all
 // four row identities must be present and match their independent refs.
-export function reviewIndirectComparison({comparison:d,horse,rival,current,eventRegistry,blockedEvents=[]}){
+export function reviewIndirectComparison({comparison:d,horse,rival,current,eventRegistry,blockedEvents=[],subjectHistory=null}){
  const reject=reason=>({state:'HELD',reason,diagnostic:d});
  if(!Array.isArray(d?.events)||d.events.length!==2||d.events[0]===d.events[1]||d.events.some(e=>blockedEvents.includes(e)))return reject('INDIRECT_EVENT_ID_OR_CONFLICT');
  if(d.rival!==rival||typeof d.peer!=='string'||!d.peer||new Set([horse,rival,d.peer]).size!==3||!boundRefs(d.refs))return reject('INDIRECT_IDENTITY_OR_REFS');
- const matches=d.events.map(id=>(eventRegistry??[]).filter(e=>e.event===id));
+ const matches=d.events.map(id=>(Array.isArray(eventRegistry)?eventRegistry:[]).filter(e=>e?.event===id));
  if(matches.some(a=>a.length!==1))return reject('INDIRECT_EVENT_UNBOUND');
  const [a,b]=matches.map(x=>x[0]);
+ if(subjectHistory){const z=subjectHistory.get(a.event);if(!z||z.finish!==d.ownFinish||z.count!==a.count||z.status!=='FINISHED')return reject('INDIRECT_SUBJECT_HISTORY_MISMATCH');}
  const keys=Object.keys(current.context??{});
- const exact=e=>Array.isArray(e.rows)&&e.event!==current.event&&e.starterBound===true&&e.rankBound===true&&Number.isInteger(e.count)&&e.count>=2&&e.venue===current.venue&&keys.length>0&&keys.every(k=>current.context[k]!=null&&e.context?.[k]===current.context[k])&&boundRefs(e.refs);
+ const exact=e=>ctxShape(current.context)&&ctxShape(e.context)&&Array.isArray(e.rows)&&e.event!==current.event&&e.starterBound===true&&e.rankBound===true&&Number.isInteger(e.count)&&e.count>=2&&e.venue===current.venue&&keys.length>0&&keys.every(k=>current.context[k]!=null&&e.context?.[k]===current.context[k])&&boundRefs(e.refs);
  if(!exact(a)||!exact(b))return reject('INDIRECT_EVENT_CONTEXT_OR_COUNT');
- const get=(e,h)=>{const rows=e.rows.filter(r=>r.horse===h);return rows.length===1?rows[0]:null;};
+ const get=(e,h)=>{const rows=e.rows.filter(r=>r?.horse===h);return rows.length===1?rows[0]:null;};
  const four=[get(a,horse),get(a,d.peer),get(b,rival),get(b,d.peer)];
  if(four.some((r,i)=>!r||r.status!=='FINISHED'||!validResponseRank({...r,count:i<2?a.count:b.count,starterBound:true})||!boundRefs(r.refs)))return reject('INDIRECT_RUNNER_STATUS_RANK_OR_ID');
  if(four[0].finish===four[1].finish||four[2].finish===four[3].finish)return reject('INDIRECT_FINISH_ORDER_AMBIGUOUS');
@@ -192,4 +197,55 @@ export function reviewDirectComparison({comparison:d,horse,rival,current,eventRe
  const order=a.finish<b.finish?'SUPPORT':a.finish>b.finish?'COUNTER':'NEUTRAL';
  if(order!==d.order)return reject('DIRECT_ORDER_MISMATCH');
  return {state:'OBSERVED_CONDITIONAL_COMPARISON',event:d.event,order,refs:necessary,scope:'REPORTED_RANK_RELATION_NOT_CURRENT_ORDER'};
+}
+
+// Race-scoped registry, issued once from NORMAL's graph projection. Detached
+// tests can exercise the contract, not certify a provider or release.
+const registries=new WeakSet();
+const contextKeys=['surfaceLiteral','distanceM','goingLiteral','directionLiteral','classLiteral'];
+const ctxShape=c=>!!c&&typeof c==='object'&&!Array.isArray(c)&&Object.keys(c).sort().join('|')===contextKeys.slice().sort().join('|')&&contextKeys.every(k=>k==='distanceM'?Number.isInteger(c[k])&&c[k]>0:typeof c[k]==='string'&&c[k].length>0);
+const day=d=>typeof d==='string'?epochMicros(d+'T00:00:00+09:00'):null;
+const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+export function prepareHistoricalRegistry({current,events}){
+ const scope=structuredClone(current),input=structuredClone(events),accepted=[],diagnostics=[];
+ const cut=epochMicros(scope.cutoff),date=day(scope.date),validScope=typeof scope.event==='string'&&scope.event.length&&typeof scope.venue==='string'&&scope.venue.length&&ctxShape(scope.context)&&cut!==null&&date!==null&&cut>=date&&cut<date+86400000000n;
+ const counts=new Map();for(const e of Array.isArray(input)?input:[])counts.set(e?.event,(counts.get(e?.event)??0)+1);
+ for(const e of Array.isArray(input)?input:[]){
+  let reason=null;
+  if(!validScope||!e||typeof e.event!=='string'||!e.event||e.event===scope.event||counts.get(e.event)!==1)reason='REGISTRY_EVENT_ID_OR_SCOPE';
+  else if(day(e.date)===null||day(e.date)>=date||day(e.date)>=cut)reason='REGISTRY_PRIOR_DATE_UNBOUND';
+  else if(!ctxShape(e.context)||typeof e.venue!=='string'||!e.venue||!boundRefs(e.refs)||!Array.isArray(e.rows)||e.rows.some(r=>!r||typeof r.horse!=='string'||!r.horse||!boundRefs(r.refs)))reason='REGISTRY_ROW_OR_CONTEXT_SCHEMA';
+  else{
+   const cl=classifyHistoricalField({declaredCount:e.declaredCount,starterCount:e.starterCount??null,rows:e.rows});
+   if(!cl.rankBound||e.rankBound!==true||e.starterBound!==true||e.count!==cl.count||e.count<1)reason='REGISTRY_CLASSIFICATION_MISMATCH';
+   else if(e.rows.some(r=>r.status==='FINISHED'&&!validResponseRank({...r,count:e.count,starterBound:true})))reason='REGISTRY_RANK_DOMAIN';
+   else if(e.rows.some(r=>r.grid!=null||r.positions!=null||r.role!=null?!(validRole(r.role)&&gridLabels(r.grid).length>=2&&gridLabels(r.grid).every((n,i,a)=>!i||n>a[i-1])&&Array.isArray(r.positions)&&r.positions.length===gridLabels(r.grid).length&&r.positions.every(n=>Number.isInteger(n)&&n>=1&&n<=e.count)&&r.role===(r.positions[0]<=3?'FORWARD':'OTHER')):false))reason='REGISTRY_CHECKPOINT_DOMAIN';
+  }
+  if(reason)diagnostics.push({event:e?.event??null,reason,original:e});else accepted.push(e);
+ }
+ const result=freezeDeep({scope,validScope,events:accepted,diagnostics,diagnosticRefs:uniq(diagnostics.flatMap(x=>[...(Array.isArray(x.original?.refs)?x.original.refs.filter(r=>typeof r==='string'):[]),...(Array.isArray(x.original?.rows)?x.original.rows.flatMap(r=>Array.isArray(r?.refs)?r.refs.filter(v=>typeof v==='string'):[]):[])]))});
+ registries.add(result);return result;
+}
+export function registryEvents(registry,current){
+ if(!registries.has(registry)||!registry.validScope||registry.scope.event!==current.event||registry.scope.venue!==current.venue||registry.scope.date!==current.date||registry.scope.cutoff!==current.cutoff||!ctxShape(current.context)||!contextKeys.every(k=>registry.scope.context[k]===current.context[k]))return [];
+ return registry.events;
+}
+export function bindHistoryToRegistry({history,horse,current,registry}){
+ const es=registryEvents(registry,current),counts=new Map(),held=[],valid=[];
+ for(const h of history)counts.set(h?.event,(counts.get(h?.event)??0)+1);
+ for(const h of history){
+  const e=es.find(e=>e.event===h?.event),r=e?.rows.find(r=>r.horse===horse);
+  if(!e||!r||counts.get(h.event)!==1||h.date!==e.date||h.venue!==e.venue||!ctxShape(h.context)||!contextKeys.every(k=>h.context[k]===e.context[k])||h.count!==e.count||h.starterBound!==true||h.status!==r.status||h.finish!==r.finish||h.role!==r.role||h.convention!==r.grid||!eq(h.positions,r.positions))held.push({event:h?.event??null,reason:'SUBJECT_HISTORY_REGISTRY_MISMATCH',original:h});
+  else valid.push(h);
+ }
+ return {valid,held};
+}
+export function registryPairInventory({registry,current,field,pairEvidence}){
+ const es=registryEvents(registry,current),valid=[],rejected=[];
+ for(const w of Array.isArray(pairEvidence)?pairEvidence:[]){
+  const e=es.find(e=>e.event===w?.event);
+  const ok=e&&w.count===e.count&&Array.isArray(w.runners)&&w.runners.every(r=>{const p=e.rows.find(q=>q.horse===r?.horse);return p&&p.status===r.status&&p.finish===r.finish&&p.role===r.role&&p.grid===w.grid&&eq(p.positions,r.positions)&&p.refs.every(x=>r.refs?.includes(x));});
+  if(ok)valid.push(w);else rejected.push({event:w?.event??null,reason:'PAIR_REGISTRY_MISMATCH',original:w});
+ }
+ return freezeDeep({inventory:prepareFieldInventory({field,pairEvidence:Array.isArray(pairEvidence)?valid:pairEvidence}),registry,rejected});
 }
