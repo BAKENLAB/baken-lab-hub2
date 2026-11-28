@@ -3,7 +3,8 @@
 // Work35/36 diagnostics are retained separately, never projected into facts.
 import assert from 'node:assert/strict';
 import {verifyCodeLock,verifyReferenceRuntime} from './verify-normal-runtime-codex20.mjs';
-export const CONTRACT='REBORN2_WORK_NORMAL_PRIVATE_HANDOFF_3';
+import {verifyLimitedReleaseEnvelope} from './work23-attestation.mjs';
+export const CONTRACT='REBORN2_WORK_NORMAL_PRIVATE_HANDOFF_4';
 const RELEASE=null;
 export function classifySupplyEnvelope(x){
  const schema=x?.supply?.schema??x?.schema??null;
@@ -20,8 +21,11 @@ export async function verifyApprovedExecution(release){
  const checked=verifyCodeLock(RELEASE.root,RELEASE.lockSHA256);
  verifyReferenceRuntime(checked.lock);
  assert.equal(RELEASE.normalAdmission,'REVIEWED_PRIVATE_DIAGNOSTIC_ONLY');
+ // Limited private execution does not require actual output review or
+ // Stage2 adoption before it can produce the reviewable output.
  assert.equal(RELEASE.sourceRights,'REVIEWED_EXACT_SOURCE_CLASSES');
  // OS attestation verification is intentionally not implemented or delegated
  // to a caller string. Do not remove this hold in an operator script.
+ await verifyLimitedReleaseEnvelope(RELEASE.signedAttestation,RELEASE.measuredSession,RELEASE.supervisorTime);
  throw Error('INDEPENDENT_OS_ISOLATION_ATTESTATION_NOT_IMPLEMENTED');
 }
