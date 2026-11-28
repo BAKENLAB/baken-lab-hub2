@@ -5,7 +5,7 @@ import {readFileSync,realpathSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {resolve,relative,isAbsolute} from 'node:path';
 const sha=b=>createHash('sha256').update(b).digest('hex');
-const LOCK='788ac17c03081d21163ffd24d03e455315b129ef5db6ab776868c02fb9df15f7';
+const LOCK='7810d6753d55a73cae8bf7725bd7ebd944d07b947dd5ecfc16fb34b509e8e59f';
 export function verifyLockedNormal(root){
  assert(process.permission,'NODE_PERMISSION_REQUIRED');
  assert(!process.permission.has('fs.write'),'WRITE_PERMISSION_FORBIDDEN');
@@ -15,6 +15,7 @@ export function verifyLockedNormal(root){
  const lock=JSON.parse(lockBytes);
  assert.equal(lock.runtime.node,process.versions.node);assert.equal(lock.runtime.v8,process.versions.v8);assert.equal(lock.runtime.openssl,process.versions.openssl);assert.equal(lock.runtime.platform,process.platform);assert.equal(lock.runtime.arch,process.arch);
  assert.equal(sha(readFileSync(process.execPath)),lock.runtime.nodeExecutableSHA256,'NODE_EXECUTABLE_PIN');
+ for(const [p,h] of Object.entries(lock.runtime.linkedLibrariesSHA256))assert.equal(sha(readFileSync(p)),h,'REFERENCE_LINKED_LIBRARY:'+p);
  const seen=new Set();
  for(const e of lock.files){assert(!seen.has(e.path));seen.add(e.path);const bytes=file(e.path);assert.equal(sha(bytes),e.sha256,'LOCKED_SOURCE:'+e.path);}
  assert.equal(seen.size,10);assert.equal(lock.isolation.runtimeRelease,false);
