@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {checkpointGrid} from './normal-eye-rules.mjs';
 import {intervalRelation,uniq,validResponseRank} from './normal-eye-response.mjs';
 import {reviewFieldInteractions} from './normal-field-interactions.mjs';
-import {reconcileFieldTemplates} from './normal-global-field.mjs';
+import {normalizeField,reconcileFieldTemplates,reviewCurrentHypothesis} from './normal-global-field.mjs';
 const arr=x=>Array.isArray(x)?x:[];
 const active=x=>!['CANCELLED','EXCLUDED'].includes(x.status);
 const state=(s,c)=>s&&c?'MIXED':s?'SUPPORT':c?'COUNTER':'HELD';
@@ -13,8 +13,8 @@ const interval=field=>{
  return {min:f.filter(x=>x.status==='ACTIVE'&&x.roles.length===1&&x.roles[0]==='FORWARD').length,max:f.filter(x=>x.status!=='ACTIVE'||!x.roles.length||x.roles.includes('FORWARD')).length,n:f.length,unknown:f.filter(x=>x.status!=='ACTIVE'||!x.roles.length).map(x=>x.horse),refs:uniq(f.flatMap(x=>x.refs??[]))};
 };
 export function recomputePrimaryAnalysis({horse,field,history,current,claims,items,comparisons,baseline,rosterBound,currentHolds=[],close,refs,emit,pairEvidence=null,historicalReview=[]}){
- const byEvent=new Map(history.map(x=>[x.event,x])),possible=field.filter(active),own=possible.find(x=>x.horse===horse);
- const fieldRange=interval(possible),holds=uniq([...currentHolds,...(!rosterBound?['CURRENT_ROSTER_UNVERIFIED']:[]),...(own?.status!=='ACTIVE'?['SUBJECT_STATUS_UNVERIFIED']:[]),...fieldRange.unknown.map(h=>'FIELD_ROLE_OR_STATUS_UNRESOLVED:'+h)]);
+ const normalized=normalizeField(field),byEvent=new Map(history.map(x=>[x.event,x])),possible=normalized.field.filter(active),own=possible.find(x=>x.horse===horse);
+ const fieldRange=interval(possible),holds=uniq([...currentHolds,...(normalized.duplicates.length?['DUPLICATE_ROSTER_ID']:[]),...(!rosterBound?['CURRENT_ROSTER_UNVERIFIED']:[]),...(own?.status!=='ACTIVE'?['SUBJECT_STATUS_UNVERIFIED']:[]),...fieldRange.unknown.map(h=>'FIELD_ROLE_OR_STATUS_UNRESOLVED:'+h)]);
  const supportedItems=[];
  for(const c of claims){
   const f=items.get(c.commonItem)?.findings.find(x=>x.id===c.commonFindingId);
@@ -34,8 +34,9 @@ export function recomputePrimaryAnalysis({horse,field,history,current,claims,ite
  const reviewed=[];
  for(const role of ['FORWARD','OTHER']){
   const scenario='ORDINAL_'+role,local=claims.filter(c=>c.scenario===scenario);
-  const globalField=reconcileFieldTemplates({field:possible,horse,role,pairEvidence});
-  const interaction=reviewFieldInteractions({field:possible,horse,role,pairEvidence:pairEvidence===null?null:Array.isArray(pairEvidence)?pairEvidence.filter((_,i)=>!globalField.invalid.some(x=>x.index===i)):[]});
+  const globalField=reconcileFieldTemplates({field,horse,role,pairEvidence});
+  const interaction=reviewFieldInteractions({field,horse,role,pairEvidence});
+  const hypothesis=reviewCurrentHypothesis({field:possible,horse,role,history,current,comparisons,globalField});
   const interactionFindings=[];
   // Operative common analysis of actual pair relationships. Prior EYE
   // claims remain traceable; these findings are used by the same routes.
@@ -43,13 +44,13 @@ export function recomputePrimaryAnalysis({horse,field,history,current,claims,ite
    const sameRole=interaction.pairs.filter(p=>p.roleOptions[0].some(r=>p.roleOptions[1].includes(r)));
    const adjacent=interaction.pairs.filter(p=>p.adjacent&&p.horses.includes(horse));
    const data=[
-    ['RANK65',{scenario,pairs:sameRole,globalTemplates:globalField.templates,holds:uniq([...interaction.holds,...globalField.holds])}],
-    ['RANK66',{scenario,adjacent,globalTemplates:globalField.templates,holds:uniq([...interaction.holds,...globalField.holds]),scope:'ADJACENT_ROLE_CANDIDATES_NOT_ACTUAL_SANDWICH'}],
-    ['RANK69',{scenario,forwardPairs:interaction.forwardPairs,observedPairResponses:interaction.pairs.filter(p=>p.history.length),globalTemplates:globalField.templates,holds:uniq([...interaction.holds,...globalField.holds]),scope:'NO_PHYSICAL_PACE_PREDICTION'}],
-    ['RANK70',{scenario,pairs:interaction.pairs.map(p=>({horses:p.horses,history:p.history,holds:p.holds})),globalTemplates:globalField.templates,holds:uniq([...interaction.holds,...globalField.holds]),scope:'NO_DETERMINISTIC_CURRENT_ORDER'}]
+    ['RANK65',{scenario,pairs:sameRole,globalTemplates:globalField.templates,currentHypothesis:hypothesis,holds:uniq([...interaction.holds,...globalField.holds])}],
+    ['RANK66',{scenario,adjacent,globalTemplates:globalField.templates,currentHypothesis:hypothesis,holds:uniq([...interaction.holds,...globalField.holds]),scope:'ADJACENT_ROLE_CANDIDATES_NOT_ACTUAL_SANDWICH'}],
+    ['RANK69',{scenario,forwardPairs:interaction.forwardPairs,observedPairResponses:interaction.pairs.filter(p=>p.history.length),globalTemplates:globalField.templates,currentHypothesis:hypothesis,holds:uniq([...interaction.holds,...globalField.holds]),scope:'NO_PHYSICAL_PACE_PREDICTION'}],
+    ['RANK70',{scenario,pairs:interaction.pairs.map(p=>({horses:p.horses,history:p.history,holds:p.holds})),globalTemplates:globalField.templates,currentHypothesis:hypothesis,holds:uniq([...interaction.holds,...globalField.holds]),scope:'NO_DETERMINISTIC_CURRENT_ORDER'}]
    ];
    for(const [id,value] of data)if(items.has(id)){
-    const f=emit(id,'COMMON_PAIR_REANALYSIS_'+id,value,interaction.refs,['OBSERVED_RELATIONS_NOT_SIMULTANEOUS_TACTICAL_PROOF'],'CONDITIONAL_HYPOTHESIS');
+    const f=emit(id,'COMMON_PAIR_REANALYSIS_'+id,value,refs(interaction.refs,globalField.refs,hypothesis.refs),['OBSERVED_RELATIONS_NOT_SIMULTANEOUS_TACTICAL_PROOF'],'CONDITIONAL_HYPOTHESIS');
     if(f)interactionFindings.push({item:id,findingId:f.id,refs:f.refs});
    }
   }
@@ -67,7 +68,7 @@ export function recomputePrimaryAnalysis({horse,field,history,current,claims,ite
    const relation=intervalRelation(fieldRange,profile);
    const template=globalField.templates.find(t=>t.event===event&&t.state==='COHERENT_HISTORICAL_TEMPLATE');
    const witness=template?.assignments.find(r=>r.horse===horse);
-   const templateBound=pairEvidence===null||!!witness&&template.grid===grid&&template.count===z.count&&witness.finish===z.finish&&witness.role===z.role&&JSON.stringify(witness.positions)===JSON.stringify(z.positions);
+   const templateBound=!!witness&&template.grid===grid&&template.count===z.count&&witness.finish===z.finish&&witness.role===z.role&&JSON.stringify(witness.positions)===JSON.stringify(z.positions);
    const er=uniq([...(!templateBound?['RESPONSE_GLOBAL_TEMPLATE_NOT_BOUND']:[]),...(!grid?['CHECKPOINT_GRID_OR_STARTER_COUNT_UNBOUND']:[]),...(z.role!==role||!own?.roles.includes(role)?['SUBJECT_ROLE_UNBOUND']:[]),...(!contextMatch?['CURRENT_CONTEXT_NOT_EXACT']:[]),...(relation!=='OVERLAP'?['HISTORICAL_FIELD_COMPOSITION_'+relation]:[]),...rs.flatMap(r=>r.holds)]);
    eventReview.push({event,finish:z.finish,count:z.count,starterBound:z.starterBound,status:z.status,grid,role,contextMatch,composition:relation,templateBound,holds:uniq([...er,...(!validResponseRank(z)?['INVALID_RESPONSE_RANK']:[])]),commonItems:c.map(q=>q.commonItem),refs:close(refs(z.responseRefs??z.refs,z.contextRefs,profile?.refs,template?.refs,current.refs,c.map(q=>q.refs)))});
   }
@@ -95,9 +96,9 @@ export function recomputePrimaryAnalysis({horse,field,history,current,claims,ite
    const ahead=relative.filter(r=>['COUNTER','MIXED'].includes(r.state));
    const adverse=negative.length>0||relevantCounters.length>0||inherited.length>0||(kind==='WIN'&&ahead.length>0);
    const unresolved=relative.filter(r=>r.state==='HELD');
-   const routeHolds=uniq([...holds,...interaction.holds,...globalField.holds,...(pairEvidence!==null&&interactionFindings.length!==4?['COMMON_FIELD_REANALYSIS_NOT_BOUND']:[]),...historicalAdverse.map(z=>'HISTORICAL_COUNTER_APPLICABILITY_UNRESOLVED:'+z.responseEvent),...missingEvents.map(id=>'RESPONSE_EVENT_UNBOUND:'+id),...(!own?.roles.includes(role)?['SUBJECT_ROLE_NOT_SUPPORTED']:[]),...unresolved.map(r=>'RIVAL_COMPARISON_UNRESOLVED:'+r.rival),...unresolvedCounters.map(()=> 'EYE_COUNTER_RELEVANCE_UNRESOLVED'),...eventReview.filter(z=>z.holds.length&&(!validResponseRank(z)||!qualifies(z))).map(z=>'ADVERSE_RESPONSE_APPLICABILITY_UNRESOLVED:'+z.event),...(!repeated&&!adverse?['REPEATED_COMPARABLE_RESPONSE_NOT_ESTABLISHED']:[])]);
+   const routeHolds=uniq([...holds,...interaction.holds,...globalField.holds,...hypothesis.holds,...(interactionFindings.length!==4?['COMMON_FIELD_REANALYSIS_NOT_BOUND']:[]),...historicalAdverse.map(z=>'HISTORICAL_COUNTER_APPLICABILITY_UNRESOLVED:'+z.responseEvent),...missingEvents.map(id=>'RESPONSE_EVENT_UNBOUND:'+id),...(!own?.roles.includes(role)?['SUBJECT_ROLE_NOT_SUPPORTED']:[]),...unresolved.map(r=>'RIVAL_COMPARISON_UNRESOLVED:'+r.rival),...unresolvedCounters.map(()=> 'EYE_COUNTER_RELEVANCE_UNRESOLVED'),...eventReview.filter(z=>z.holds.length&&(!validResponseRank(z)||!qualifies(z))).map(z=>'ADVERSE_RESPONSE_APPLICABILITY_UNRESOLVED:'+z.event),...(!repeated&&!adverse?['REPEATED_COMPARABLE_RESPONSE_NOT_ESTABLISHED']:[])]);
    const routeState=routeHolds.length?'HELD':state(repeated,adverse);
-   reviewed.push({kind,scenario,mode:'COMMON_REANALYSIS_RESPONSE',state:routeState,events:positive,counter:negative,holds:routeHolds,field:possible,relative,interaction,globalField,interactionFindings,historicalAdverse,commonReturns:local.map(c=>({item:c.commonItem,findingId:c.commonFindingId,eye:c.eye})),unresolvedCounters,relevantCounters,fieldProfileComparisons:eventReview.map(z=>({event:z.event,state:z.composition,holds:z.holds,refs:z.refs})),refs:close(refs(current.refs,fieldRange.refs,interaction.refs,globalField.refs,interactionFindings.map(f=>f.refs),historicalAdverse.map(z=>z.refs),eventReview.map(z=>z.refs),relative.map(z=>z.refs),inherited.map(p=>p.refs),counters.map(q=>q.refs))),gradeEligible:false,scope:'DIAGNOSTIC_CONDITIONAL_NOT_FORMAL_GRADE'});
+   reviewed.push({kind,scenario,mode:'COMMON_REANALYSIS_RESPONSE',state:routeState,events:positive,counter:negative,holds:routeHolds,field:possible,relative,interaction,globalField,hypothesis,interactionFindings,historicalAdverse,commonReturns:local.map(c=>({item:c.commonItem,findingId:c.commonFindingId,eye:c.eye})),unresolvedCounters,relevantCounters,fieldProfileComparisons:eventReview.map(z=>({event:z.event,state:z.composition,holds:z.holds,refs:z.refs})),refs:close(refs(current.refs,fieldRange.refs,interaction.refs,globalField.refs,hypothesis.refs,interactionFindings.map(f=>f.refs),historicalAdverse.map(z=>z.refs),eventReview.map(z=>z.refs),relative.map(z=>z.refs),inherited.map(p=>p.refs),counters.map(q=>q.refs))),gradeEligible:false,scope:'DIAGNOSTIC_CONDITIONAL_NOT_FORMAL_GRADE'});
   }
  }
  const winPaths=reviewed.filter(p=>p.kind==='WIN'&&p.state==='SUPPORT'),placePaths=reviewed.filter(p=>p.kind==='PLACE'&&p.state==='SUPPORT'),counterPaths=reviewed.filter(p=>['MIXED','COUNTER'].includes(p.state));
@@ -119,7 +120,7 @@ export function recomputePrimaryAnalysis({horse,field,history,current,claims,ite
  // Evidence-level support is not a vote for current ability. A held
  // route cannot be overridden by five supportive local observations.
  const supported=reviewed.filter(p=>p.state==='SUPPORT');
- const synthesis={state:supported.length?'CONDITIONAL_REPORTED_PERFORMANCE_SUPPORT':'HELD',supportedRoutes:supported.map(p=>({kind:p.kind,scenario:p.scenario})),heldRoutes:reviewed.filter(p=>p.state==='HELD').map(p=>({kind:p.kind,scenario:p.scenario,holds:p.holds})),counterRoutes:reviewed.filter(p=>['MIXED','COUNTER'].includes(p.state)).map(p=>({kind:p.kind,scenario:p.scenario,state:p.state})),formalGrade:null,fieldFeasibility:pairEvidence===null?'DETACHED_NOT_TESTED':supported.length?'HISTORICAL_TEMPLATE_BOUND_NOT_CURRENT_CERTIFIED':'HELD',allRouteHolds:uniq(reviewed.flatMap(p=>p.holds)),scope:'ROUTE_CONJUNCTION_NOT_AXIS_VOTE'};
+ const synthesis={state:supported.length?'CONDITIONAL_REPORTED_PERFORMANCE_SUPPORT':'HELD',supportedRoutes:supported.map(p=>({kind:p.kind,scenario:p.scenario})),heldRoutes:reviewed.filter(p=>p.state==='HELD').map(p=>({kind:p.kind,scenario:p.scenario,holds:p.holds})),counterRoutes:reviewed.filter(p=>['MIXED','COUNTER'].includes(p.state)).map(p=>({kind:p.kind,scenario:p.scenario,state:p.state})),formalGrade:null,fieldFeasibility:pairEvidence==null?'HELD_PAIR_INPUT_NOT_SUPPLIED':supported.length?'HISTORICAL_TEMPLATE_BOUND_NOT_CURRENT_CERTIFIED':'HELD',allRouteHolds:uniq(reviewed.flatMap(p=>p.holds)),scope:'ROUTE_CONJUNCTION_NOT_AXIS_VOTE'};
  for(const a of axes){a.currentApplicability=a.axis==='D'?(supported.length?'CONDITIONAL_ROUTE_EXISTS_NOT_CERTIFIED':'HELD_NO_SUPPORTED_CURRENT_ROUTE'):'LOCAL_EVIDENCE_NOT_CURRENT_ADJUDICATION';a.scope='INDIVIDUAL_EVIDENCE_NOT_OVERALL_ABILITY';}
  // Replace the operative route items rather than append a contradictory
  // path claim. Retain prior item contents in caller's baseline snapshot.
