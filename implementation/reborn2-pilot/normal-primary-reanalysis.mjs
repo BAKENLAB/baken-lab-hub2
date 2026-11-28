@@ -77,8 +77,9 @@ export function recomputePrimaryAnalysis({horse,field,history,current,claims,ite
   // from opponent's later performance or EYE membership.
   const relative=possible.filter(q=>q.horse!==horse).map(q=>{
    const original=comparisons.find(c=>c.rival===q.horse);
+   const conflictEvents=new Set(globalField.conflictLedger.map(g=>g.event));
    const direct=arr(original?.direct).filter(d=>eventReview.some(z=>z.event===d.event&&z.contextMatch&&!z.holds.length));
-   const common=arr(original?.common).filter(d=>Array.isArray(d.events)&&eventReview.some(z=>z.event===d.events[0]&&z.contextMatch&&!z.holds.length));
+   const common=arr(original?.common).filter(d=>Array.isArray(d.events)&&!d.events.some(e=>conflictEvents.has(e))&&eventReview.some(z=>z.event===d.events[0]&&z.contextMatch&&!z.holds.length));
    const all=[...direct,...common],s=all.some(d=>d.order==='SUPPORT'),c=all.some(d=>d.order==='COUNTER');
    return {rival:q.horse,status:q.status,roles:q.roles,state:q.status!=='ACTIVE'||!q.roles.length?'HELD':state(s,c),historicalState:original?.historicalState??original?.state??'HELD',direct,common,refs:close(refs(q.refs,all.map(d=>d.refs)))};
   });
