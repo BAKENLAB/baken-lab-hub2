@@ -34,7 +34,7 @@ export function independentConditionPair(a,b){
 // looking for a matching previously supported path. Separate from V48 grade.
 export function recomputeConditionalRoutes({field,horse,claims,baseline,rosterBound,currentHolds=[],comparisons}){
  const own=field.find(x=>x.horse===horse),routes=[];
- const rivals=field.filter(x=>x.horse!==horse&&!['CANCELLED','EXCLUDED'].includes(x.status)).map(x=>({horse:x.horse,state:comparisons.find(c=>c.rival===x.horse)?.state??'HELD',roles:x.roles,refs:comparisons.find(c=>c.rival===x.horse)?.refs??[]}));
+ const rivals=field.filter(x=>x.horse!==horse&&!['CANCELLED','EXCLUDED'].includes(x.status)).map(x=>({horse:x.horse,status:x.status,state:comparisons.find(c=>c.rival===x.horse)?.state??'HELD',roles:x.roles,refs:comparisons.find(c=>c.rival===x.horse)?.refs??[]}));
  for(const scenario of ['ORDINAL_FORWARD','ORDINAL_OTHER']){
   const role=scenario.slice(8),relevant=claims.filter(c=>c.scenario===scenario),same=baseline.filter(p=>p.scenario===scenario);
   for(const kind of ['WIN','PLACE']){
@@ -42,7 +42,7 @@ export function recomputeConditionalRoutes({field,horse,claims,baseline,rosterBo
    const candidate=relevant.flatMap(c=>c.responses.filter(eligible).map(z=>({...z,claim:c.eye,refs:uniq([...z.refs,...c.refs])})));
    const positive=candidate.filter(z=>!z.holds.length),counter=relevant.flatMap(c=>c.counters);
    const original=same.filter(p=>p.kind===kind),oldSupport=original.filter(p=>p.state==='SUPPORT'),oldCounter=original.filter(p=>['COUNTER','MIXED'].includes(p.state));
-   const holds=uniq([...currentHolds,...(!rosterBound?['CURRENT_ROSTER_UNVERIFIED']:[]),...(own?.status!=='ACTIVE'?['SUBJECT_STATUS_UNKNOWN']:[]),...(!own?.roles.includes(role)?['SUBJECT_ROLE_UNBOUND']:[]),...(rivals.some(x=>x.state==='HELD'||!x.roles.length)?['UNRESOLVED_RIVAL_OR_ROLE']:[]),...candidate.flatMap(z=>z.holds)]);
+   const holds=uniq([...currentHolds,...(!rosterBound?['CURRENT_ROSTER_UNVERIFIED']:[]),...(own?.status!=='ACTIVE'?['SUBJECT_STATUS_UNKNOWN']:[]),...(!own?.roles.includes(role)?['SUBJECT_ROLE_UNBOUND']:[]),...(rivals.some(x=>x.status!=='ACTIVE'||x.state==='HELD'||!x.roles.length)?['UNRESOLVED_RIVAL_OR_ROLE']:[]),...candidate.flatMap(z=>z.holds)]);
    const events=uniq(positive.map(z=>z.event));
    const adverse=counter.length>0||oldCounter.length>0||(kind==='WIN'&&rivals.some(x=>['COUNTER','MIXED'].includes(x.state)));
    const hasSupport=oldSupport.length>0||events.length>=2;
