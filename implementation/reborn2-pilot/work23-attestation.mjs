@@ -54,3 +54,18 @@ export function verifyLimitedReleaseEnvelope(envelope,measuredSession,now){
  // supervisor channel and cannot consume a one-use session atomically.
  throw Error('LIVE_SUPERVISOR_CUSTODY_AND_ONE_USE_SESSION_NOT_INSTALLED');
 }
+
+// Formal acceptance has a different signature quorum and must reference
+// independently reviewed real results from a legitimate limited release.
+// This function does not grant publication or deployment permissions.
+export function verifyFormalAdoptionEnvelope(envelope,now){
+ assert(trustRegistry!==null&&formalAdoption!==null,'INDEPENDENT_FORMAL_ADOPTION_NOT_INSTALLED');
+ shape(envelope,'payload signatures');const p=envelope.payload;
+ validateAttestationPayload(p,'FORMAL_ADOPTION',now);
+ const bytes=Buffer.from(canon(p));
+ assert(sha(bytes)===formalAdoption.payloadDigest&&p.actualOutputReviewDigest===formalAdoption.actualOutputReviewDigest&&p.priorLimitedReleaseDigest===formalAdoption.priorLimitedReleaseDigest&&p.stage2PolicyDigest===formalAdoption.stage2PolicyDigest,'FORMAL_REVIEW_PIN');
+ assert(Array.isArray(envelope.signatures)&&envelope.signatures.length===phases.FORMAL_ADOPTION.length,'FORMAL_SIGNATURE_ROLES');
+ const roles=new Set(),keys=new Set();
+ for(const s of envelope.signatures){shape(s,'role signature');assert(phases.FORMAL_ADOPTION.includes(s.role)&&!roles.has(s.role),'FORMAL_SIGNATURE_ROLE');roles.add(s.role);const key=trustRegistry[s.role];assert(key&&!keys.has(key.fingerprint),'FORMAL_INDEPENDENT_KEY_PIN');keys.add(key.fingerprint);verifyDetachedEd25519(bytes,s.signature,key.pem,key.fingerprint);}
+ throw Error('FORMAL_ADOPTION_SUPERVISOR_AND_STAGE8_APPROVAL_NOT_INSTALLED');
+}
