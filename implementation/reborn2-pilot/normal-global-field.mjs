@@ -102,15 +102,16 @@ export function reviewCurrentHypothesis({field,horse,role,history,current,compar
  const domains=field.map(x=>({horse:x.horse,roles:x.horse===horse?x.roles.filter(r=>r===role):x.roles}));
  const feasible=solveObservedRoleConstraints({domains,constraints:[]});
  const byEvent=new Map(history.map(z=>[z.event,z]));
- const comparable=z=>z&&validResponseRank(z)&&Object.keys(current.context).every(k=>current.context[k]!=null&&z.context[k]===current.context[k])&&z.venue===current.venue;
+ const conflictingEvents=new Set(globalField.conflictLedger.map(g=>g.event));
+ const comparable=z=>z&&!conflictingEvents.has(z.event)&&validResponseRank(z)&&Object.keys(current.context).every(k=>current.context[k]!=null&&z.context[k]===current.context[k])&&z.venue===current.venue;
  for(const x of field.filter(x=>x.horse!==horse)){
   const c=comparisons.find(q=>q.rival===x.horse);
   const direct=(c?.direct??[]).filter(d=>comparable(byEvent.get(d.event))&&boundRefs(d.refs));
-  const indirect=(c?.common??[]).filter(d=>Array.isArray(d.events)&&d.events.length===2&&d.events[0]!==d.events[1]&&comparable(byEvent.get(d.events[0]))&&typeof d.peer==='string'&&d.peer!==horse&&d.peer!==x.horse&&boundRefs(d.refs));
+  const indirect=(c?.common??[]).filter(d=>Array.isArray(d.events)&&d.events.length===2&&d.events[0]!==d.events[1]&&!d.events.some(e=>conflictingEvents.has(e))&&comparable(byEvent.get(d.events[0]))&&typeof d.peer==='string'&&d.peer!==horse&&d.peer!==x.horse&&boundRefs(d.refs));
   const coRace=globalField.canonicalWitnesses.filter(w=>w.horses.includes(horse)&&w.horses.includes(x.horse));
   const known=x.status==='ACTIVE'&&x.roles.length>0;
   const supported=[...direct,...indirect].some(d=>d.order==='SUPPORT'),adverse=[...direct,...indirect].some(d=>d.order==='COUNTER');
-  rivals.push({rival:x.horse,roles:x.roles,status:x.status,individualEvidenceRefs:x.refs??[],direct,indirect,coRaceEvents:uniq(coRace.map(w=>w.event)),relation:!known?'HELD':supported&&adverse?'MIXED':supported?'OBSERVED_CONDITIONAL_SUPPORT':adverse?'OBSERVED_CONDITIONAL_COUNTER':'HELD',scope:'RELATIVE_EVIDENCE_NOT_PREDICTED_ORDER',refs:uniq([...(x.refs??[]),...direct.flatMap(d=>d.refs),...indirect.flatMap(d=>d.refs),...coRace.flatMap(w=>w.refs)])});
+  rivals.push({rival:x.horse,roles:x.roles,status:x.status,individualEvidenceRefs:x.refs??[],direct,indirect,coRaceEvents:uniq(coRace.map(w=>w.event)),conflictingComparisons:[...(c?.direct??[]).filter(d=>conflictingEvents.has(d.event)),...(c?.common??[]).filter(d=>Array.isArray(d.events)&&d.events.some(e=>conflictingEvents.has(e)))],relation:!known?'HELD':supported&&adverse?'MIXED':supported?'OBSERVED_CONDITIONAL_SUPPORT':adverse?'OBSERVED_CONDITIONAL_COUNTER':'HELD',scope:'RELATIVE_EVIDENCE_NOT_PREDICTED_ORDER',refs:uniq([...(x.refs??[]),...direct.flatMap(d=>d.refs),...indirect.flatMap(d=>d.refs),...coRace.flatMap(w=>w.refs)])});
  }
  if(own?.status!=='ACTIVE'||feasible.state!=='SATISFIABLE_OBSERVED_ROLE_HYPOTHESIS')holds.push('CURRENT_ROLE_DOMAIN_UNBOUND');
  if(field.some(x=>x.status!=='ACTIVE'||!x.roles.length||!boundRefs(x.refs)))holds.push('CURRENT_INDIVIDUAL_ROLE_EVIDENCE_UNBOUND');
