@@ -115,11 +115,11 @@ export function solveObservedRoleConstraints({domains,constraints}){
 // Conditional current hypotheses are separate from observed same-event
 // templates. Direct and common-opponent comparisons constrain only the
 // evidence review; their directions are not transitive position orders.
-export function reviewCurrentHypothesis({field,horse,role,history,current,comparisons,globalField,eventRegistry=null,verifiedRegistry=null}){
+export function reviewCurrentHypothesis({field,horse,role,history,current,comparisons,globalField,eventRegistry=null,verifiedRegistry=null,closeHistory=null}){
  const own=field.find(x=>x.horse===horse),holds=[],rivals=[];
  const domains=field.map(x=>({horse:x.horse,roles:x.horse===horse?x.roles.filter(r=>r===role):x.roles}));
  const feasible=solveObservedRoleConstraints({domains,constraints:[]});
- const binding=verifiedRegistry?bindHistoryToRegistry({history,horse,current,registry:verifiedRegistry}):{valid:history,held:[]};
+ const binding=verifiedRegistry?bindHistoryToRegistry({history,horse,current,registry:verifiedRegistry,close:closeHistory}):{valid:history,held:[]};
  const byEvent=new Map(binding.valid.map(z=>[z.event,z]));
  if(verifiedRegistry)eventRegistry=registryEvents(verifiedRegistry,current);
  const conflictingEvents=new Set([...globalField.conflictLedger.map(g=>g.event),...binding.held.map(h=>h.event)]);
@@ -138,7 +138,7 @@ export function reviewCurrentHypothesis({field,horse,role,history,current,compar
  if(binding.held.length)holds.push('SUBJECT_HISTORY_REGISTRY_MISMATCH');
  if(own?.status!=='ACTIVE'||feasible.state!=='SATISFIABLE_OBSERVED_ROLE_HYPOTHESIS')holds.push('CURRENT_ROLE_DOMAIN_UNBOUND');
  if(field.some(x=>x.status!=='ACTIVE'||!x.roles.length||!boundRefs(x.refs)))holds.push('CURRENT_INDIVIDUAL_ROLE_EVIDENCE_UNBOUND');
- const individualResponses=field.map(x=>({horse:x.horse,observations:(eventRegistry??[]).filter(e=>!conflictingEvents.has(e.event)&&e.rankBound===true&&e.starterBound===true&&e.venue===current.venue&&Object.keys(current.context).every(k=>current.context[k]!=null&&e.context?.[k]===current.context[k])).flatMap(e=>e.rows.filter(r=>r.horse===x.horse&&r.status==='FINISHED'&&validResponseRank({...r,count:e.count,starterBound:true})&&x.roles.includes(r.role)&&boundRefs(r.refs)).map(r=>({event:e.event,role:r.role,finish:r.finish,count:e.count,grid:r.grid,positions:r.positions,refs:uniq([...e.refs,...r.refs])})))}));
+ const individualResponses=field.map(x=>({horse:x.horse,observations:(verifiedRegistry?registryEvents(verifiedRegistry,current):[]).filter(e=>!conflictingEvents.has(e.event)&&e.rankBound===true&&e.starterBound===true&&e.venue===current.venue&&Object.keys(current.context).every(k=>current.context[k]!=null&&e.context?.[k]===current.context[k])).flatMap(e=>e.rows.filter(r=>r.horse===x.horse&&r.status==='FINISHED'&&validResponseRank({...r,count:e.count,starterBound:true})&&x.roles.includes(r.role)&&boundRefs(r.refs)).map(r=>({event:e.event,role:r.role,finish:r.finish,count:e.count,grid:r.grid,positions:r.positions,refs:uniq([...e.refs,...r.refs])})))}));
  const alternativeHolds=uniq([...individualResponses.filter(x=>!x.observations.length).map(x=>'INDIVIDUAL_EXACT_CONTEXT_RESPONSE_UNBOUND:'+x.horse),...rivals.filter(x=>!x.direct.length&&!x.indirect.length).map(x=>'RELATIVE_EVIDENCE_UNBOUND:'+x.rival),'SIMULTANEOUS_RESPONSE_UNDER_CURRENT_COMPETITION_NOT_CERTIFIED']);
  const alternative={state:'HELD_RESEARCH_CANDIDATE',individualResponses,holds:alternativeHolds,scope:'NO_FULL_CO_RACE_REQUIREMENT_FOR_CANDIDATE_BUT_NOT_ROUTE_SUPPORT',refs:uniq(individualResponses.flatMap(x=>x.observations.flatMap(r=>r.refs)))};
  const n=field.length,min=domains.filter(x=>x.roles.length===1&&x.roles[0]==='FORWARD').length,max=domains.filter(x=>!x.roles.length||x.roles.includes('FORWARD')).length;
@@ -209,7 +209,7 @@ const ctxShape=c=>!!c&&typeof c==='object'&&!Array.isArray(c)&&Object.keys(c).so
 const day=d=>typeof d==='string'?epochMicros(d+'T00:00:00+09:00'):null;
 const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 export function prepareHistoricalRegistry({current,events}){
- const scope=structuredClone(current),input=structuredClone(events),accepted=[],diagnostics=[];
+ const scope=structuredClone(current??{}),input=structuredClone(events),accepted=[],diagnostics=[];
  const cut=epochMicros(scope.cutoff),date=day(scope.date),validScope=typeof scope.event==='string'&&scope.event.length&&typeof scope.venue==='string'&&scope.venue.length&&ctxShape(scope.context)&&cut!==null&&date!==null&&cut>=date&&cut<date+86400000000n;
  const counts=new Map();for(const e of Array.isArray(input)?input:[])counts.set(e?.event,(counts.get(e?.event)??0)+1);
  for(const e of Array.isArray(input)?input:[]){
@@ -232,13 +232,13 @@ export function registryEvents(registry,current){
  if(!registries.has(registry)||!registry.validScope||registry.scope.event!==current.event||registry.scope.venue!==current.venue||registry.scope.date!==current.date||registry.scope.cutoff!==current.cutoff||!ctxShape(current.context)||!contextKeys.every(k=>registry.scope.context[k]===current.context[k]))return [];
  return registry.events;
 }
-export function bindHistoryToRegistry({history,horse,current,registry}){
+export function bindHistoryToRegistry({history,horse,current,registry,close=null}){
  const es=registryEvents(registry,current),counts=new Map(),held=[],valid=[];
  for(const h of history)counts.set(h?.event,(counts.get(h?.event)??0)+1);
  for(const h of history){
   const e=es.find(e=>e.event===h?.event),r=e?.rows.find(r=>r.horse===horse);
   if(!e||!r||counts.get(h.event)!==1||h.date!==e.date||h.venue!==e.venue||!ctxShape(h.context)||!contextKeys.every(k=>h.context[k]===e.context[k])||h.count!==e.count||h.starterBound!==true||h.status!==r.status||h.finish!==r.finish||h.role!==r.role||h.convention!==r.grid||!eq(h.positions,r.positions))held.push({event:h?.event??null,reason:'SUBJECT_HISTORY_REGISTRY_MISMATCH',original:h});
-  else valid.push(h);
+  else if(close){const bound=close(uniq([...(h.refs??[]),...(h.responseRefs??[]),...(h.contextRefs??[])]));if(![...e.refs,...r.refs].every(x=>bound.includes(x)))held.push({event:h.event,reason:'SUBJECT_HISTORY_DEPENDENCY_UNBOUND',original:h});else valid.push(h);}else valid.push(h);
  }
  return {valid,held};
 }
