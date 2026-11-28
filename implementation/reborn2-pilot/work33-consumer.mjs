@@ -122,7 +122,11 @@ function compareEye(on,off){
   const value=x=>x===null||typeof x!=='object'?x:Array.isArray(x)?x.map(value):Object.fromEntries(Object.entries(x).filter(([k])=>!['id','eyeId','findingId','refs','directRefs','evidenceId','eyeFeedback'].includes(k)).map(([k,v])=>[k,value(v)]));
   for(const x of a.items){if(!x.item.startsWith('RANK'))continue;const y=b.items.find(q=>q.item===x.item);assert(y);const f=z=>uniq(z.findings.map(q=>digest(value({type:q.type,state:q.state,value:q.value,limits:q.limits??[]}))));const u=f(x),v=f(y);if(!canonicalEqual(u,v))items.push({item:x.item,added:u.filter(q=>!v.includes(q)),removed:v.filter(q=>!u.includes(q))});}
   const paths=z=>value({win:z.winPaths,place:z.placePaths,counter:z.counterPaths,axes:z.axes,applicability:z.currentAbility?.applicability});
-  changes.push({horse:a.horse,commonClaims:items,semanticPathOrAxisChanged:!canonicalEqual(paths(a),paths(b)),strictGradeBefore:b.unapprovedCandidateGrade,strictGradeAfter:a.unapprovedCandidateGrade,affirmativeFeedback:a.decisionEvidence?.integratedDecision?.eyeFeedback??[]});
+  const strict=z=>value({win:z.winPaths,place:z.placePaths,counter:z.counterPaths});
+  const addedSupported=[...a.winPaths,...a.placePaths].filter(p=>![...b.winPaths,...b.placePaths].some(q=>canonicalEqual(value(p),value(q))));
+  const feedback=a.feedback??[],affected=new Set(items.map(x=>x.item));
+  const linked=feedback.filter(f=>affected.has(f.target)&&addedSupported.some(p=>p.eyeId===f.eyeId&&p.state==='SUPPORT'));
+  changes.push({horse:a.horse,commonClaims:items,semanticPathOrAxisChanged:!canonicalEqual(paths(a),paths(b)),strictPathChanged:!canonicalEqual(strict(a),strict(b)),strictGradeBefore:b.unapprovedCandidateGrade,strictGradeAfter:a.unapprovedCandidateGrade,strictFeedback:feedback,partialFeedback:a.decisionEvidence?.integratedDecision?.eyeFeedback??[],supportedPathLinkedFeedback:linked,scope:'DIAGNOSTIC_CHANGE_NOT_CERTIFIED_CURRENT_BENEFIT'});
  }
  return changes;
 }
