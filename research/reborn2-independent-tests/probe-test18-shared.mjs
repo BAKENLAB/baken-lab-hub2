@@ -66,8 +66,8 @@ const inconsistent=mut(r=>{r[0].rows.find(x=>x.horse===horse).finish=2;r[0].rows
 const dd={...d,ownFinish:2,peerA:4},bad=primary(dd,inconsistent);
 console.log('TEST18_HISTORY_CONFLICT '+JSON.stringify({review:review(dd,inconsistent),primary:bad}));
 t('history-registry-conflict-held',()=>[bad.state,bad.win,bad.place],['HELD',0,0]);
-const conflict=clone(witnesses[0]);conflict.runners[0].last=conflict.runners[0].positions[1]=3;conflict.refs.push('DIAGNOSTIC_ONLY');
-const held=primary(d,registry,[...witnesses,conflict]);
+const conflictWitness=clone(witnesses[0]);conflictWitness.runners[0].last=conflictWitness.runners[0].positions[1]=3;conflictWitness.refs.push('DIAGNOSTIC_ONLY');
+const held=primary(d,registry,[...witnesses,conflictWitness]);
 t('conflict-diagnostic-retained',()=>held.diagnostic.includes('DIAGNOSTIC_ONLY'),true);
 t('conflict-excluded-common-refs',()=>held.common.every(q=>!q.refs.includes('DIAGNOSTIC_ONLY')),true);
 t('conflict-no-affirmative-deps',()=>[held.win,held.place,held.affirmative.length],[0,0,0]);
