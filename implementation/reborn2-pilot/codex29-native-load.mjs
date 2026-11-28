@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
 import {verifyCodeLock} from './verify-normal-runtime-codex20.mjs';
-const root=fileURLToPath(new URL('../../',import.meta.url)),checked=verifyCodeLock(root,'57097679c247f9dd57340f263d8a8936171fe85bdb6e11a1b92134c8f23ed430');
+const root=fileURLToPath(new URL('../../',import.meta.url)),checked=verifyCodeLock(root,'586f327cd4962100907445a89fbb4d395c70da69ed846d5e2f97e893b97e807e');
 let n=0;for(const f of checked.lock.files){const b=readFileSync(resolve(root,f.path));assert.equal(createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),f.gitBlob);if(f.path.endsWith('.mjs')){await import(pathToFileURL(resolve(root,f.path)).href);n++;}}
 assert.equal(n,25);
 const originalProbes=[{"name":"probe-test12-eye-rules.mjs","sha256":"79b6cc11332b79b8865078fc5aec9472407d88f7c69604b077ac8abaa74d3a5f","blob":"991473a3320cea6ecc29d6e8aa5d8ce205543c98"},{"name":"probe-test13-extra.mjs","sha256":"14e5f922c0b1d6e2dffe790a80e9712470f53dadf7194581cd23e9cbda00dc52","blob":"26d376d03e8dfcc79fb0cc9850c6bdbcf431d793"},{"name":"probe-test13-eye15-followup.mjs","sha256":"0eff86e557e113037daef6024d527fdc52e8b6621700c61b3d2978931e8f6eb5","blob":"ded396e917c821bd63edc66a1ea0e4ab95ecc47a"},{"name":"probe-test14-primary.mjs","sha256":"b4e37b3cbc65ea51be62a6bf979be77f93269901ea50b5bfafe7555a7154bb3d","blob":"e2d98459022d2edcd4461129edfdc1eeec0e0c86"},{"name":"probe-test15-pairs.mjs","sha256":"eb8f6797669521963d018c8e629f6dc8ee096f36a739cdf09ab8074a7afdd4f4","blob":"70b1b00f15adcc5a89579921e5fc581fff0456e7"}];
