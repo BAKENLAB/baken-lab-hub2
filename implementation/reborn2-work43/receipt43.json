@@ -1,0 +1,33 @@
+{
+  "schema": "WORK43_CODE_ONLY_DELTA_1",
+  "pythonChecks": [
+    "new_runtime_pin_matches",
+    "nfkc_whitespace_trace",
+    "decoded_literal_retained",
+    "unicode_composition",
+    "blank_not_value",
+    "trace_raw_hash_rejected"
+  ],
+  "nodeChecks": [
+    "valid_generic_json",
+    "duplicate_decoded_key",
+    "nested_duplicate",
+    "nonfinite_exponent",
+    "unsafe_integer",
+    "invalid_utf8",
+    "trailing_comma",
+    "trailing_data",
+    "depth_limit",
+    "strict_scoped_entry_rejects_duplicate_before_record_access",
+    "fixed_contract_and_scoped_imports"
+  ],
+  "passed": 17,
+  "actualHtml": 0,
+  "actualProfiles": 0,
+  "actualRevisions": 0,
+  "actualPairWitnesses": 0,
+  "actualScopedRecords": 0,
+  "actualRaceInvocations": 0,
+  "formalAdmission": false,
+  "sourceRights": false
+}
