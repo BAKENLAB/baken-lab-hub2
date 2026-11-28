@@ -1,0 +1,25 @@
+{
+  "schema": "WORK44_CODE_ONLY_DELTA_1",
+  "checks": [
+    "work44_runtime_pin_matches",
+    "direct_old_producer_entry_mandatory_strict",
+    "compat_alias_same_callable",
+    "numeric_fraction_held_before_record",
+    "numeric_exponent_held_before_record",
+    "negative_zero_held_before_record",
+    "canonical_integer_parser",
+    "noncanonical_event_rejected",
+    "missing_root_rejected",
+    "duplicate_refs_rejected",
+    "indirect_requires_two_events",
+    "current_hypothesis_not_historical",
+    "new_receipt_not_admitted",
+    "fixed_release_stays_closed"
+  ],
+  "passed": 14,
+  "actualRelationWitnesses": 0,
+  "actualScopedRecords": 0,
+  "actualRaceInvocations": 0,
+  "formalAdmission": false,
+  "sourceRights": false
+}
