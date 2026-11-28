@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import {sha} from './normal-pure-runtime.mjs';
 import {calculateReportedEvidence} from './normal-reported-evidence.mjs';
 import {evaluateEyeRules,recalculateEyeClaims} from './normal-eye-rules.mjs';
+import {classifyHistoricalField,recomputeConditionalRoutes} from './normal-eye-response.mjs';
+import {scopedInputForNormal,isVerifiedScopedEye} from './normal-eye-scoped.mjs';
 export const VERSION='REBORN2_NORMAL_CANDIDATE_0.2';
 const unique=a=>[...new Set(a)].sort(),finite=Number.isFinite;
 const distinct=a=>new Set(a.map(x=>x.event)).size>=2;
@@ -281,15 +283,11 @@ export function analyzeNormalContext(packet,roster,base,{fixture=false,diagnosti
   // Codex24: evaluate the same immutable admitted graph in both sides.
   // Only the ON side performs EYE discovery and reanalysis. The reviewed
   // strict grading policy remains unchanged; no advisory path promotion.
-  let eyeRuleReview=null;
-  if(diagnostic&&eyeEnabled){
+  let eyeRuleReview=null,conditionalResponse=null;
+  if(diagnostic){
    const current={event:card.eventId,venue:card.nativeRaceIdentity.venueId,context:context(card),refs:refs(card.eventRoot,keys.map(k=>o(card,k)),o(card,'declaredCount'),fieldRefs)};
-   const completed=e=>{
-    const count=v(e,'declaredCount');
-    // Require actual explicit starter/result status; never infer the
-    // denominator from number of reported rows.
-    return Number.isInteger(count)&&count===e.rows.length&&count>=4&&e.rows.every(q=>['ACTIVE','FINISHED','CANCELLED','EXCLUDED','DID_NOT_FINISH','DISQUALIFIED'].includes(v(q,'status')))&&e.rows.filter(q=>!['CANCELLED','EXCLUDED'].includes(v(q,'status'))).length===count;
-   };
+   const classified=e=>classifyHistoricalField({declaredCount:v(e,'declaredCount'),starterCount:v(e,'starterCount'),rows:e.rows.map(q=>({horse:q.nativeId,status:v(q,'status'),finish:v(q,'finish')}))});
+   const completed=e=>classified(e).starterBound&&classified(e).rankBound;
    const millis=x=>{if(typeof x!=='string')return null;const m=/^(\d+):(\d\d)\.(\d{3})$/.exec(x);return m?+m[1]*60000+ +m[2]*1000+ +m[3]:null;};
    const pastProfile=e=>{
     if(!completed(e))return null;
@@ -300,10 +298,10 @@ export function analyzeNormalContext(packet,roster,base,{fixture=false,diagnosti
    };
    const rows=hist.flatMap(e=>{
     const r=row(e,horse);if(!r||!finite(v(r,'finish')))return [];
-    const finish=v(r,'finish'),count=v(e,'declaredCount'),starterBound=completed(e),p=position(e,r);
+    const finish=v(r,'finish'),classification=classified(e),count=classification.count,starterBound=completed(e)&&classification.finishers.includes(horse),p=position(e,r);
     const winners=e.rows.filter(q=>v(q,'finish')===1),clock=millis(v(r,'finishClockLiteral')),winner=winners.length===1?millis(v(winners[0],'finishClockLiteral')):null;
     const gap=clock!==null&&winner!==null&&clock>=winner?clock-winner:null;
-    const final=v(r,'final600Ms'),measured=e.rows.filter(q=>finite(v(q,'final600Ms')));
+    const final=v(r,'final600Ms'),measured=e.rows.filter(q=>classification.starters.includes(q.nativeId)&&finite(v(q,'final600Ms')));
     const sectionRank=starterBound&&measured.length===count&&finite(final)?[1+measured.filter(q=>v(q,'final600Ms')<final).length,measured.filter(q=>v(q,'final600Ms')<=final).length]:null;
     const opponents=e.rows.filter(q=>q.nativeId!==horse&&finite(v(q,'finish'))).map(q=>{
      const later=hist.filter(l=>l.nativeRaceIdentity.dateJst>e.nativeRaceIdentity.dateJst&&compare(e,l).kind==='EXACT_REPORTED').flatMap(l=>{
@@ -313,14 +311,26 @@ export function analyzeNormalContext(packet,roster,base,{fixture=false,diagnosti
      return {horse:q.nativeId,finish:v(q,'finish'),winner:v(q,'finish')===1,later,refs:refs(o(q,'no'),o(q,'finish'))};
     });
     const profile=pastProfile(e);
-    return [{event:e.eventId,date:e.nativeRaceIdentity.dateJst,venue:e.nativeRaceIdentity.venueId,context:context(e),finish,count,starterBound,gap,final,sectionRank,positions:p?.positions??null,convention:p?.convention??null,role:p?.role??null,profile,opponents,refs:refs(e.eventRoot,keys.map(k=>o(e,k)),o(e,'declaredCount'),o(r,'no'),o(r,'finish'),o(r,'finishClockLiteral'),o(r,'final600Ms'),winners.map(q=>[o(q,'no'),o(q,'finish'),o(q,'finishClockLiteral')]),e.rows.map(q=>[o(q,'status'),o(q,'no'),o(q,'finish'),o(q,'final600Ms')]),p?.refs,profile?.map(q=>q.refs))}];
+    return [{event:e.eventId,date:e.nativeRaceIdentity.dateJst,venue:e.nativeRaceIdentity.venueId,context:context(e),contextRefs:refs(e.eventRoot,keys.map(k=>o(e,k))),responseRefs:refs(o(r,'no'),o(r,'status'),o(r,'finish'),o(e,'declaredCount'),o(e,'starterCount'),e.rows.map(q=>o(q,'status')),p?.refs),finish,count,starterBound,gap,final,sectionRank,positions:p?.positions??null,convention:p?.convention??null,role:p?.role??null,profile,opponents,refs:refs(e.eventRoot,keys.map(k=>o(e,k)),o(e,'declaredCount'),o(r,'no'),o(r,'finish'),o(r,'finishClockLiteral'),o(r,'final600Ms'),winners.map(q=>[o(q,'no'),o(q,'finish'),o(q,'finishClockLiteral')]),e.rows.map(q=>[o(q,'status'),o(q,'no'),o(q,'finish'),o(q,'final600Ms')]),p?.refs,profile?.map(q=>q.refs))}];
    });
    const fieldInput=field.map(q=>({...q,no:v(row(card,q.horse),'no')}));
    const sourceGroups=ids=>unique(close(ids).map(id=>nodes.get(id)).filter(n=>n.kind==='DIAGNOSTIC_SOURCE_FIELD'&&n.payload.eventId!==card.eventId).map(n=>{const r=n.payload.root.original,b=r.binding;return b?.sourcePin&&b?.sourceRef&&b?.sourceRow!=null?JSON.stringify([b.sourcePin,b.sourceRef,b.sourceRow]):null;}).filter(Boolean));
-   const rules=evaluateEyeRules({history:rows,current,field:fieldInput,horse,extra:null});
-   eyeRuleReview=recalculateEyeClaims({rules,history:rows,current,field:fieldInput,horse,paths,comparisons,sourceGroups,rosterBound,refs,emit,items});
+   const extra=scopedInputForNormal({packet,horse,history:rows,current,comparisons});
+   if(eyeEnabled){
+    const rules=evaluateEyeRules({history:rows,current,field:fieldInput,horse,extra});
+    const scopedEmit=(id,type,value,rs,limits,state)=>{
+     const item=items.get(id);if(item?.category!=='S')return emit(id,type,value,rs,limits,state);
+     assert(isVerifiedScopedEye(extra?.[id]),'SCOPED_EYE_EMISSION_NOT_ADMITTED');
+     const direct=refs(rs);assert(direct.length,'SCOPED_EYE_REFS');
+     const f={id:sha([VERSION,horse,id,type,value,direct]),item:id,type,value,directRefs:direct,refs:close(direct),limits,state:state??'DERIVED_COMPARISON',formal:false};item.findings.push(f);item.state=f.state;item.reason=null;return f;
+    };
+    eyeRuleReview=recalculateEyeClaims({rules,history:rows,current,field:fieldInput,horse,paths,comparisons,sourceGroups,rosterBound,refs,emit:scopedEmit,items,extra});
+    conditionalResponse=eyeRuleReview.response;
+   }else conditionalResponse=recomputeConditionalRoutes({field:fieldInput,horse,claims:[],baseline:paths,rosterBound,comparisons,currentHolds:keys.filter(k=>current.context[k]==null).map(k=>'CURRENT_MISSING_'+k)});
    if(integratedDecision){
+    integratedDecision.conditionalResponse=conditionalResponse;
     integratedDecision.eyeRuleReview=eyeRuleReview;
+    if(eyeRuleReview){
     // Attach the counter-aware recalculation to corresponding current
     // response routes; do not create or upgrade a strict route from it.
     for(const p of integratedDecision.routes){
@@ -328,6 +338,8 @@ export function analyzeNormalContext(packet,roster,base,{fixture=false,diagnosti
      p.eyeReanalysis=eyeRuleReview.review.flatMap(q=>q.support.filter(s=>s.routes.some(r=>r.kind===p.kind&&(routeScenario===null?r.mode==='LATE_ORDINAL_RECOVERY':r.scenario===routeScenario))).map(s=>({eye:q.eye,state:s.state,holds:s.holds,refs:close(s.refs)})));
     }
     integratedDecision.refs=close(refs(integratedDecision.refs,eyeRuleReview.returned.map(q=>q.refs)));
+    }
+    integratedDecision.refs=close(refs(integratedDecision.refs,conditionalResponse.routes.map(q=>q.refs)));
    }
   }
   const a=Object.fromEntries((integratedDecision?.axes??axes).map(q=>[q.axis,q.state]));
@@ -343,7 +355,7 @@ export function analyzeNormalContext(packet,roster,base,{fixture=false,diagnosti
   // A/B are conditional and may coexist with unknown other horses; S needs
   // both reviewed role modes and no unresolved rival. None is formal.
 
-  return {...old,candidateGrade:grade,decisionReason:reason,formalGrade:null,axes:integratedDecision?.axes??axes,items:[...items.values()],winPaths,placePaths,counterPaths,feedback,eyeRuleReview,reportedEvidence,comparisons,currentAbility:{state:winPaths.length||placePaths.length?'CONDITIONAL_REPORTED_PERFORMANCE_SUPPORT':'HELD',applicability:integratedDecision?{state:integratedDecision.routes.some(q=>q.gradeEligible)?'STRICT_PATH_LINKED':'HELD',currentHolds:integratedDecision.currentHolds,routes:integratedDecision.routes,field:integratedDecision.field,relative:integratedDecision.relative}:null,scope:'NOT_OBSERVED_CURRENT_ABILITY',eyeReanalysis:eyeRuleReview?.returned??[],supportedScenarios:unique([...winPaths,...placePaths].map(p=>p.scenario)),unresolvedRivals:unresolved,unknownComparisons,matchedHistory:usable.map(report)},decisionEvidence:{refs:close(refs(fieldRefs,axes.map(a=>a.refs),paths.map(p=>p.refs),integratedDecision?.refs)),integratedDecision,allCompared,allAhead,sameRaceThreeAhead,exactAnchor,unresolved,unknownComparisons,winPeerSupport,placePeerSupport,peerSupport:peerSupports,peerCounter:peerCounters,eyeEnabled,formal:false}};
+  return {...old,candidateGrade:grade,decisionReason:reason,formalGrade:null,axes:integratedDecision?.axes??axes,items:[...items.values()],winPaths,placePaths,counterPaths,feedback,eyeRuleReview,reportedEvidence,comparisons,currentAbility:{state:winPaths.length||placePaths.length?'CONDITIONAL_REPORTED_PERFORMANCE_SUPPORT':'HELD',applicability:integratedDecision?{state:integratedDecision.routes.some(q=>q.gradeEligible)?'STRICT_PATH_LINKED':'HELD',currentHolds:integratedDecision.currentHolds,routes:integratedDecision.routes,field:integratedDecision.field,relative:integratedDecision.relative}:null,scope:'NOT_OBSERVED_CURRENT_ABILITY',eyeReanalysis:eyeRuleReview?.returned??[],conditionalResponse,supportedScenarios:unique([...winPaths,...placePaths].map(p=>p.scenario)),unresolvedRivals:unresolved,unknownComparisons,matchedHistory:usable.map(report)},decisionEvidence:{refs:close(refs(fieldRefs,axes.map(a=>a.refs),paths.map(p=>p.refs),integratedDecision?.refs)),integratedDecision,allCompared,allAhead,sameRaceThreeAhead,exactAnchor,unresolved,unknownComparisons,winPeerSupport,placePeerSupport,peerSupport:peerSupports,peerCounter:peerCounters,eyeEnabled,formal:false}};
  });
  return {...base,schema:VERSION,field:{...base.field,rosterBound,roleOptions:field,forwardCandidateRange:[forwardMin,forwardMax],actualRolePossibilityRange,unresolved,reviewedRoleScenarios:scenarios,scenarioCoverage:'TWO_CONDITIONAL_SUBJECT_MODES_NOT_EXHAUSTIVE'},runners:result,eyeEnabled,formal:false};
 }
