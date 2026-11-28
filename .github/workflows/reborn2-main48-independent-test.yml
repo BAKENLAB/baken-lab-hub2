@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 jobs:
-  codex19-native:
+  work36-technical:
     if: github.head_ref == 'research/reborn2-independent-main48-final-test' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -19,23 +19,27 @@ jobs:
           node-version: '22.16.0'
       - uses: actions/checkout@v4
         with:
+          ref: 78762d6ac8303ad27b31be09711c5776c34a7e68
+          path: fixed-work36
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
           ref: 05451a088b83b850dbd8cbc6d4c82e8dd78be5a7
           path: fixed-codex19
           persist-credentials: false
-      - name: Native lock and module technical verification only
+      - name: Independent boundary tests without race materials
         shell: bash
         run: |
-          set -e
-          git -C fixed-codex19 rev-parse HEAD
+          test "$(git -C fixed-work36 rev-parse HEAD)" = 78762d6ac8303ad27b31be09711c5776c34a7e68
           test "$(git -C fixed-codex19 rev-parse HEAD)" = 05451a088b83b850dbd8cbc6d4c82e8dd78be5a7
           set +e
-          node --permission --allow-fs-read="$PWD/research/reborn2-independent-tests" --allow-fs-read="$PWD/fixed-codex19" --allow-fs-read="$(command -v node)" --allow-fs-read=/lib/x86_64-linux-gnu --allow-fs-read=/lib64 research/reborn2-independent-tests/probe-test10-native-lock.mjs "$PWD/fixed-codex19" > "$RUNNER_TEMP/test10.log" 2>&1
+          node --permission --allow-fs-read="$PWD/research/reborn2-independent-tests" --allow-fs-read="$PWD/fixed-work36" --allow-fs-read="$PWD/fixed-codex19" research/reborn2-independent-tests/probe-test10-work36-boundary.mjs "$PWD/fixed-work36" "$PWD/fixed-codex19" > "$RUNNER_TEMP/test10-work36.log" 2>&1
           rc=$?
-          cat "$RUNNER_TEMP/test10.log"
+          cat "$RUNNER_TEMP/test10-work36.log"
           echo TEST10_EXIT=$rc
           exit "$rc"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: test10-codex19-technical-only
-          path: ${{ runner.temp }}/test10.log
+          name: test10-work36-technical-only
+          path: ${{ runner.temp }}/test10-work36.log
