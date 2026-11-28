@@ -6,6 +6,7 @@ import {calculateReportedEvidence} from './normal-reported-evidence.mjs';
 import {evaluateEyeRules,recalculateEyeClaims} from './normal-eye-rules.mjs';
 import {classifyHistoricalField,recomputeConditionalRoutes} from './normal-eye-response.mjs';
 import {recomputePrimaryAnalysis} from './normal-primary-reanalysis.mjs';
+import {prepareHistoricalRegistry,registryPairInventory} from './normal-global-field.mjs';
 import {scopedInputForNormal,isVerifiedScopedEye} from './normal-eye-scoped.mjs';
 export const VERSION='REBORN2_NORMAL_CANDIDATE_0.2';
 const unique=a=>[...new Set(a)].sort(),finite=Number.isFinite;
@@ -106,6 +107,27 @@ export function analyzeNormalContext(packet,roster,base,{fixture=false,diagnosti
   const overlap=min*possible.length<=forwardMax*count&&forwardMin*count<=max*possible.length;
   return {state:unknown.length?'HISTORICAL_FIELD_PROFILE_UNVERIFIED':overlap?'REPORTED_ROLE_PROFILE_OVERLAP':'REPORTED_ROLE_PROFILE_NONOVERLAP',range:[min,max],fieldSize:count,unknown,refs:refs(z.refs,options.map(q=>q.refs))};
  }
+ const raceCurrent={event:card.eventId,date:card.nativeRaceIdentity.dateJst,cutoff:packet.cutoff,venue:card.nativeRaceIdentity.venueId,context:context(card),refs:refs(card.eventRoot,keys.map(k=>o(card,k)),o(card,'declaredCount'),fieldRefs)};
+  const eventRegistry=diagnostic?hist.map(e=>{const cl=classified(e);return {event:e.eventId,date:e.nativeRaceIdentity.dateJst,declaredCount:v(e,'declaredCount'),starterCount:v(e,'starterCount'),venue:e.nativeRaceIdentity.venueId,context:context(e),count:cl.count,starterBound:cl.starterBound,rankBound:cl.rankBound,refs:close(refs(e.eventRoot,keys.map(k=>o(e,k)),o(e,'declaredCount'),o(e,'starterCount'),e.rows.map(r=>[o(r,'no'),o(r,'status'),o(r,'finish')]))),rows:e.rows.map(r=>{const p=position(e,r);return {horse:r.nativeId,status:v(r,'status'),finish:v(r,'finish'),role:p?.role??null,grid:p?.convention??null,positions:p?.positions??null,refs:close(refs(o(r,'no'),o(r,'status'),o(r,'finish'),p?.refs))};})};}):null;
+  const eventRefs=(e,hs)=>{const q=eventRegistry?.find(x=>x.event===e.eventId);return q?refs(q.refs,q.rows.filter(r=>hs.includes(r.horse)).map(r=>r.refs)):[];};
+
+   const fieldInput=field.map(q=>({...q,no:v(row(card,q.horse),'no')}));
+   // Real historical co-racing pairs only, extracted from the same graph.
+   // No target outcomes or new source acquisition. The role profile is a
+   // candidate set; a pair witness is not proof of today's actual pace.
+   const possibleIds=new Set(fieldInput.map(q=>q.horse));
+   const pairEvidence=diagnostic?hist.filter(e=>classified(e).starterBound&&classified(e).rankBound&&compare(card,e).kind==='EXACT_REPORTED').flatMap(e=>{
+    const rr=e.rows.filter(r=>possibleIds.has(r.nativeId)&&v(r,'status')==='FINISHED').map(r=>({r,p:position(e,r)})).filter(x=>x.p);
+    const pairs=[];
+    for(let i=0;i<rr.length;i++)for(let j=i+1;j<rr.length;j++){
+     const a=rr[i],b=rr[j];if(a.p.convention!==b.p.convention)continue;
+     pairs.push({event:e.eventId,horses:[a.r.nativeId,b.r.nativeId],grid:a.p.convention,count:classified(e).count,starterBound:classified(e).starterBound,runners:[a,b].map(x=>({horse:x.r.nativeId,role:x.p.role,first:x.p.positions[0],last:x.p.positions.at(-1),positions:x.p.positions,finish:v(x.r,'finish'),status:v(x.r,'status'),refs:close(refs(x.p.refs,o(x.r,'status'),o(x.r,'no'),o(x.r,'finish')))})),refs:close(refs(e.eventRoot,compare(card,e).refs,a.p.refs,b.p.refs,o(a.r,'status'),o(b.r,'status'),o(a.r,'no'),o(b.r,'no'),o(a.r,'finish'),o(b.r,'finish')))});
+    }
+    return pairs;
+   }):null;
+
+ const verifiedRegistry=diagnostic?prepareHistoricalRegistry({current:raceCurrent,events:eventRegistry}):null;
+ const raceEvidence=diagnostic?registryPairInventory({registry:verifiedRegistry,current:raceCurrent,field:fieldInput,pairEvidence}):null;
  const result=base.runners.map(old=>{
   const horse=old.horse,h=roster.find(q=>q.horseId===horse),own=field.find(q=>q.horse===horse),runs=profiles.get(horse)??[];
   const items=new Map(old.items.map(i=>[i.item,{...i,findings:[...i.findings]}]));
@@ -131,8 +153,6 @@ export function analyzeNormalContext(packet,roster,base,{fixture=false,diagnosti
   // venue/going/direction between the two events; no transitive certainty.
   // Exact graph-derived comparison registry: each event has separate
   // classified denominator and independently identified runner observations.
-  const eventRegistry=diagnostic?hist.map(e=>{const cl=classified(e);return {event:e.eventId,venue:e.nativeRaceIdentity.venueId,context:context(e),count:cl.count,starterBound:cl.starterBound,rankBound:cl.rankBound,refs:close(refs(e.eventRoot,keys.map(k=>o(e,k)),o(e,'declaredCount'),o(e,'starterCount'),e.rows.map(r=>[o(r,'no'),o(r,'status'),o(r,'finish')]))),rows:e.rows.map(r=>{const p=position(e,r);return {horse:r.nativeId,status:v(r,'status'),finish:v(r,'finish'),role:p?.role??null,grid:p?.convention??null,positions:p?.positions??null,refs:close(refs(o(r,'no'),o(r,'status'),o(r,'finish'),p?.refs))};})};}):null;
-  const eventRefs=(e,hs)=>{const q=eventRegistry?.find(x=>x.event===e.eventId);return q?refs(q.refs,q.rows.filter(r=>hs.includes(r.horse)).map(r=>r.refs)):[];};
   const comparisons=[],peerLevel=[];
   for(const rival of possible.filter(q=>q.horseId!==horse)){
    const rr=profiles.get(rival.horseId)??[],direct=[],common=[];
@@ -293,7 +313,7 @@ export function analyzeNormalContext(packet,roster,base,{fixture=false,diagnosti
   // strict grading policy remains unchanged; no advisory path promotion.
   let eyeRuleReview=null,conditionalResponse=null,primary=null,baselineSnapshot=null;
   if(diagnostic){
-   const current={event:card.eventId,venue:card.nativeRaceIdentity.venueId,context:context(card),refs:refs(card.eventRoot,keys.map(k=>o(card,k)),o(card,'declaredCount'),fieldRefs)};
+   const current=raceCurrent;
    const completed=e=>classified(e).starterBound&&classified(e).rankBound;
    const millis=x=>{if(typeof x!=='string')return null;const m=/^(\d+):(\d\d)\.(\d{3})$/.exec(x);return m?+m[1]*60000+ +m[2]*1000+ +m[3]:null;};
    const pastProfile=e=>{
@@ -320,20 +340,6 @@ export function analyzeNormalContext(packet,roster,base,{fixture=false,diagnosti
     const profile=pastProfile(e);
     return [{event:e.eventId,date:e.nativeRaceIdentity.dateJst,venue:e.nativeRaceIdentity.venueId,context:context(e),contextRefs:refs(e.eventRoot,keys.map(k=>o(e,k))),responseRefs:refs(o(r,'no'),o(r,'status'),o(r,'finish'),o(e,'declaredCount'),o(e,'starterCount'),e.rows.map(q=>o(q,'status')),p?.refs),finish,count,starterBound,status:v(r,'status'),gap,final,sectionRank,positions:p?.positions??null,convention:p?.convention??null,role:p?.role??null,profile,opponents,refs:refs(e.eventRoot,keys.map(k=>o(e,k)),o(e,'declaredCount'),o(r,'no'),o(r,'finish'),o(r,'finishClockLiteral'),o(r,'final600Ms'),winners.map(q=>[o(q,'no'),o(q,'finish'),o(q,'finishClockLiteral')]),e.rows.map(q=>[o(q,'status'),o(q,'no'),o(q,'finish'),o(q,'final600Ms')]),p?.refs,profile?.map(q=>q.refs))}];
    });
-   const fieldInput=field.map(q=>({...q,no:v(row(card,q.horse),'no')}));
-   // Real historical co-racing pairs only, extracted from the same graph.
-   // No target outcomes or new source acquisition. The role profile is a
-   // candidate set; a pair witness is not proof of today's actual pace.
-   const possibleIds=new Set(fieldInput.map(q=>q.horse));
-   const pairEvidence=hist.filter(e=>completed(e)&&compare(card,e).kind==='EXACT_REPORTED').flatMap(e=>{
-    const rr=e.rows.filter(r=>possibleIds.has(r.nativeId)&&v(r,'status')==='FINISHED').map(r=>({r,p:position(e,r)})).filter(x=>x.p);
-    const pairs=[];
-    for(let i=0;i<rr.length;i++)for(let j=i+1;j<rr.length;j++){
-     const a=rr[i],b=rr[j];if(a.p.convention!==b.p.convention)continue;
-     pairs.push({event:e.eventId,horses:[a.r.nativeId,b.r.nativeId],grid:a.p.convention,count:classified(e).count,starterBound:classified(e).starterBound,runners:[a,b].map(x=>({horse:x.r.nativeId,role:x.p.role,first:x.p.positions[0],last:x.p.positions.at(-1),positions:x.p.positions,finish:v(x.r,'finish'),status:v(x.r,'status'),refs:close(refs(x.p.refs,o(x.r,'status'),o(x.r,'no'),o(x.r,'finish')))})),refs:close(refs(e.eventRoot,compare(card,e).refs,a.p.refs,b.p.refs,o(a.r,'status'),o(b.r,'status'),o(a.r,'no'),o(b.r,'no'),o(a.r,'finish'),o(b.r,'finish')))});
-    }
-    return pairs;
-   });
    const sourceGroups=ids=>unique(close(ids).map(id=>nodes.get(id)).filter(n=>n.payload.eventId!==card.eventId&&['DIAGNOSTIC_SOURCE_FIELD','DIAGNOSTIC_SCOPED_SOURCE'].includes(n.kind)).flatMap(n=>{if(n.kind==='DIAGNOSTIC_SCOPED_SOURCE')return ['document:'+n.payload.sourceDigest,'event:'+n.payload.eventId];const r=n.payload.root.original,b=r.binding;return b?.sourcePin&&b?.sourceRef&&b?.sourceRow!=null?['document:'+b.sourcePin,'event:'+n.payload.eventId]:[];}));
    const extra=scopedInputForNormal({packet,horse,history:rows,current,comparisons});
    if(eyeEnabled){
@@ -348,7 +354,7 @@ export function analyzeNormalContext(packet,roster,base,{fixture=false,diagnosti
     conditionalResponse=eyeRuleReview.response;
    }else conditionalResponse=recomputeConditionalRoutes({field:fieldInput,horse,claims:[],baseline:paths,rosterBound,comparisons,currentHolds:keys.filter(k=>current.context[k]==null).map(k=>'CURRENT_MISSING_'+k)});
    baselineSnapshot={axes:integratedDecision?.axes??axes,winPaths,placePaths,counterPaths,routeItems:['RANK99','RANK100'].map(id=>({id,...items.get(id),findings:[...items.get(id).findings]}))};
-   primary=recomputePrimaryAnalysis({horse,field:fieldInput,history:rows,current,claims:eyeRuleReview?.claims??[],items,comparisons,baseline:paths,rosterBound,currentHolds:integratedDecision?.currentHolds??keys.filter(k=>current.context[k]==null).map(k=>'CURRENT_MISSING_'+k),close,refs,emit,pairEvidence,eventRegistry,historicalReview:eyeRuleReview?.review.find(x=>x.eye==='EYE07')?.historical??[]});
+   primary=recomputePrimaryAnalysis({horse,field:fieldInput,history:rows,current,claims:eyeRuleReview?.claims??[],items,comparisons,baseline:paths,rosterBound,currentHolds:integratedDecision?.currentHolds??keys.filter(k=>current.context[k]==null).map(k=>'CURRENT_MISSING_'+k),close,refs,emit,pairEvidence,eventRegistry,raceEvidence,historicalReview:eyeRuleReview?.review.find(x=>x.eye==='EYE07')?.historical??[]});
    if(integratedDecision){
     integratedDecision.primaryResearch=primary;
     integratedDecision.conditionalResponse=conditionalResponse;
