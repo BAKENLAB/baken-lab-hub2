@@ -14,6 +14,14 @@ export function classifyHistoricalField({declaredCount,starterCount=null,rows}){
  const rankBound=starterBound&&finishers.every(r=>Number.isInteger(r.finish)&&r.finish>=1&&r.finish<=count)&&new Set(finishers.map(r=>r.finish)).size===finishers.length;
  return {rosterBound,starterBound,rankBound,count:starterBound?count:null,finisherCount:classificationBound?finishers.length:null,unknown:unknown.map(r=>r.horse),starters:starters.map(r=>r.horse),finishers:finishers.map(r=>r.horse)};
 }
+// Detached controls omit count/status; actual graph-backed responses must
+// provide both. Never infer either from finish. When provided, enforce them.
+export function validResponseRank(z){
+ return Number.isInteger(z.finish)&&z.finish>=1&&z.finish<=24&&
+  (z.count===undefined||Number.isInteger(z.count)&&z.count>=1&&z.finish<=z.count)&&
+  (z.starterBound===undefined||z.starterBound===true)&&
+  (z.status===undefined||z.status==='FINISHED');
+}
 export function intervalRelation(a,b){
  if(!a||!b||a.unknown.length||b.unknown.length||!a.n||!b.n)return 'UNKNOWN';
  if(a.max*b.n<b.min*a.n)return 'LESS';
@@ -38,16 +46,17 @@ export function recomputeConditionalRoutes({field,horse,claims,baseline,rosterBo
  for(const scenario of ['ORDINAL_FORWARD','ORDINAL_OTHER']){
   const role=scenario.slice(8),relevant=claims.filter(c=>c.scenario===scenario),same=baseline.filter(p=>p.scenario===scenario);
   for(const kind of ['WIN','PLACE']){
-   const eligible=z=>kind==='WIN'?z.finish===1:Number.isInteger(z.finish)&&z.finish<=3;
+   const invalid=relevant.flatMap(c=>c.responses).filter(z=>!validResponseRank(z)||typeof z.event!=='string'||!z.event);
+   const eligible=z=>validResponseRank(z)&&typeof z.event==='string'&&z.event.length>0&&(kind==='WIN'?z.finish===1:z.finish<=3);
    const candidate=relevant.flatMap(c=>c.responses.filter(eligible).map(z=>({...z,claim:c.eye,refs:uniq([...z.refs,...c.refs])})));
    const positive=candidate.filter(z=>!z.holds.length),counter=relevant.flatMap(c=>c.counters);
    const original=same.filter(p=>p.kind===kind),oldSupport=original.filter(p=>p.state==='SUPPORT'),oldCounter=original.filter(p=>['COUNTER','MIXED'].includes(p.state));
-   const holds=uniq([...currentHolds,...(!rosterBound?['CURRENT_ROSTER_UNVERIFIED']:[]),...(own?.status!=='ACTIVE'?['SUBJECT_STATUS_UNKNOWN']:[]),...(!own?.roles.includes(role)?['SUBJECT_ROLE_UNBOUND']:[]),...(rivals.some(x=>x.status!=='ACTIVE'||x.state==='HELD'||!x.roles.length)?['UNRESOLVED_RIVAL_OR_ROLE']:[]),...candidate.flatMap(z=>z.holds)]);
+   const holds=uniq([...currentHolds,...(!rosterBound?['CURRENT_ROSTER_UNVERIFIED']:[]),...(own?.status!=='ACTIVE'?['SUBJECT_STATUS_UNKNOWN']:[]),...(!own?.roles.includes(role)?['SUBJECT_ROLE_UNBOUND']:[]),...(rivals.some(x=>x.status!=='ACTIVE'||x.state==='HELD'||!x.roles.length)?['UNRESOLVED_RIVAL_OR_ROLE']:[]),...invalid.map(()=> 'INVALID_RESPONSE_RANK_OR_ID'),...candidate.flatMap(z=>z.holds)]);
    const events=uniq(positive.map(z=>z.event));
    const adverse=counter.length>0||oldCounter.length>0||(kind==='WIN'&&rivals.some(x=>['COUNTER','MIXED'].includes(x.state)));
    const hasSupport=oldSupport.length>0||events.length>=2;
    const state=holds.length?'HELD':hasSupport&&adverse?'MIXED':adverse?'COUNTER':hasSupport?'CONDITIONAL_SUPPORT':'HELD';
-   routes.push({kind,scenario,state,events,counterEvents:uniq(counter.flatMap(c=>c.events??[])),holds,rivals,sourceClaims:uniq(positive.map(z=>z.claim)),refs:uniq([...positive.flatMap(z=>z.refs),...counter.flatMap(c=>c.refs??[]),...original.flatMap(p=>p.refs??[]),...rivals.flatMap(x=>x.refs)]),gradeEligible:false});
+   routes.push({kind,scenario,state,events,counterEvents:uniq(counter.flatMap(c=>c.events??[])),holds,rivals,invalidResponses:invalid,sourceClaims:uniq(positive.map(z=>z.claim)),refs:uniq([...positive.flatMap(z=>z.refs),...counter.flatMap(c=>c.refs??[]),...original.flatMap(p=>p.refs??[]),...rivals.flatMap(x=>x.refs)]),gradeEligible:false});
   }
  }
  const supported=routes.filter(r=>r.state==='CONDITIONAL_SUPPORT'),adverse=routes.filter(r=>['MIXED','COUNTER'].includes(r.state));
