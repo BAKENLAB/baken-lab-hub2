@@ -1,11 +1,11 @@
-name: REBORN2 Test16 independent native and EYE function controls
+name: REBORN2 Test17 independent native and EYE function controls
 on:
   pull_request:
     branches: [research/reborn2-main48-test-ci-base]
 permissions:
   contents: read
 jobs:
-  codex28:
+  codex29:
     if: github.head_ref == 'research/reborn2-independent-main48-final-test' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -19,51 +19,56 @@ jobs:
           node-version: '22.16.0'
       - uses: actions/checkout@v4
         with:
-          ref: 564178e8b32f40449b263cdb29620fe32e6b996a
-          path: fixed-codex28
+          ref: 52c3235e96bff37b988440cca19c98aef2a17722
+          path: fixed-codex29
           persist-credentials: false
       - name: Bounded independent native and primary tests - tester syntax retry
         shell: bash
         run: |
           set -e
-          test "$(git -C fixed-codex28 rev-parse HEAD)" = 564178e8b32f40449b263cdb29620fe32e6b996a
+          test "$(git -C fixed-codex29 rev-parse HEAD)" = 52c3235e96bff37b988440cca19c98aef2a17722
           # No actual material or source acquisition. Retain all mismatched observations.
           set +e
-          node --permission --allow-fs-read="$PWD/research/reborn2-independent-tests" --allow-fs-read="$PWD/fixed-codex28" --allow-fs-read="$(command -v node)" --allow-fs-read=/lib/x86_64-linux-gnu --allow-fs-read=/lib64 research/reborn2-independent-tests/probe-test16-native.mjs "$PWD/fixed-codex28" > "$RUNNER_TEMP/test16-native.log" 2>&1
+          node --permission --allow-fs-read="$PWD/research/reborn2-independent-tests" --allow-fs-read="$PWD/fixed-codex29" --allow-fs-read="$(command -v node)" --allow-fs-read=/lib/x86_64-linux-gnu --allow-fs-read=/lib64 research/reborn2-independent-tests/probe-test17-native.mjs "$PWD/fixed-codex29" > "$RUNNER_TEMP/test17-native.log" 2>&1
           a=$?
-          node --permission --allow-fs-read="$PWD/research/reborn2-independent-tests" --allow-fs-read="$PWD/fixed-codex28" research/reborn2-independent-tests/probe-test12-eye-rules.mjs "$PWD/fixed-codex28" > "$RUNNER_TEMP/test16-eye.log" 2>&1
+          node --permission --allow-fs-read="$PWD/research/reborn2-independent-tests" --allow-fs-read="$PWD/fixed-codex29" research/reborn2-independent-tests/probe-test12-eye-rules.mjs "$PWD/fixed-codex29" > "$RUNNER_TEMP/test17-eye.log" 2>&1
           b=$?
-          node --permission --allow-fs-read="$PWD/research/reborn2-independent-tests" --allow-fs-read="$PWD/fixed-codex28" research/reborn2-independent-tests/probe-test13-extra.mjs "$PWD/fixed-codex28" > "$RUNNER_TEMP/test16-extra.log" 2>&1
+          node --permission --allow-fs-read="$PWD/research/reborn2-independent-tests" --allow-fs-read="$PWD/fixed-codex29" research/reborn2-independent-tests/probe-test13-extra.mjs "$PWD/fixed-codex29" > "$RUNNER_TEMP/test17-extra.log" 2>&1
           c=$?
-          node --permission --allow-fs-read="$PWD/research/reborn2-independent-tests" --allow-fs-read="$PWD/fixed-codex28" research/reborn2-independent-tests/probe-test13-eye15-followup.mjs "$PWD/fixed-codex28" > "$RUNNER_TEMP/test16-followup.log" 2>&1
+          node --permission --allow-fs-read="$PWD/research/reborn2-independent-tests" --allow-fs-read="$PWD/fixed-codex29" research/reborn2-independent-tests/probe-test13-eye15-followup.mjs "$PWD/fixed-codex29" > "$RUNNER_TEMP/test17-followup.log" 2>&1
           d=$?
-          node --permission --allow-fs-read="$PWD/research/reborn2-independent-tests" --allow-fs-read="$PWD/fixed-codex28" research/reborn2-independent-tests/probe-test14-primary.mjs "$PWD/fixed-codex28" > "$RUNNER_TEMP/test16-primary.log" 2>&1
+          node --permission --allow-fs-read="$PWD/research/reborn2-independent-tests" --allow-fs-read="$PWD/fixed-codex29" research/reborn2-independent-tests/probe-test14-primary.mjs "$PWD/fixed-codex29" > "$RUNNER_TEMP/test17-primary.log" 2>&1
           e=$?
-          node --permission --allow-fs-read="$PWD/research/reborn2-independent-tests" --allow-fs-read="$PWD/fixed-codex28" research/reborn2-independent-tests/probe-test15-pairs.mjs "$PWD/fixed-codex28" > "$RUNNER_TEMP/test16-pairs.log" 2>&1
+          node --permission --allow-fs-read="$PWD/research/reborn2-independent-tests" --allow-fs-read="$PWD/fixed-codex29" research/reborn2-independent-tests/probe-test15-pairs.mjs "$PWD/fixed-codex29" > "$RUNNER_TEMP/test17-pairs.log" 2>&1
           f=$?
-          cp research/reborn2-independent-tests/probe-test16-global.mjs "$RUNNER_TEMP/test16-global-source.mjs"
+          cp research/reborn2-independent-tests/probe-test16-global.mjs "$RUNNER_TEMP/test17-global-source.mjs"
           # Resolve exact fixed module URLs without modifying fixed checkout.
-          sed "s|from '\./|from '$PWD/fixed-codex28/implementation/reborn2-pilot/|g; s|import('\./|import('$PWD/fixed-codex28/implementation/reborn2-pilot/|g" "$RUNNER_TEMP/test16-global-source.mjs" > "$RUNNER_TEMP/test16-global.mjs"
-          node --permission --allow-fs-read="$RUNNER_TEMP" --allow-fs-read="$PWD/fixed-codex28" "$RUNNER_TEMP/test16-global.mjs" > "$RUNNER_TEMP/test16-global.log" 2>&1
+          sed "s|from '\./|from '$PWD/fixed-codex29/implementation/reborn2-pilot/|g; s|import('\./|import('$PWD/fixed-codex29/implementation/reborn2-pilot/|g" "$RUNNER_TEMP/test17-global-source.mjs" > "$RUNNER_TEMP/test17-global.mjs"
+          node --permission --allow-fs-read="$RUNNER_TEMP" --allow-fs-read="$PWD/fixed-codex29" "$RUNNER_TEMP/test17-global.mjs" > "$RUNNER_TEMP/test17-global.log" 2>&1
           g=$?
-          cat "$RUNNER_TEMP/test16-native.log" "$RUNNER_TEMP/test16-eye.log" "$RUNNER_TEMP/test16-extra.log" "$RUNNER_TEMP/test16-followup.log" "$RUNNER_TEMP/test16-primary.log" "$RUNNER_TEMP/test16-pairs.log" "$RUNNER_TEMP/test16-global.log"
-          echo TEST16_EXIT_NATIVE=$a
-          echo TEST16_EXIT_RULES=$b
-          echo TEST16_EXIT_EXTRA=$c
-          echo TEST16_EXIT_FOLLOWUP=$d
-          echo TEST16_EXIT_PRIMARY=$e
-          echo TEST16_EXIT_PAIRS=$f
-          echo TEST16_EXIT_GLOBAL=$g
-          test "$a" = 0 && test "$b" = 0 && test "$c" = 0 && test "$d" = 0 && test "$e" = 0 && test "$f" = 0 && test "$g" = 0
+          sed "s|from '\\./|from '$PWD/fixed-codex29/implementation/reborn2-pilot/|g; s|import('\\./|import('$PWD/fixed-codex29/implementation/reborn2-pilot/|g" research/reborn2-independent-tests/probe-test17-dependencies.mjs > "$RUNNER_TEMP/test17-dependencies.mjs"
+          node --permission --allow-fs-read="$RUNNER_TEMP" --allow-fs-read="$PWD/fixed-codex29" "$RUNNER_TEMP/test17-dependencies.mjs" > "$RUNNER_TEMP/test17-dependencies.log" 2>&1
+          h=$?
+          cat "$RUNNER_TEMP/test17-native.log" "$RUNNER_TEMP/test17-eye.log" "$RUNNER_TEMP/test17-extra.log" "$RUNNER_TEMP/test17-followup.log" "$RUNNER_TEMP/test17-primary.log" "$RUNNER_TEMP/test17-pairs.log" "$RUNNER_TEMP/test17-global.log" "$RUNNER_TEMP/test17-dependencies.log"
+          echo TEST17_EXIT_NATIVE=$a
+          echo TEST17_EXIT_RULES=$b
+          echo TEST17_EXIT_EXTRA=$c
+          echo TEST17_EXIT_FOLLOWUP=$d
+          echo TEST17_EXIT_PRIMARY=$e
+          echo TEST17_EXIT_PAIRS=$f
+          echo TEST17_EXIT_GLOBAL=$g
+          echo TEST17_EXIT_DEPENDENCIES=$h
+          test "$a" = 0 && test "$b" = 0 && test "$c" = 0 && test "$d" = 0 && test "$e" = 0 && test "$f" = 0 && test "$g" = 0 && test "$h" = 0
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: test16-technical-only
+          name: test17-technical-only
           path: |
-            ${{ runner.temp }}/test16-native.log
-            ${{ runner.temp }}/test16-eye.log
-            ${{ runner.temp }}/test16-extra.log
-            ${{ runner.temp }}/test16-followup.log
-            ${{ runner.temp }}/test16-primary.log
-            ${{ runner.temp }}/test16-pairs.log
-            ${{ runner.temp }}/test16-global.log
+            ${{ runner.temp }}/test17-native.log
+            ${{ runner.temp }}/test17-eye.log
+            ${{ runner.temp }}/test17-extra.log
+            ${{ runner.temp }}/test17-followup.log
+            ${{ runner.temp }}/test17-primary.log
+            ${{ runner.temp }}/test17-pairs.log
+            ${{ runner.temp }}/test17-global.log
+            ${{ runner.temp }}/test17-dependencies.log
