@@ -2,7 +2,7 @@
 // calculation, NOT by native/fixture grading. No missing official count or
 // class is substituted. Every finding carries the same graph closure.
 import assert from 'node:assert/strict';
-import {sha} from './adapter.mjs';
+import {sha} from './normal-pure-runtime.mjs';
 const unique=a=>[...new Set(a)].sort();
 const observed=x=>x?.state==='REPORTED_DIAGNOSTIC_FACT'?x:null;
 export function attachWork14PeerLap(packet,roster,w,snapshot){
