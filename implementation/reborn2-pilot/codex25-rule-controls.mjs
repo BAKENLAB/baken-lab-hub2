@@ -48,3 +48,23 @@ const off=recomputeConditionalRoutes({...base,claims:[]}),on=recomputeConditiona
 assert.equal(off.currentAbility,'HELD');assert.equal(on.currentAbility,'CONDITIONAL_RESPONSE_SUPPORTED');assert.equal(on.routes.find(r=>r.kind==='WIN'&&r.scenario==='ORDINAL_FORWARD').state,'CONDITIONAL_SUPPORT');assert(on.routes.every(r=>!r.gradeEligible));
 const counter=recomputeConditionalRoutes({...base,claims:[{...claim,counters:[{events:['C'],refs:['C']}]}]});assert.equal(counter.routes.find(r=>r.kind==='WIN'&&r.scenario==='ORDINAL_FORWARD').state,'MIXED');
 console.log('CONDITIONAL_RESPONSE_CONTROL',JSON.stringify({off:off.currentAbility,on:on.currentAbility,counter:counter.currentAbility,formal:false}));
+
+const rr=(history,groupFn)=>{
+ const rules=run(history,now),items=new Map([...Object.keys(rules),...Array.from({length:100},(_,i)=>'RANK'+String(i+1).padStart(2,'0'))].map(k=>[k,{category:'C',findings:[]}]));
+ let seq=0;
+ const refs=(...xs)=>[...new Set(xs.flat(Infinity).filter(Boolean))].sort();
+ const emit=(id,type,value,rs)=>{const f={id:'detached-comparison-'+(++seq),type,value,refs:rs};items.get(id).findings.push(f);return f;};
+ const review=recalculateEyeClaims({rules,history,current,field:now,horse:'subject',paths:[],comparisons,sourceGroups:groupFn,rosterBound:true,refs,emit,items});
+ return {rules,review,items};
+};
+const z=operand('Z','0',{finish:2});
+const combined=rr([last,x,y,z],ids=>ids);
+assert(combined.rules.EYE15.support.length>0,'EYE15 actual combination unreachable');
+assert(combined.review.returned.some(r=>r.eye==='EYE15'&&r.target==='RANK97'));
+assert(combined.items.get('RANK97').findings.some(f=>f.value.support.length>0));
+const shared=rr([last,x,y,z],ids=>ids.length?['shared']:[]);
+assert.equal(shared.rules.EYE15.support.length,0);
+assert(shared.rules.EYE15.holds.length>0);
+const joint=rr([last,{...x,finish:5,count:6},{...y,finish:2,count:6},z],ids=>ids);
+assert(joint.rules.EYE15.counter.length>0,'EYE15 joint counter');
+console.log('RULE_CONTROL EYE15 actual-combination/duplicate-held/joint-counter');
