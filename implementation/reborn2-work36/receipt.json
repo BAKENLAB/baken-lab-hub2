@@ -1,0 +1,80 @@
+{
+  "schema": "WORK36_BOUNDARY_RECEIPT_1",
+  "node": "v22.16.0",
+  "work33ExactManifestPreserved": true,
+  "scopes": [
+    {
+      "scope": "佐賀 5R 2026-11-28",
+      "baseSupplyCanonicalDigest": "8f09d7d3ee279251c3b733639c8db56cbf8c6fe7a27fb4a88af5e8d53dfd5c95",
+      "diagnosticDigest": "1ef35831271f6a1200b17affc32e8c9680ddac5f3d96d291c3ff51022cd3e6a9",
+      "referenceMatches": 5,
+      "referenceWitnessCount": 13,
+      "rawCellHolds": 7,
+      "identityReferenceReady": false,
+      "rawCellIdentityReady": false,
+      "formalAnalysisReady": false,
+      "pdf": null,
+      "roster": 7,
+      "unknownCurrentStatuses": 0,
+      "independentCurrentRosterReady": false,
+      "newFormalFacts": 0,
+      "analysisInvoked": false
+    },
+    {
+      "scope": "佐賀 8R 2026-11-22",
+      "baseSupplyCanonicalDigest": "05ee918550201e306c95b0551bed69c1d0edfaa1a58e8345c6732de611f8d259",
+      "diagnosticDigest": "5e624e7f581703ce5dcabf744d04b0b33be6eb7da45a4a0b11b7bf2ca942bd98",
+      "referenceMatches": 12,
+      "referenceWitnessCount": 29,
+      "rawCellHolds": 12,
+      "identityReferenceReady": true,
+      "rawCellIdentityReady": false,
+      "formalAnalysisReady": false,
+      "pdf": null,
+      "roster": 12,
+      "unknownCurrentStatuses": 12,
+      "independentCurrentRosterReady": false,
+      "newFormalFacts": 0,
+      "analysisInvoked": false
+    },
+    {
+      "scope": "東京 9R 2026-11-23",
+      "baseSupplyCanonicalDigest": "a4e0572a105cfef508de90267dc15c3c16117ecd8be88066f68b3676f63d30ed",
+      "diagnosticDigest": "3c050fd839897704639c1f9cc7834a3cefd336416de71ecdae723b7a3cfe9818",
+      "referenceMatches": 0,
+      "referenceWitnessCount": 0,
+      "rawCellHolds": 0,
+      "identityReferenceReady": false,
+      "rawCellIdentityReady": false,
+      "formalAnalysisReady": false,
+      "pdf": {
+        "event": "JRA-08-20251102-07",
+        "reportedStarters": 16,
+        "reviewedRows": 16,
+        "finishMatches": 16,
+        "clockMatches": 16,
+        "statusMatches": 16,
+        "labelCount": 4,
+        "reviewedGroupMemberships": 64,
+        "groupSemantics": "SOURCE_NATIVE_LITERAL_NOT_EXACT_ORDINAL",
+        "held": [],
+        "source": {
+          "url": "https://www.jra.go.jp/datafile/seiseki/report/2025/2025-3kyoto11.pdf",
+          "page": 4,
+          "reviewedAtDate": "2026-11-29",
+          "tier": "RETROSPECTIVE_RENDERED_PAGE_REVIEW_NOT_VERIFIED_BYTE_CAPTURE"
+        },
+        "rawCellIdentityReady": false,
+        "formalAnalysisReady": false,
+        "exactIndividualCheckpointPositionsAdded": 0
+      },
+      "roster": 12,
+      "unknownCurrentStatuses": 12,
+      "independentCurrentRosterReady": false,
+      "newFormalFacts": 0,
+      "analysisInvoked": false
+    }
+  ],
+  "newFormalFacts": 0,
+  "analysisInvoked": false
+}
