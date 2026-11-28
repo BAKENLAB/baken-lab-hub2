@@ -17,7 +17,7 @@ export function reconcileFieldTemplates({field,horse,role,pairEvidence}){
  const fieldValid=ids.length===byHorse.size&&possible.every(x=>typeof x.horse==='string'&&x.horse.length&&x.status==='ACTIVE'&&Array.isArray(x.roles)&&x.roles.length&&x.roles.every(validRole));
  if(!fieldValid)held.push('FIELD_IDENTITY_STATUS_OR_ROLE_UNBOUND');
  if(pairEvidence==null)return {state:'HELD',templates:[],invalid:[],canonicalWitnesses,conflictLedger,duplicates:normalized.duplicates,holds:uniq([...held,'PAIR_EVIDENCE_NOT_SUPPLIED']),refs:[],scope:'NOT_A_GLOBAL_FEASIBILITY_PROOF'};
- if(!Array.isArray(pairEvidence))return {state:'HELD',templates:[],invalid:[],canonicalWitnesses,conflictLedger,duplicates:normalized.duplicates,holds:['PAIR_INPUT_INVALID'],refs:[],scope:'NOT_A_GLOBAL_FEASIBILITY_PROOF'};
+ if(!Array.isArray(pairEvidence))return {state:'HELD',templates:[],invalid:[],canonicalWitnesses,conflictLedger,duplicates:normalized.duplicates,holds:uniq([...held,'PAIR_INPUT_INVALID']),refs:[],scope:'NOT_A_GLOBAL_FEASIBILITY_PROOF'};
  for(const [index,w] of pairEvidence.entries()){
   const labels=gridLabels(w?.grid),rs=w?.runners;
   const valid=typeof w?.event==='string'&&w.event.length&&labels.length>=2&&labels.every((n,i)=>!i||n>labels[i-1])&&Number.isInteger(w.count)&&w.count>=2&&w.starterBound===true&&boundRefs(w.refs)&&Array.isArray(w.horses)&&w.horses.length===2&&new Set(w.horses).size===2&&w.horses.every(h=>byHorse.has(h))&&Array.isArray(rs)&&rs.length===2&&rs.every(r=>r&&typeof r==='object')&&key(rs.map(r=>r.horse))===key(w.horses)&&rs.every(r=>validRole(r.role)&&r.role===(r.positions?.[0]<=3?'FORWARD':'OTHER')&&validResponseRank({finish:r.finish,count:w.count,starterBound:w.starterBound,status:r.status})&&r.status==='FINISHED'&&Array.isArray(r.positions)&&r.positions.length===labels.length&&r.positions.every(n=>Number.isInteger(n)&&n>=1&&n<=w.count)&&r.first===r.positions[0]&&r.last===r.positions.at(-1)&&boundRefs(r.refs)&&r.refs.every(x=>w.refs.includes(x)));
@@ -92,4 +92,32 @@ export function solveObservedRoleConstraints({domains,constraints}){
  const chosen=new Map(assignment.map(r=>[r.horse,r.role]));
  if(domains.some(d=>!d.roles.includes(chosen.get(d.horse)))||constraints.some(c=>!c.allowed.some(p=>p[0]===chosen.get(c.a)&&p[1]===chosen.get(c.b))))throw Error('ROLE_SOLVER_INTERNAL_ASSIGNMENT');
  return {state:'SATISFIABLE_OBSERVED_ROLE_HYPOTHESIS',assignment,constraintCount:constraints.length,scope:'LOGICAL_HYPOTHESIS_NOT_PREDICTED_ROLE_ASSIGNMENT'};
+}
+
+// Conditional current hypotheses are separate from observed same-event
+// templates. Direct and common-opponent comparisons constrain only the
+// evidence review; their directions are not transitive position orders.
+export function reviewCurrentHypothesis({field,horse,role,history,current,comparisons,globalField}){
+ const own=field.find(x=>x.horse===horse),holds=[],rivals=[];
+ const domains=field.map(x=>({horse:x.horse,roles:x.horse===horse?x.roles.filter(r=>r===role):x.roles}));
+ const feasible=solveObservedRoleConstraints({domains,constraints:[]});
+ const byEvent=new Map(history.map(z=>[z.event,z]));
+ const comparable=z=>z&&validResponseRank(z)&&Object.keys(current.context).every(k=>current.context[k]!=null&&z.context[k]===current.context[k])&&z.venue===current.venue;
+ for(const x of field.filter(x=>x.horse!==horse)){
+  const c=comparisons.find(q=>q.rival===x.horse);
+  const direct=(c?.direct??[]).filter(d=>comparable(byEvent.get(d.event))&&boundRefs(d.refs));
+  const indirect=(c?.common??[]).filter(d=>Array.isArray(d.events)&&d.events.length===2&&d.events[0]!==d.events[1]&&comparable(byEvent.get(d.events[0]))&&typeof d.peer==='string'&&d.peer!==horse&&d.peer!==x.horse&&boundRefs(d.refs));
+  const coRace=globalField.canonicalWitnesses.filter(w=>w.horses.includes(horse)&&w.horses.includes(x.horse));
+  const known=x.status==='ACTIVE'&&x.roles.length>0;
+  const supported=[...direct,...indirect].some(d=>d.order==='SUPPORT'),adverse=[...direct,...indirect].some(d=>d.order==='COUNTER');
+  rivals.push({rival:x.horse,roles:x.roles,status:x.status,individualEvidenceRefs:x.refs??[],direct,indirect,coRaceEvents:uniq(coRace.map(w=>w.event)),relation:!known?'HELD':supported&&adverse?'MIXED':supported?'OBSERVED_CONDITIONAL_SUPPORT':adverse?'OBSERVED_CONDITIONAL_COUNTER':'HELD',scope:'RELATIVE_EVIDENCE_NOT_PREDICTED_ORDER',refs:uniq([...(x.refs??[]),...direct.flatMap(d=>d.refs),...indirect.flatMap(d=>d.refs),...coRace.flatMap(w=>w.refs)])});
+ }
+ if(own?.status!=='ACTIVE'||feasible.state!=='SATISFIABLE_OBSERVED_ROLE_HYPOTHESIS')holds.push('CURRENT_ROLE_DOMAIN_UNBOUND');
+ if(field.some(x=>x.status!=='ACTIVE'||!x.roles.length||!boundRefs(x.refs)))holds.push('CURRENT_INDIVIDUAL_ROLE_EVIDENCE_UNBOUND');
+ const n=field.length,min=domains.filter(x=>x.roles.length===1&&x.roles[0]==='FORWARD').length,max=domains.filter(x=>!x.roles.length||x.roles.includes('FORWARD')).length;
+ const forwardRange={min,max,n};
+ const adjacent=field.filter(x=>x.horse!==horse&&Number.isInteger(x.no)&&Number.isInteger(own?.no)&&Math.abs(x.no-own.no)===1).map(x=>({horse:x.horse,roles:x.roles}));
+ // The unconstrained role assignment is a candidate, never a forecast.
+ // Missing direct meeting does not imply adverse evidence.
+ return {state:holds.length?'HELD':'CONDITIONAL_ROLE_HYPOTHESIS_ONLY',historicalTemplateEvents:globalField.coherentEvents??[],candidateRoleAssignment:feasible.assignment??[],forwardRange,adjacent,rivals,holds,refs:uniq([...(current.refs??[]),...field.flatMap(x=>x.refs??[]),...rivals.flatMap(r=>r.refs)]),scope:'DIRECT_INDIRECT_INDIVIDUAL_CONTEXT_REVIEW_NOT_SIMULTANEOUS_PACE_CERTIFICATION'};
 }
