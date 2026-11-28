@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {checkpointGrid} from './normal-eye-rules.mjs';
 import {intervalRelation,uniq,validResponseRank} from './normal-eye-response.mjs';
 import {reviewFieldInteractions} from './normal-field-interactions.mjs';
+import {reconcileFieldTemplates} from './normal-global-field.mjs';
 const arr=x=>Array.isArray(x)?x:[];
 const active=x=>!['CANCELLED','EXCLUDED'].includes(x.status);
 const state=(s,c)=>s&&c?'MIXED':s?'SUPPORT':c?'COUNTER':'HELD';
@@ -33,7 +34,8 @@ export function recomputePrimaryAnalysis({horse,field,history,current,claims,ite
  const reviewed=[];
  for(const role of ['FORWARD','OTHER']){
   const scenario='ORDINAL_'+role,local=claims.filter(c=>c.scenario===scenario);
-  const interaction=reviewFieldInteractions({field:possible,horse,role,pairEvidence});
+  const globalField=reconcileFieldTemplates({field:possible,horse,role,pairEvidence});
+  const interaction=reviewFieldInteractions({field:possible,horse,role,pairEvidence:pairEvidence===null?null:pairEvidence.filter((_,i)=>!globalField.invalid.some(x=>x.index===i))});
   const interactionFindings=[];
   // Operative common analysis of actual pair relationships. Prior EYE
   // claims remain traceable; these findings are used by the same routes.
@@ -41,10 +43,10 @@ export function recomputePrimaryAnalysis({horse,field,history,current,claims,ite
    const sameRole=interaction.pairs.filter(p=>p.roleOptions[0].some(r=>p.roleOptions[1].includes(r)));
    const adjacent=interaction.pairs.filter(p=>p.adjacent&&p.horses.includes(horse));
    const data=[
-    ['RANK65',{scenario,pairs:sameRole,holds:interaction.holds}],
-    ['RANK66',{scenario,adjacent,holds:interaction.holds,scope:'ADJACENT_ROLE_CANDIDATES_NOT_ACTUAL_SANDWICH'}],
-    ['RANK69',{scenario,forwardPairs:interaction.forwardPairs,observedPairResponses:interaction.pairs.filter(p=>p.history.length),holds:interaction.holds,scope:'NO_PHYSICAL_PACE_PREDICTION'}],
-    ['RANK70',{scenario,pairs:interaction.pairs.map(p=>({horses:p.horses,history:p.history,holds:p.holds})),holds:interaction.holds,scope:'NO_DETERMINISTIC_CURRENT_ORDER'}]
+    ['RANK65',{scenario,pairs:sameRole,globalTemplates:globalField.templates,holds:uniq([...interaction.holds,...globalField.holds])}],
+    ['RANK66',{scenario,adjacent,globalTemplates:globalField.templates,holds:uniq([...interaction.holds,...globalField.holds]),scope:'ADJACENT_ROLE_CANDIDATES_NOT_ACTUAL_SANDWICH'}],
+    ['RANK69',{scenario,forwardPairs:interaction.forwardPairs,observedPairResponses:interaction.pairs.filter(p=>p.history.length),globalTemplates:globalField.templates,holds:uniq([...interaction.holds,...globalField.holds]),scope:'NO_PHYSICAL_PACE_PREDICTION'}],
+    ['RANK70',{scenario,pairs:interaction.pairs.map(p=>({horses:p.horses,history:p.history,holds:p.holds})),globalTemplates:globalField.templates,holds:uniq([...interaction.holds,...globalField.holds]),scope:'NO_DETERMINISTIC_CURRENT_ORDER'}]
    ];
    for(const [id,value] of data)if(items.has(id)){
     const f=emit(id,'COMMON_PAIR_REANALYSIS_'+id,value,interaction.refs,['OBSERVED_RELATIONS_NOT_SIMULTANEOUS_TACTICAL_PROOF'],'CONDITIONAL_HYPOTHESIS');
@@ -90,9 +92,9 @@ export function recomputePrimaryAnalysis({horse,field,history,current,claims,ite
    const ahead=relative.filter(r=>['COUNTER','MIXED'].includes(r.state));
    const adverse=negative.length>0||relevantCounters.length>0||inherited.length>0||(kind==='WIN'&&ahead.length>0);
    const unresolved=relative.filter(r=>r.state==='HELD');
-   const routeHolds=uniq([...holds,...interaction.holds,...historicalAdverse.map(z=>'HISTORICAL_COUNTER_APPLICABILITY_UNRESOLVED:'+z.responseEvent),...missingEvents.map(id=>'RESPONSE_EVENT_UNBOUND:'+id),...(!own?.roles.includes(role)?['SUBJECT_ROLE_NOT_SUPPORTED']:[]),...unresolved.map(r=>'RIVAL_COMPARISON_UNRESOLVED:'+r.rival),...unresolvedCounters.map(()=> 'EYE_COUNTER_RELEVANCE_UNRESOLVED'),...eventReview.filter(z=>z.holds.length&&(!validResponseRank(z)||!qualifies(z))).map(z=>'ADVERSE_RESPONSE_APPLICABILITY_UNRESOLVED:'+z.event),...(!repeated&&!adverse?['REPEATED_COMPARABLE_RESPONSE_NOT_ESTABLISHED']:[])]);
+   const routeHolds=uniq([...holds,...interaction.holds,...globalField.holds,...historicalAdverse.map(z=>'HISTORICAL_COUNTER_APPLICABILITY_UNRESOLVED:'+z.responseEvent),...missingEvents.map(id=>'RESPONSE_EVENT_UNBOUND:'+id),...(!own?.roles.includes(role)?['SUBJECT_ROLE_NOT_SUPPORTED']:[]),...unresolved.map(r=>'RIVAL_COMPARISON_UNRESOLVED:'+r.rival),...unresolvedCounters.map(()=> 'EYE_COUNTER_RELEVANCE_UNRESOLVED'),...eventReview.filter(z=>z.holds.length&&(!validResponseRank(z)||!qualifies(z))).map(z=>'ADVERSE_RESPONSE_APPLICABILITY_UNRESOLVED:'+z.event),...(!repeated&&!adverse?['REPEATED_COMPARABLE_RESPONSE_NOT_ESTABLISHED']:[])]);
    const routeState=routeHolds.length?'HELD':state(repeated,adverse);
-   reviewed.push({kind,scenario,mode:'COMMON_REANALYSIS_RESPONSE',state:routeState,events:positive,counter:negative,holds:routeHolds,field:possible,relative,interaction,interactionFindings,historicalAdverse,commonReturns:local.map(c=>({item:c.commonItem,findingId:c.commonFindingId,eye:c.eye})),unresolvedCounters,relevantCounters,fieldProfileComparisons:eventReview.map(z=>({event:z.event,state:z.composition,holds:z.holds,refs:z.refs})),refs:close(refs(current.refs,fieldRange.refs,interaction.refs,interactionFindings.map(f=>f.refs),historicalAdverse.map(z=>z.refs),eventReview.map(z=>z.refs),relative.map(z=>z.refs),inherited.map(p=>p.refs),counters.map(q=>q.refs))),gradeEligible:false,scope:'DIAGNOSTIC_CONDITIONAL_NOT_FORMAL_GRADE'});
+   reviewed.push({kind,scenario,mode:'COMMON_REANALYSIS_RESPONSE',state:routeState,events:positive,counter:negative,holds:routeHolds,field:possible,relative,interaction,globalField,interactionFindings,historicalAdverse,commonReturns:local.map(c=>({item:c.commonItem,findingId:c.commonFindingId,eye:c.eye})),unresolvedCounters,relevantCounters,fieldProfileComparisons:eventReview.map(z=>({event:z.event,state:z.composition,holds:z.holds,refs:z.refs})),refs:close(refs(current.refs,fieldRange.refs,interaction.refs,globalField.refs,interactionFindings.map(f=>f.refs),historicalAdverse.map(z=>z.refs),eventReview.map(z=>z.refs),relative.map(z=>z.refs),inherited.map(p=>p.refs),counters.map(q=>q.refs))),gradeEligible:false,scope:'DIAGNOSTIC_CONDITIONAL_NOT_FORMAL_GRADE'});
   }
  }
  const winPaths=reviewed.filter(p=>p.kind==='WIN'&&p.state==='SUPPORT'),placePaths=reviewed.filter(p=>p.kind==='PLACE'&&p.state==='SUPPORT'),counterPaths=reviewed.filter(p=>['MIXED','COUNTER'].includes(p.state));
@@ -114,7 +116,7 @@ export function recomputePrimaryAnalysis({horse,field,history,current,claims,ite
  // Evidence-level support is not a vote for current ability. A held
  // route cannot be overridden by five supportive local observations.
  const supported=reviewed.filter(p=>p.state==='SUPPORT');
- const synthesis={state:supported.length?'CONDITIONAL_REPORTED_PERFORMANCE_SUPPORT':'HELD',supportedRoutes:supported.map(p=>({kind:p.kind,scenario:p.scenario})),heldRoutes:reviewed.filter(p=>p.state==='HELD').map(p=>({kind:p.kind,scenario:p.scenario,holds:p.holds})),counterRoutes:reviewed.filter(p=>['MIXED','COUNTER'].includes(p.state)).map(p=>({kind:p.kind,scenario:p.scenario,state:p.state})),formalGrade:null,scope:'ROUTE_CONJUNCTION_NOT_AXIS_VOTE'};
+ const synthesis={state:supported.length?'CONDITIONAL_REPORTED_PERFORMANCE_SUPPORT':'HELD',supportedRoutes:supported.map(p=>({kind:p.kind,scenario:p.scenario})),heldRoutes:reviewed.filter(p=>p.state==='HELD').map(p=>({kind:p.kind,scenario:p.scenario,holds:p.holds})),counterRoutes:reviewed.filter(p=>['MIXED','COUNTER'].includes(p.state)).map(p=>({kind:p.kind,scenario:p.scenario,state:p.state})),formalGrade:null,fieldFeasibility:pairEvidence===null?'DETACHED_NOT_TESTED':supported.length?'HISTORICAL_TEMPLATE_BOUND_NOT_CURRENT_CERTIFIED':'HELD',scope:'ROUTE_CONJUNCTION_NOT_AXIS_VOTE'};
  for(const a of axes){a.currentApplicability=a.axis==='D'?(supported.length?'CONDITIONAL_ROUTE_EXISTS_NOT_CERTIFIED':'HELD_NO_SUPPORTED_CURRENT_ROUTE'):'LOCAL_EVIDENCE_NOT_CURRENT_ADJUDICATION';a.scope='INDIVIDUAL_EVIDENCE_NOT_OVERALL_ABILITY';}
  // Replace the operative route items rather than append a contradictory
  // path claim. Retain prior item contents in caller's baseline snapshot.
