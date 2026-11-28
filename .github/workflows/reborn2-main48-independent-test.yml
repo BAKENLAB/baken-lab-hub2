@@ -1,11 +1,11 @@
-name: REBORN2 Test10 bounded technical native verification
+name: REBORN2 Test11 independent native technical checks
 on:
   pull_request:
     branches: [research/reborn2-main48-test-ci-base]
 permissions:
   contents: read
 jobs:
-  work36-technical:
+  codex21:
     if: github.head_ref == 'research/reborn2-independent-main48-final-test' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -19,27 +19,73 @@ jobs:
           node-version: '22.16.0'
       - uses: actions/checkout@v4
         with:
-          ref: 78762d6ac8303ad27b31be09711c5776c34a7e68
-          path: fixed-work36
+          ref: fb16285be96b8b6d586a4f4fd15714fa2d9e6c14
+          path: fixed-codex21
           persist-credentials: false
-      - uses: actions/checkout@v4
-        with:
-          ref: 05451a088b83b850dbd8cbc6d4c82e8dd78be5a7
-          path: fixed-codex19
-          persist-credentials: false
-      - name: Independent boundary tests without race materials
-        shell: bash
+      - name: Independent code-only OS and native replay
         run: |
-          test "$(git -C fixed-work36 rev-parse HEAD)" = 78762d6ac8303ad27b31be09711c5776c34a7e68
-          test "$(git -C fixed-codex19 rev-parse HEAD)" = 05451a088b83b850dbd8cbc6d4c82e8dd78be5a7
+          set -e
+          test "$(git -C fixed-codex21 rev-parse HEAD)" = fb16285be96b8b6d586a4f4fd15714fa2d9e6c14
+          p="$PWD/fixed-codex21/implementation/reborn2-pilot/codex21-os-probe.py"
+          echo "86c4e81a7dcbd6aadc2a8ea81e0ac6e8ad7d7badd3e0fb0be6bb72ed19df4524  $p" | sha256sum -c
+          python3 "$p" "$(command -v python3)" -c 'import socket,errno; exec("for typ in (socket.SOCK_STREAM,socket.SOCK_DGRAM):\n try: socket.socket(socket.AF_INET,typ)\n except OSError as e: assert e.errno==errno.EPERM; print(\"LOOPBACK_SOCKET_DENIED\",typ,e.errno)\n else: raise AssertionError(\"SOCKET_ALLOWED\")"); print("PROCESS_FILTER",*[x.strip() for x in open("/proc/self/status") if x.startswith(("NoNewPrivs:","Seccomp:","Seccomp_filters:"))])'
           set +e
-          node --permission --allow-fs-read="$PWD/research/reborn2-independent-tests" --allow-fs-read="$PWD/fixed-work36" --allow-fs-read="$PWD/fixed-codex19" research/reborn2-independent-tests/probe-test10-work36-boundary.mjs "$PWD/fixed-work36" "$PWD/fixed-codex19" > "$RUNNER_TEMP/test10-work36.log" 2>&1
+          python3 "$p" "$(command -v node)" --permission --allow-fs-read="$PWD/research/reborn2-independent-tests" --allow-fs-read="$PWD/fixed-codex21" --allow-fs-read="$(command -v node)" --allow-fs-read=/lib/x86_64-linux-gnu --allow-fs-read=/lib64 research/reborn2-independent-tests/probe-test11-native.mjs "$PWD/fixed-codex21" > "$RUNNER_TEMP/test11-native.log" 2>&1
           rc=$?
-          cat "$RUNNER_TEMP/test10-work36.log"
-          echo TEST10_EXIT=$rc
+          cat "$RUNNER_TEMP/test11-native.log"
+          echo TEST11_EXIT=$rc
           exit "$rc"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: test10-work36-technical-only
-          path: ${{ runner.temp }}/test10-work36.log
+          name: test11-native-code-only
+          path: ${{ runner.temp }}/test11-native.log
+  work38:
+    if: github.head_ref == 'research/reborn2-independent-main48-final-test' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - uses: actions/checkout@v4
+        with:
+          ref: 417778ea12ca25ad130200f38ebaaf7a481b89f9
+          path: fixed-work38
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 98c1d3dcbc02e4c9fbdab8e44c89b437d14ab6a6
+          path: fixed-work37
+          persist-credentials: false
+      - name: Work38 bounded time and metadata tests
+        run: |
+          set -e
+          test "$(git -C fixed-work38 rev-parse HEAD)" = 417778ea12ca25ad130200f38ebaaf7a481b89f9
+          test "$(git -C fixed-work37 rev-parse HEAD)" = 98c1d3dcbc02e4c9fbdab8e44c89b437d14ab6a6
+          d="$PWD/fixed-work38/implementation/reborn2-work38"
+          cd "$d"
+          sha256sum -c <<'EOF'
+          34e37a57d654da4de401e82755134a7e31a2cfa7ba505d555c0f0593a0671437  contract.py
+          58c855b5f159fedd9eeeab62b58b3b3dd4f593430d9a9c37cb6bb97ec1a1af0b  raw-card.py
+          0626fe50ff8e397494ed0ac68a0fab33a7b3ca0d41fc9e871f91e4c8572e1cc9  exact-time.mjs
+          ba5d33f5390c2a82879f2b55f136fe1e275d4050c58f993b4b8649e57b6b42b5  revision.mjs
+          5e93e9cb8de8d15ee44fe188d0f04694017c1d3ad9c2de47264dc983e005336b  check.py
+          f35efe1157665c8e4691e5f8581629c60864593dc8ac33a3b971fd7b71da2297  receipt.json
+          EOF
+          cmp exact-time.mjs ../../../fixed-work37/implementation/reborn2-work37/exact-time.mjs
+          # Only previously published target metadata, no race facts.
+          echo '[{},{"target":{"circuit":"LOCAL","raceDate":"2026-11-22","track":"佐賀","raceNo":8,"cutoff":"2026-11-22T07:16:53.433Z","post":"2026-11-22T10:10:00Z"}}]' > "$RUNNER_TEMP/test11-target-metadata.json"
+          python3 check.py "$RUNNER_TEMP/test11-target-metadata.json"
+          python3 - <<'PY'
+          from contract import epoch_micros
+          import json,subprocess
+          xs=['2026-11-28T05:55:00.000000Z','2026-11-28T05:55:00.000001Z','2026-11-28T05:55:00.000002Z','2026-11-28T05:55:00Z\n','2026-11-28T05:55:00Z\r\n','2026-11-28T05:55:00Z ','2000-02-29T00:00:00.000001Z','1900-02-29T00:00:00Z','1969-12-31T23:59:59.999999Z']
+          py=[str(y) if (y:=epoch_micros(x)) is not None else None for x in xs]
+          js=json.loads(subprocess.check_output(['node','--input-type=module','-e',"import {epochMicros} from './exact-time.mjs';console.log(JSON.stringify(JSON.parse(process.argv[1]).map(x=>epochMicros(x)?.toString()??null)))",json.dumps(xs)],text=True))
+          print('TEST11_TIME_EXTRA',json.dumps({'cases':[{'input':x,'py':p,'js':j,'match':p==j} for x,p,j in zip(xs,py,js)]}))
+          PY
