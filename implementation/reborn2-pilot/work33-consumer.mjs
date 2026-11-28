@@ -167,7 +167,7 @@ function compareEye(on,off,graph){
   const addedSupported=[...a.winPaths,...a.placePaths].filter(p=>![...b.winPaths,...b.placePaths].some(q=>canonicalEqual(value(p),value(q))));
   const feedback=a.feedback??[],affected=new Set(items.map(x=>x.item));
   const linked=feedback.flatMap(f=>{const link=checkEyeClaimLink({feedback:f,on:a,off:b,addedSupported,affected,graph});return link?[link]:[];});
-  changes.push({horse:a.horse,commonClaims:items,semanticPathOrAxisChanged:!canonicalEqual(paths(a),paths(b)),strictPathChanged:!canonicalEqual(strict(a),strict(b)),strictGradeBefore:b.unapprovedCandidateGrade,strictGradeAfter:a.unapprovedCandidateGrade,strictFeedback:feedback,partialFeedback:a.decisionEvidence?.integratedDecision?.eyeFeedback??[],supportedPathLinkedFeedback:linked,routeCounterReview:reviewEyeCounterScope(a,b,linked),scope:'DIAGNOSTIC_CHANGE_NOT_CERTIFIED_CURRENT_BENEFIT'});
+  changes.push({horse:a.horse,commonClaims:items,semanticPathOrAxisChanged:!canonicalEqual(paths(a),paths(b)),strictPathChanged:!canonicalEqual(strict(a),strict(b)),conditionalResponseChanged:!canonicalEqual(value(a.currentAbility?.conditionalResponse??null),value(b.currentAbility?.conditionalResponse??null)),strictGradeBefore:b.unapprovedCandidateGrade,strictGradeAfter:a.unapprovedCandidateGrade,strictFeedback:feedback,partialFeedback:a.decisionEvidence?.integratedDecision?.eyeFeedback??[],supportedPathLinkedFeedback:linked,routeCounterReview:reviewEyeCounterScope(a,b,linked),scope:'DIAGNOSTIC_CHANGE_NOT_CERTIFIED_CURRENT_BENEFIT'});
  }
  return changes;
 }
@@ -190,11 +190,13 @@ export async function runWork33Consumer(actual){
  const {computeNormalDiagnostic}=await import('./normal-engine.mjs');
  const g=toGraph(projection,{resolveCornerSources,assertTargetOutcomeIsolation});
  const sourceClosure=verifySourceClosure(g.packet,projection,s,g.held);
- const off=computeNormalDiagnostic(g.packet,g.roster,{eyeEnabled:false}),on=computeNormalDiagnostic(g.packet,g.roster,{eyeEnabled:true});
+ const {prepareScopedGraph}=await import('./normal-eye-scoped.mjs');
+ const analysisGraph=prepareScopedGraph(g.packet);
+ const off=computeNormalDiagnostic(analysisGraph,g.roster,{eyeEnabled:false}),on=computeNormalDiagnostic(analysisGraph,g.roster,{eyeEnabled:true});
  for(const o of [on,off]){assert.equal(o.runners.length,s.roster.length);assert(o.runners.every(h=>h.items.length===115&&h.formalGrade===null));assert.equal(o.publicationAllowed,false);assert.equal(o.persistenceAllowed,false);}
  const coverage=verifyAnalysisCoverage(on,off,g.roster);
- const eye=compareEye(on,off,g.packet);
- const eye15=on.runners.map(h=>({horse:h.horse,items:auditAllEye(h,off.runners.find(x=>x.horse===h.horse),g.packet,eye.find(x=>x.horse===h.horse).routeCounterReview)}));
+ const eye=compareEye(on,off,analysisGraph);
+ const eye15=on.runners.map(h=>({horse:h.horse,items:auditAllEye(h,off.runners.find(x=>x.horse===h.horse),analysisGraph,eye.find(x=>x.horse===h.horse).routeCounterReview)}));
  // Private in-memory result ONLY; the approved source operator must not
  // serialize or export it under the current false flags.
  return {scope:'PRIVATE_RETROSPECTIVE_DIAGNOSTIC_ONLY',on,off,eye,eye15,coverage,sourceClosure,held:g.held,sourceLinks:g.sourceLinks,formalAdmission:false,publicationAllowed:false,persistenceAllowed:false};
