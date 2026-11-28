@@ -88,3 +88,9 @@ for(const mutation of [{status:'DID_NOT_FINISH'},{count:1},{finish:0},{starterBo
 assert.equal(peerRun({...validPeer,status:'DID_NOT_FINISH'}).support.length,0);
 assert.equal(pairPrimary(undefined).out.winPaths.length,0);
 console.log('CODEX29_CANONICAL_PRIMARY '+JSON.stringify({oldNull:pNull.out.currentAbility,valid:pFull.out.currentAbility,duplicateHistory:dupNew.pairs.find(related).history.length,conflict:pBad.out.currentAbility,conflictAlternatives:conflictNew.conflictLedger[0].alternatives.length,duplicateRoster:dr.pairCount,mutationControls:mutations.length,validPeer:'SUPPORT',invalidPeer:'HELD',hypothesis:pFull.out.winPaths[0].hypothesis.state,formalGrade:null}));
+
+const blockedEvent=first.event;
+const heldHypothesis=pBad.out.routes.find(p=>p.scenario==='ORDINAL_OTHER').hypothesis;
+assert(heldHypothesis.rivals.every(r=>r.direct.every(d=>d.event!==blockedEvent)));
+assert(heldHypothesis.rivals.some(r=>r.conflictingComparisons.some(d=>d.event===blockedEvent)));
+console.log('CODEX29_CONFLICT_HYPOTHESIS_ISOLATED');
