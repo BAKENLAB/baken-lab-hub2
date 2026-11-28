@@ -1,0 +1,51 @@
+{
+  "scope": "CODE_AND_NARROW_CONTROLS_ONLY_NO_REAL_RACE_INPUT",
+  "runs": [
+    46186478238,
+    46186578540
+  ],
+  "logs": [
+    {
+      "job": 141107418488,
+      "lines": [
+        "2026-11-28T20:27:23.8750341Z HEAD is now at 4dfb744 research(test): run exact Codex19 technical source lock and native module load only",
+        "2026-11-28T20:27:29.4002764Z HEAD is now at 05451a0 Save Codex19 fixed lineage repair, native controls and runtime closure audit",
+        "2026-11-28T20:27:29.7969918Z TEST10_LOCK {\"files\":10,\"sourceHash\":true,\"gitBlob\":true,\"imports\":true,\"runtime\":{\"referenceRuntime\":\"NOT_MATCHED_OR_UNVERIFIED\",\"reason\":\"REFERENCE_LINKED_LIBRARY:/lib/x86_64-linux-gnu/libdl.so.2\\n+ actual - expected\\n\\n+ 'fa28974f07f567f1e34c9cd833b4e5361a971854b3007ed4d6e3041f6c17e9f2'\\n- '295fa521a03cd2faa99974f378c9e23dd622021ec7d32bcad4f8ea61aec8a872'\\n\",\"analysisAllowed\":false},\"versions\":{\"node\":\"22.16.0\",\"acorn\":\"8.14.1\",\"ada\":\"2.9.2\",\"amaro\":\"0.4.1\",\"ares\":\"1.34.5\",\"brotli\":\"1.1.0\",\"cjs_module_lexer\":\"2.1.0\",\"cldr\":\"47.0\",\"icu\":\"77.1\",\"llhttp\":\"9.2.1\",\"modules\":\"127\",\"napi\":\"10\",\"nbytes\":\"0.1.1\",\"ncrypto\":\"0.0.1\",\"nghttp2\":\"1.64.0\",\"openssl\":\"3.0.16\",\"simdjson\":\"3.12.2\",\"simdutf\":\"6.4.2\",\"sqlite\":\"3.49.1\",\"tz\":\"2025b\",\"undici\":\"6.21.2\",\"unicode\":\"16.0\",\"uv\":\"1.49.2\",\"uvwasi\":\"0.0.21\",\"v8\":\"12.4.254.21-node.26\",\"zlib\":\"1.3.0.1-motley-780819f\",\"zstd\":\"1.5.7\"},\"exe\":\"8142d37c6f2f372ef040419e7a111a6baf17df89f8078d02447d6c639ae20c1d\",\"permissions\":{\"fs.write\":false,\"child\":false,\"worker\":false,\"addons\":false,\"wasi\":false}}",
+        "2026-11-28T20:27:29.7972950Z TEST10_GATE {\"closed\":true,\"inputReadCount\":0,\"approval\":false}",
+        "2026-11-28T20:27:29.7973803Z TEST10_LOAD {\"modules\":9,\"technicalImportOnly\":true,\"analysisInvocations\":0,\"sourceRights\":false,\"normalAdmission\":false,\"networkIsolationVerified\":false}",
+        "2026-11-28T20:27:29.7974330Z PASS paired roots",
+        "2026-11-28T20:27:29.7974486Z PASS different source row",
+        "2026-11-28T20:27:29.7974647Z PASS different time",
+        "2026-11-28T20:27:29.7974791Z PASS different owner",
+        "2026-11-28T20:27:29.7974939Z PASS tactical exact pair",
+        "2026-11-28T20:27:29.7975123Z PASS label on different time cannot combine",
+        "2026-11-28T20:27:29.7975346Z PASS unlabelled corroboration cannot substitute",
+        "2026-11-28T20:27:29.7975592Z PASS known finish and unknown preserve known evidence only",
+        "2026-11-28T20:27:29.7975815Z PASS nonfinish conflicts with finish",
+        "2026-11-28T20:27:29.7976014Z PASS explicit EYE dependency chain",
+        "2026-11-28T20:27:29.7976199Z PASS missing common finding link",
+        "2026-11-28T20:27:29.7976357Z PASS counter not hidden",
+        "2026-11-28T20:27:29.7976507Z PASS missing root closure",
+        "2026-11-28T20:27:29.7976703Z PASS new ID alone does not establish semantic change",
+        "2026-11-28T20:27:29.7976887Z TOTAL 14 PASS",
+        "2026-11-28T20:27:29.7977015Z TEST10_EXIT=0",
+        "2026-11-28T20:27:30.4475444Z SHA256 digest of uploaded artifact zip is b4a952ba24c6927e7d95b39e59bc0a76ce88d822356b5ebc2506bda754c21ab6",
+        "2026-11-28T20:27:30.8495046Z Artifact test10-codex19-technical-only.zip successfully finalized. Artifact ID 15279488710"
+      ]
+    },
+    {
+      "job": 141107742073,
+      "lines": [
+        "2026-11-28T20:28:41.0378727Z HEAD is now at eeecd1a research(test): isolated native Work36 time boundary and Codex19 malformed-input checks",
+        "2026-11-28T20:28:45.0329909Z HEAD is now at 78762d6 Work36 freeze actual native identity and prior PDF comparison, independent readiness holds",
+        "2026-11-28T20:28:45.9443229Z HEAD is now at 05451a0 Save Codex19 fixed lineage repair, native controls and runtime closure audit",
+        "2026-11-28T20:28:46.3959668Z TEST10_WORK36 {\"pins\":4,\"referenceMatches\":17,\"witnesses\":42,\"roster\":31,\"formalReady\":false,\"forcedReadyRejected\":true,\"scope\":\"receipt and isolated guard, not original input replay\"}",
+        "2026-11-28T20:28:46.3961231Z TEST10_TIME {\"early\":[\"SOURCE_URL_HELD\"],\"lateOneMicrosecond\":[\"SOURCE_URL_HELD\"],\"laterMillisecond\":[\"SOURCE_OR_PRESTART_TIME_HELD\"],\"expectedLate\":[\"SOURCE_OR_PRESTART_TIME_HELD\"],\"status\":\"FAIL\",\"facts\":0,\"formalReady\":false}",
+        "2026-11-28T20:28:46.3962959Z TEST10_FORBIDDEN {\"rootKeyRejections\":[\"legacyScore\",\"legacyRank\",\"legacyMark\",\"odds\",\"popularity\",\"targetResult\"],\"emptyTargetRejected\":true,\"scope\":\"top-level malformed schema sentinels only, no actual complete packet or nested negative proof\"}",
+        "2026-11-28T20:28:46.3963883Z TEST10_EXIT=0",
+        "2026-11-28T20:28:46.7743905Z SHA256 digest of uploaded artifact zip is 8cb49d60738461dc644eef1fce70bbcfc433f11a6f107bfe398d47efc04cf14e",
+        "2026-11-28T20:28:47.0848742Z Artifact test10-work36-technical-only.zip successfully finalized. Artifact ID 15279975931"
+      ]
+    }
+  ]
+}
