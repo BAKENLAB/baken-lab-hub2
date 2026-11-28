@@ -10,6 +10,8 @@ const fieldMap={distance:['distanceM','m'],current_distance:['distanceM','m'],su
 const raceFields=new Set(['distanceM','surfaceLiteral','goingLiteral','directionLiteral','leaderLapSlots']);
 const rowFields=new Set(['finish','finishClockLiteral','final600Ms','weightG','bodyWeightKg','bodyWeightDeltaKg','sexAge','cornerPositionsLiteral','status','displayName']);
 const statuses=new Set(['ACTIVE','UNKNOWN','CANCELLED','EXCLUDED','FINISHED','DID_NOT_FINISH','DISQUALIFIED']);
+const codes={佐賀:'32',船橋:'19',園田:'27',高知:'31',大井:'20',川崎:'21',浦和:'18',名古屋:'24',笠松:'23',金沢:'22',門別:'36',盛岡:'10',水沢:'11',姫路:'28',札幌:'01',函館:'02',福島:'03',新潟:'04',東京:'05',中山:'06',中京:'07',京都:'08',阪神:'09',小倉:'10'};
+const eventId=(c,r)=>(c==='JRA'?'JRA':'NAR')+'-'+codes[r.track]+'-'+r.raceDate.replaceAll('-','')+'-'+String(r.raceNo).padStart(2,'0');
 const cutTime=(s,c)=>{const x=epochMicros(s);return x!==null&&x<=c;};
 export function exactPath(obj,path){
  assert(typeof path==='string'&&path.length<=512&&/^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$/.test(path),'SOURCE_PATH_FORMAT');
@@ -41,6 +43,7 @@ export function verifySourceClosure(graph,projection,supply){
  assert(graph.cutoff===supply.target.cutoff,'SOURCE_CUTOFF');
  const cut=epochMicros(graph.cutoff),post=epochMicros(supply.target.post);assert(cut!==null&&post!==null&&cut<post,'SOURCE_TIME');
  const nodes=verifyEvidenceGraph(graph),target=graph.target.eventId;
+ assert(target===eventId(supply.target.circuit,supply.target),'TARGET_EVENT_FROM_ORIGINAL');
  const base=[...nodes.values()].filter(n=>n.kind==='DIAGNOSTIC_STAGE1_PACKET');
  assert(base.length===1&&base[0].payload.digest===sd&&base[0].payload.projectionDigest===digest(projection)&&base[0].payload.cutoff===graph.cutoff&&base[0].depends.length===0,'PROJECTION_PIN');
  const links=new Map();
@@ -66,7 +69,7 @@ export function verifySourceClosure(graph,projection,supply){
   const raw=exactPath(supply,r.pointer);assert(raw&&typeof raw==='object'&&digest(raw)===r.packetDigest,'ORIGINAL_ROOT_HASH');
   assert(r.observedAt===(raw.observedAt??raw.availableBy),'ORIGINAL_ROOT_TIME');
   for(const [key,v] of Object.entries({sourcePin:raw.pin??raw.snapshotId??null,sourceRef:raw.sourceRef??null,sourceRow:raw.index??raw.projectionRow??raw.pointer??raw.line??raw.sourceLocator?.projectionIndex??null,sourcePastNo:raw.pastNo??raw.sourceLocator?.pastNo??null,pairKey:digest(Object.fromEntries(Object.entries(raw).filter(([k])=>k!=='sourceField')))}))assert(eq(r.binding[key],v),'ORIGINAL_BINDING:'+key);
-  if(raw.horseId!==undefined&&raw.horseId!==null)assert(raw.horseId===l.horseId,'ORIGINAL_HORSE');
+  if(raw.horseId!==undefined&&raw.horseId!==null)assert(raw.horseId===l.horseId&&r.binding.sourceHorseId===raw.horseId,'ORIGINAL_HORSE');
   if(raw.pastNo!==undefined&&l.pastNo!==null)assert(raw.pastNo===l.pastNo,'ORIGINAL_PAST_NO');
   return raw;
  }
@@ -129,11 +132,11 @@ export function verifySourceClosure(graph,projection,supply){
   const original=exactPath(supply,r.pointer.replace(/\.root$/,''));
   if(n.kind==='DIAGNOSTIC_PEER_SOURCE_FIELD'){
    assert(/^local\.peers\.\d+\.root$/.test(r.pointer)&&p.horseId===original.peerId&&p.field==='finish','PEER_RAW_OWNER');
-   const prior=p.eventId===r.binding.event,follow=!prior&&r.followupSourceRef===raw.followupSourceRef&&r.followupObservedAt===raw.followupObservedAt&&cutTime(r.followupObservedAt,cut);
+   const prior=p.eventId===eventId('LOCAL',original.priorRace)&&r.binding.event===p.eventId,follow=p.eventId===eventId('LOCAL',original.followupRace)&&r.followupSourceRef===raw.followupSourceRef&&r.followupObservedAt===raw.followupObservedAt&&cutTime(r.followupObservedAt,cut);
    assert((prior||follow)&&p.value===(prior?original.priorFinish:original.followupFinish),'PEER_RAW_VALUE');
    assert(n.depends.length===1&&n.depends[0]===events.get(p.eventId).eventRoot,'PEER_EVENT_ROOT');
   }else{
-   assert(/^local\.laps\.\d+\.root$/.test(r.pointer)&&p.eventId===r.binding.event&&eq(p.segments,original.segments)&&p.individualHorseSectionals===false&&p.distanceM===original.segments.at(-1).to_m&&Math.abs(p.winnerTimeSeconds-original.segments.reduce((s,x)=>s+x.seconds,0))<1e-9,'LAP_RAW_VALUE');
+   assert(/^local\.laps\.\d+\.root$/.test(r.pointer)&&p.eventId===r.binding.event&&p.eventId===eventId('LOCAL',original.event)&&eq(p.segments,original.segments)&&p.individualHorseSectionals===false&&p.distanceM===original.segments.at(-1).to_m&&Math.abs(p.winnerTimeSeconds-original.segments.reduce((s,x)=>s+x.seconds,0))<1e-9,'LAP_RAW_VALUE');
    assert(n.depends.includes(events.get(p.eventId).eventRoot)&&n.depends.includes(events.get(p.eventId).observations.distanceM.evidenceId),'LAP_EVENT_DISTANCE_DEPENDENCY');
   }
  }
