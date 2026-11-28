@@ -1,0 +1,20 @@
+{
+  "schema": "WORK38_BOUNDED_TECHNICAL_RECEIPT_1",
+  "timeParityCases": 21,
+  "validTimes": 10,
+  "invalidTimes": 11,
+  "boundaryOffsetsMicros": [
+    -1,
+    0,
+    1
+  ],
+  "invalidTargetCasesBothRuntimes": 6,
+  "nullObservationRejected": true,
+  "emptyRevisionHeld": true,
+  "positiveRawCardTests": 0,
+  "profileOriginalTests": 0,
+  "newFormalFacts": 0,
+  "analysisInvocations": 0,
+  "existingPacketChanged": false,
+  "nativeNode": "v22.16.0"
+}
