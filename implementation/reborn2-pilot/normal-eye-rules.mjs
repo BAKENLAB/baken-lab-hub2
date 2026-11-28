@@ -80,7 +80,7 @@ export function evaluateEyeRules({history,current,field,horse,extra=null}){
  const peerWitnesses=new Map();
  for(const z of H)for(const p of z.opponents??[]){
   if(!p.later?.length)continue;
-  for(const l of p.later){if(!l.comparable||!l.complete)continue;
+  for(const l of p.later){if(!l.comparable||!l.complete||!Number.isInteger(l.finish)||l.finish<1||typeof p.horse!=='string'||!p.horse||typeof l.event!=='string'||!l.event||l.event===z.event)continue;
    const q={events:[z.event,l.event],detail:{peer:p.horse,ownFinish:z.finish,peerFinish:p.finish,laterFinish:l.finish},refs:uniq([...z.refs,...p.refs,...l.refs])};
    // Later success is an opponent result, not a proof of today's superiority.
    const key=JSON.stringify([horse,z.event,p.horse,l.event]);
@@ -102,6 +102,7 @@ export function evaluateEyeRules({history,current,field,horse,extra=null}){
  }
  // A conflicting peer cannot become a positive EYE04 premise either.
  const conflictPeers=new Set([...peerWitnesses].filter(([,v])=>v.size!==1).map(([k])=>k));
+ out.EYE05.conflicts=[...peerWitnesses].filter(([,v])=>v.size!==1).map(([key,v])=>({key,alternatives:[...v.values()],reason:'UNRESOLVED_SOURCE_CONTRADICTION'}));
  for(const k of ['support','counter'])out.EYE04[k]=out.EYE04[k].filter(q=>!conflictPeers.has(JSON.stringify([horse,q.events[0],q.detail.peer,q.events[2]])));
  if(conflictPeers.size)out.EYE04.holds.push('CONFLICTING_PEER_WITNESS_HELD');
  out.EYE06=evaluateScopedEye({eye:'EYE06',history:H,current,extra});
@@ -212,7 +213,7 @@ export function recalculateEyeClaims({rules,history,current,field,horse,paths,co
   if(!['F','C'].includes(item.category)&&!isVerifiedScopedEye(extra?.[a.eye])){item.reason='SCOPED_SOURCE_ADMISSION_REQUIRED';continue;}
   const evidence=refs(r.support.map(q=>q.refs),r.counter.map(q=>q.refs),a.eye==='EYE07'||a.eye==='EYE09'||a.eye==='EYE10'||a.eye==='EYE11'||a.eye==='EYE12'||a.eye==='EYE15'?current.refs:[]);
   if(!evidence.length)continue;
-  const f=emit(a.eye,'EYE_RULE_'+a.eye,{support:r.support,counter:r.counter,holds:r.holds},evidence,['HISTORICAL_DISCOVERY_NOT_CURRENT_CERTIFICATION']);
+  const f=emit(a.eye,'EYE_RULE_'+a.eye,{support:r.support,counter:r.counter,holds:r.holds,conflicts:r.conflicts??[]},evidence,['HISTORICAL_DISCOVERY_NOT_CURRENT_CERTIFICATION']);
   if(!f)continue;
   const common=targets[a.eye],target=items.get(common);
   if(!target||!['F','C'].includes(target.category))continue;
@@ -224,14 +225,14 @@ export function recalculateEyeClaims({rules,history,current,field,horse,paths,co
   const q=emit(common,'EYE_RECALCULATED_'+common,claim,refs(f.refs,a.support.map(x=>x.refs)),['NO_AUTOMATIC_GRADE_OR_ROUTE_PROMOTION'],'CONDITIONAL_HYPOTHESIS');
   if(q)returned.push({eye:a.eye,eyeId:f.id,target:common,findingId:q.id,refs:q.refs,state,gradeEligible:false});
  }
- const claims=review.flatMap(a=>a.support.filter(x=>x.scenario).map(x=>({eye:a.eye,scenario:x.scenario,responses:x.applicable.filter(e=>!x.responseEvents.length||x.responseEvents.includes(e)).map(e=>({event:e,finish:byEvent.get(e).finish,holds:x.holds,refs:byEvent.get(e).responseRefs??byEvent.get(e).refs})),counters:a.counter.filter(c=>!c.detail.scenario||c.detail.scenario===x.scenario),refs:x.refs})));
+ const claims=review.flatMap(a=>a.support.filter(x=>x.scenario&&returned.some(r=>r.eye===a.eye)).map(x=>({eye:a.eye,commonItem:targets[a.eye],commonFindingId:returned.find(r=>r.eye===a.eye).findingId,scenario:x.scenario,responses:x.applicable.filter(e=>!x.responseEvents.length||x.responseEvents.includes(e)).map(e=>({event:e,finish:byEvent.get(e).finish,holds:x.holds,refs:byEvent.get(e).responseRefs??byEvent.get(e).refs})),counters:a.counter.filter(c=>!c.detail.scenario||c.detail.scenario===x.scenario),refs:x.refs})));
  // Counter-only discoveries also affect the corresponding scenario;
  // unbound roles are recorded as holds, not assigned to a scenario.
- for(const a of review)for(const c of a.counter){
+ for(const a of review.filter(a=>returned.some(r=>r.eye===a.eye)))for(const c of a.counter){
   const es=c.events??[c.newer,c.older],role=es.map(e=>byEvent.get(e)).filter(z=>z&&same(z,current)&&complete(z)&&z.role).map(z=>'ORDINAL_'+z.role);
   const scenarios=c.detail.scenario?[c.detail.scenario]:uniq(role);
-  for(const scenario of scenarios)if(!claims.some(q=>q.eye===a.eye&&q.scenario===scenario&&q.counters.includes(c)))claims.push({eye:a.eye,scenario,responses:[],counters:[c],refs:c.refs});
+  for(const scenario of scenarios)if(!claims.some(q=>q.eye===a.eye&&q.scenario===scenario&&q.counters.includes(c)))claims.push({eye:a.eye,commonItem:targets[a.eye],commonFindingId:returned.find(r=>r.eye===a.eye).findingId,scenario,responses:[],counters:[c],refs:c.refs});
  }
  const response=recomputeConditionalRoutes({field,horse,claims,baseline:paths,rosterBound,comparisons,currentHolds:contextKeys.filter(k=>current.context[k]==null).map(k=>'CURRENT_MISSING_'+k)});
- return {review,returned,heldCombinations,response,scope:'EVIDENCE_SPECIFIC_REANALYSIS_NOT_FORMAL_GRADE'};
+ return {review,returned,claims,heldCombinations,response,scope:'EVIDENCE_SPECIFIC_REANALYSIS_NOT_FORMAL_GRADE'};
 }
