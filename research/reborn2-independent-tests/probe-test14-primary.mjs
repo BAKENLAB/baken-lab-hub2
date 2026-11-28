@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {readFileSync} from 'node:fs';
+const load=n=>import(pathToFileURL(resolve(process.argv[2],'implementation/reborn2-pilot/'+n)).href);
+const {evaluateEyeRules:run,recalculateEyeClaims:recalc}=await load('normal-eye-rules.mjs');
+const {recomputeConditionalRoutes:response,classifyHistoricalField:classify,independentConditionPair:independent}=await load('normal-eye-response.mjs');
+const {scopedInputForNormal,dispatchScopedEye,prepareScopedGraph,isVerifiedScopedEye}=await load('normal-eye-scoped.mjs');
+// Detached comparison operands only, not a race graph or actual facts.
+const ctx={surfaceLiteral:'S',distanceM:1400,goingLiteral:'G',directionLiteral:'D',classLiteral:'C'},current={event:'TARGET',venue:'V',context:ctx,refs:['target']},own='SUBJECT';
+const o=(event,date,more={})=>({event,date,venue:'V',context:ctx,count:8,starterBound:true,finish:4,role:'OTHER',convention:'BOUND',refs:[event],contextRefs:['ctx:'+event],responseRefs:['resp:'+event],...more});
+const r=(horse,no,roles,status='ACTIVE')=>({horse,no,roles,status,refs:[horse]});
+const field=[r('L',1,['FORWARD']),r(own,2,['OTHER']),r('R',3,['FORWARD']),r('X',4,['OTHER'])],alt=[...field.slice(0,3),r('X',4,['FORWARD'])],comparisons=field.filter(x=>x.horse!==own).map(x=>({rival:x.horse,state:'SUPPORT',refs:[x.horse]}));
+const base={field,horse:own,baseline:[],rosterBound:true,comparisons,currentHolds:[]},claim={eye:'EYE07',scenario:'ORDINAL_OTHER',responses:[{event:'A',finish:1,holds:[],refs:['A']},{event:'B',finish:1,holds:[],refs:['B']}],counters:[],refs:['ctx']};
+const win=z=>z.routes.find(x=>x.kind==='WIN'&&x.scenario==='ORDINAL_OTHER').state;
+const tests=[];function t(id,fn,expected){let actual;try{actual=fn()}catch(e){actual='REJECTED:'+e.message}const pass=JSON.stringify(actual)===JSON.stringify(expected);const row={id,expected,actual,pass};tests.push(row);console.log('TEST13_EXTRA '+JSON.stringify(row));}
+const {recomputePrimaryAnalysis:primary}=await load('normal-primary-reanalysis.mjs');
+const {checkpointGrid}=await load('normal-eye-rules.mjs');
+const map=JSON.parse(readFileSync(resolve(process.argv[2],'implementation/reborn2-work09/normal-material-115.json'),'utf8')),refs=(...xs)=>[...new Set(xs.flat(Infinity).filter(Boolean))].sort();
+const prior=[o('A','3',{finish:1,positions:[2,6,5],convention:'CORNER:2,3,4',profile:field}),o('B','2',{finish:1,positions:[2,6,5],convention:'CORNER:2,3,4',profile:field})];
+const rel=comparisons.map(c=>({...c,direct:prior.map(z=>({event:z.event,order:'SUPPORT',refs:[z.event,c.rival]})),common:[]}));
+function chain(eye,h=prior,f=field,cmp=rel,opts={}){
+ const items=new Map(map.items.map(i=>[i.id.startsWith('EYE-')?i.id.replace('-',''):'RANK'+i.id,{category:i.category,findings:[]} ]));let seq=0;
+ const emit=(id,type,value,rs,limits,state)=>{const x={id:'detached-'+(++seq),type,value,refs:refs(rs),limits,state};items.get(id).findings.push(x);return x};
+ const rules=run({history:h,current,field:f,horse:own});
+ const review=eye?recalc({rules,history:h,current,field:f,horse:own,paths:[],comparisons:cmp,sourceGroups:xs=>xs,rosterBound:true,refs,emit,items}):null;
+ const out=primary({horse:own,field:f,history:h,current,claims:review?.claims??[],items,comparisons:cmp,baseline:[],rosterBound:true,close:xs=>refs(xs),refs,emit,...opts});
+ return {out,review,items,rules};
+}
+const brief=x=>({ability:x.out.currentAbility,axes:x.out.axes.map(a=>[a.axis,a.state]),win:x.out.winPaths.length,place:x.out.placePaths.length,counter:x.out.counterPaths.length,field:x.out.fieldRange,relative:x.out.relative.map(r=>[r.rival,r.reportedState]),holds:x.out.holds,routes:x.out.routes.map(r=>({kind:r.kind,scenario:r.scenario,state:r.state,events:r.events.map(e=>e.event),holds:r.holds})),items:[...x.items].filter(([id,i])=>i.findings.length).map(([id,i])=>[id,i.findings.length]),grade:x.out.formalGrade});
+const off=chain(false),on=chain(true),unknown=chain(true,prior,field.map(x=>x.horse==='R'?{...x,status:'UNKNOWN'}:x)),missing=chain(true,prior,field,rel.filter(x=>x.rival!=='R')),held=chain(true,prior,field,rel,{currentHolds:['CURRENT_EVIDENCE_UNVERIFIED']});
+console.log('TEST14_PRIMARY '+JSON.stringify({off:brief(off),on:brief(on),unknown:brief(unknown),missing:brief(missing),held:brief(held)}));
+t('primary-off-held',()=>[off.out.winPaths.length,off.out.placePaths.length,off.out.currentAbility],[0,0,'HELD']);
+t('primary-on-chain',()=>[on.out.winPaths.length,on.out.placePaths.length,on.out.currentAbility,on.items.get('RANK74').findings.length,on.items.get('RANK100').findings.length],[1,1,'CONDITIONAL_REPORTED_PERFORMANCE_SUPPORT',1,1]);
+t('primary-five-axes-on',()=>on.out.axes.map(x=>x.state),['SUPPORT','SUPPORT','SUPPORT','SUPPORT','SUPPORT']);
+t('primary-unknown-rival-held-retained',()=>[unknown.out.winPaths.length,unknown.out.placePaths.length,unknown.out.relative.find(x=>x.rival==='R').reportedState,unknown.out.field.some(x=>x.horse==='R')],[0,0,'HELD',true]);
+t('primary-missing-comparison-held',()=>[missing.out.winPaths.length,missing.out.placePaths.length,missing.out.relative.find(x=>x.rival==='R').reportedState],[0,0,'HELD']);
+t('primary-current-hold-no-route',()=>[held.out.winPaths.length,held.out.placePaths.length,held.out.currentAbility],[0,0,'HELD']);
+t('primary-grade-null',()=>[off,on,unknown,missing,held].every(x=>x.out.formalGrade===null),true);
+t('primary-grid-zero-held',()=>checkpointGrid({...prior[0],finish:0}),null);
+t('primary-grid-over-count-held',()=>checkpointGrid({...prior[0],finish:9}),null);
+t('primary-grid-negative-held',()=>checkpointGrid({...prior[0],finish:-1}),null);
+t('conditional-place-negative-invalid',()=>response({...base,claims:[{...claim,responses:claim.responses.map(x=>({...x,finish:-1}))}]}).routes.find(x=>x.kind==='PLACE'&&x.scenario==='ORDINAL_OTHER').state,'HELD');
+const later=(finish,refs)=>({horse:'PEER',finish:1,winner:true,refs:['peer'],later:[{event:'LATER',comparable:true,complete:true,finish,refs}]});
+const dup=run({history:[o('A','3',{opponents:[later(2,['w1']),later(2,['w2'])]})],current,field,horse:own}).EYE05;
+t('peer-duplicate-merge-both-witnesses',()=>[dup.support.length,dup.support[0]?.refs.includes('w1'),dup.support[0]?.refs.includes('w2')],[1,true,true]);
+const conflict=run({history:[o('A','3',{opponents:[later(2,['w1']),later(6,['w2'])]})],current,field,horse:own}).EYE05;
+t('peer-conflicting-witness-held',()=>[conflict.support.length,conflict.counter.length,conflict.conflicts.length,conflict.holds.length>0],[0,0,1,true]);
+const last=o('LAST','4',{context:{...ctx,goingLiteral:'OTHER'}}),poor=o('A','3',{finish:6,convention:null}),good=o('B','2',{finish:2,convention:null});
+const e7=run({history:[last,poor,good],current,field,horse:own}).EYE07;
+console.log('TEST14_EYE07 '+JSON.stringify(e7));
+t('EYE07-unlabelled-valid-historical-adverse-retained',()=>e7.counter.some(x=>x.events.includes('A')),true);
+t('EYE07-known-convention-adverse',()=>run({history:[last,{...poor,convention:'BOUND'},good],current,field,horse:own}).EYE07.counter.length,1);
+console.log('TEST14_SUMMARY '+JSON.stringify({total:tests.length,match:tests.filter(x=>x.pass).length,mismatch:tests.filter(x=>!x.pass).length,scope:'detached function operands only, local support axes are not certified current ability'}));
