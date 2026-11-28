@@ -326,7 +326,7 @@ export function analyzeNormalContext(packet,roster,base,{fixture=false,diagnosti
     const pairs=[];
     for(let i=0;i<rr.length;i++)for(let j=i+1;j<rr.length;j++){
      const a=rr[i],b=rr[j];if(a.p.convention!==b.p.convention)continue;
-     pairs.push({event:e.eventId,horses:[a.r.nativeId,b.r.nativeId],grid:a.p.convention,runners:[a,b].map(x=>({horse:x.r.nativeId,role:x.p.role,first:x.p.positions[0],last:x.p.last})),refs:close(refs(e.eventRoot,compare(card,e).refs,a.p.refs,b.p.refs,o(a.r,'status'),o(b.r,'status'),o(a.r,'no'),o(b.r,'no')))});
+     pairs.push({event:e.eventId,horses:[a.r.nativeId,b.r.nativeId],grid:a.p.convention,count:classified(e).count,starterBound:classified(e).starterBound,runners:[a,b].map(x=>({horse:x.r.nativeId,role:x.p.role,first:x.p.positions[0],last:x.p.positions.at(-1),positions:x.p.positions,finish:v(x.r,'finish'),status:v(x.r,'status'),refs:close(refs(x.p.refs,o(x.r,'status'),o(x.r,'no'),o(x.r,'finish')))})),refs:close(refs(e.eventRoot,compare(card,e).refs,a.p.refs,b.p.refs,o(a.r,'status'),o(b.r,'status'),o(a.r,'no'),o(b.r,'no'),o(a.r,'finish'),o(b.r,'finish')))});
     }
     return pairs;
    });
