@@ -30,17 +30,19 @@ export function evaluateScopedEye({eye,history,current,extra}){
  if(eye==='EYE06'){
   // Actual official incident at latest run, exact affected scenario;
   // absence of an incident report is NOT evidence of its removal.
-  const z=history.find(x=>x.event===e.incident?.event),alt=byEvent.get(e.comparableResponse?.event);
-  if(!z||z!==history[0]||!alt||!e.incident?.official||!e.removal?.explicitMechanism||!e.removal?.scenario||e.removal.scenario!==e.comparableResponse?.scenario||e.removal.state!=='MECHANISM_ABSENT_IN_CONDITIONAL_SCENARIO'||!same(alt,current)||!complete(alt))return result([],[],['INCIDENT_CAUSAL_OR_SCENARIO_COMPARISON_UNBOUND']);
-  const q=edge(z,alt,{incident:e.incident.kind,scenario:e.removal.scenario,mechanism:e.removal.explicitMechanism,responseFinish:alt.finish});q.refs=uniq([...q.refs,...e.refs]);(top(alt)?s:c).push(q);
+  const z=history.find(x=>x.event===e.incident?.event);
+  if(!z||z!==history[0]||!e.incident?.official||!e.removal?.explicitMechanism||!e.removal?.scenario||e.removal.state!=='MECHANISM_ABSENT_IN_CONDITIONAL_SCENARIO')return result([],[],['INCIDENT_CAUSAL_OR_SCENARIO_COMPARISON_UNBOUND']);
+  for(const response of e.comparableResponses??[]){const alt=byEvent.get(response.event);if(!alt||e.removal.scenario!==response.scenario||!same(alt,current)||!complete(alt))continue;
+   const q=edge(z,alt,{incident:e.incident.kind,scenario:e.removal.scenario,mechanism:e.removal.explicitMechanism,responseFinish:alt.finish});q.refs=uniq([...q.refs,...e.refs]);q.conditionRefs=e.refs;q.responseEvents=[alt.event];q.responseRefs=alt.responseRefs??alt.refs;(top(alt)?s:c).push(q);
+  }
  }
  if(eye==='EYE08'){
   // Compare response at the exact effective target geometry to response
   // at a distinct geometry, holding other context constant.
   const target=e.geometries?.find(g=>g.event===current.event);
   if(!target||!target.effective||!target.shapeId)return result([],[],['EFFECTIVE_TARGET_GEOMETRY_UNBOUND']);
-  for(const a of history)for(const b of history){const ga=e.geometries.find(g=>g.event===a.event),gb=e.geometries.find(g=>g.event===b.event);if(!ga?.effective||!gb?.effective||ga.shapeId!==target.shapeId||gb.shapeId===target.shapeId||!same(a,b,['venue','directionLiteral'])||!same(a,current,['venue','directionLiteral'])||!complete(a)||!complete(b))continue;
-   const q=edge(a,b,{targetShape:target.shapeId,otherShape:gb.shapeId,targetFinish:a.finish,otherFinish:b.finish});q.refs=uniq([...q.refs,...target.refs,...ga.refs,...gb.refs]);(a.finish*b.count<b.finish*a.count?s:c).push(q);
+  for(const a of history)for(const b of history){const ga=e.geometries.find(g=>g.event===a.event),gb=e.geometries.find(g=>g.event===b.event);if(!ga?.effective||!gb?.effective||ga.shapeId!==target.shapeId||gb.shapeId===target.shapeId||!same(a,b,['venue','directionLiteral'])||!same(a,current,['venue','directionLiteral'])||!complete(a)||!complete(b)||!a.role||a.role!==b.role||a.finish*b.count===b.finish*a.count)continue;
+   const q=edge(a,b,{scenario:'ORDINAL_'+a.role,targetShape:target.shapeId,otherShape:gb.shapeId,targetFinish:a.finish,otherFinish:b.finish});q.conditionRefs=uniq([...target.refs,...ga.refs,...gb.refs]);q.responseRefs=a.responseRefs??a.refs;q.responseEvents=[a.event];q.refs=uniq([...q.refs,...q.conditionRefs]);(a.finish*b.count<b.finish*a.count?s:c).push(q);
   }
  }
  if(eye==='EYE14'){
@@ -48,7 +50,7 @@ export function evaluateScopedEye({eye,history,current,extra}){
   // ordered rule AND direct comparable response to each current rival.
   const rule=e.rule,previous=history[0];
   if(!previous||!rule?.effective||rule.fromEvent!==previous.event||rule.toEvent!==current.event||rule.relation!=='LOWER_COMPETITION_LEVEL'||!e.transfer?.verified||!Array.isArray(e.rivalRelations)||!e.currentRivals?.length)return result([],[],['EFFECTIVE_CLASS_TRANSFER_OR_RIVAL_EVIDENCE_UNBOUND']);
-  for(const id of e.currentRivals){const rel=e.rivalRelations.filter(x=>x.rival===id);if(!rel.length){holds.push('CURRENT_RIVAL_UNRESOLVED:'+id);continue;}for(const x of rel){if(!byEvent.has(x.event)||!['SUPPORT','COUNTER'].includes(x.order)){holds.push('RIVAL_COMPARISON_UNRESOLVED:'+id);continue;}const q={events:[x.event,previous.event],detail:{rival:id,order:x.order,rule:rule.relation},refs:uniq([...e.refs,...x.refs])};(x.order==='SUPPORT'?s:c).push(q);}}
+  for(const id of e.currentRivals){const rel=e.rivalRelations.filter(x=>x.rival===id);if(!rel.length){holds.push('CURRENT_RIVAL_UNRESOLVED:'+id);continue;}for(const x of rel){if(!byEvent.has(x.event)||!['SUPPORT','COUNTER'].includes(x.order)){holds.push('RIVAL_COMPARISON_UNRESOLVED:'+id);continue;}const z=byEvent.get(x.event);const q={events:[x.event,previous.event],detail:{rival:id,order:x.order,rule:rule.relation,scenario:z.role?'ORDINAL_'+z.role:null},refs:uniq([...e.refs,...x.refs]),conditionRefs:e.refs,responseRefs:z.responseRefs??z.refs,responseEvents:[x.event]};(x.order==='SUPPORT'?s:c).push(q);}}
  }
  return result(s,c,holds.length?holds:s.length||c.length?[]:['NO_COMPARABLE_SCOPED_RESPONSE']);
 }
