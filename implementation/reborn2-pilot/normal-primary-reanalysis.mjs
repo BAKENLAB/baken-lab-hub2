@@ -95,6 +95,11 @@ export function recomputePrimaryAnalysis({horse,field,history,current,claims,ite
    return {rival:q.horse,status:q.status,roles:q.roles,state:q.status!=='ACTIVE'||!q.roles.length?'HELD':state(s,c),historicalState:original?.historicalState??original?.state??'HELD',direct,common,refs:close(refs(q.refs,all.map(d=>d.refs)))};
   });
   const counters=local.flatMap(c=>c.counters.map(q=>({...q,commonItem:c.commonItem})));
+  // Independent-history transfer adjudication: review every actual response
+  // and its competing field rather than demand a prior meeting with today's
+  // entire field. This does not claim a forecast of pace from ordinal ranks.
+  const independentReview=reviewIndependentTransfer({horse,role,history:binding.valid,field:possible,fieldRange,hypothesis,eventReview,relative,indirectFindings,historicalAdverse,counters,verifiedRegistry,issued,current,close,refs});
+
   for(const kind of ['WIN','PLACE']){
    const qualifies=z=>validResponseRank(z)&&(kind==='WIN'?z.finish===1:z.finish<=3);
    const applicable=eventReview.filter(z=>!z.holds.length),positive=applicable.filter(z=>qualifies(z)&&supportEvents.includes(z.event)),negative=applicable.filter(z=>validResponseRank(z)&&!qualifies(z));
@@ -108,12 +113,12 @@ export function recomputePrimaryAnalysis({horse,field,history,current,claims,ite
    const ahead=relative.filter(r=>['COUNTER','MIXED'].includes(r.state));
    const adverse=negative.length>0||relevantCounters.length>0||inherited.length>0||(kind==='WIN'&&ahead.length>0);
    const unresolved=relative.filter(r=>r.state==='HELD');
-   const routeHolds=uniq([...holds,...interaction.holds,...globalField.holds,...hypothesis.holds,...(interactionFindings.length!==4?['COMMON_FIELD_REANALYSIS_NOT_BOUND']:[]),...historicalAdverse.map(z=>'HISTORICAL_COUNTER_APPLICABILITY_UNRESOLVED:'+z.responseEvent),...missingEvents.map(id=>'RESPONSE_EVENT_UNBOUND:'+id),...(!own?.roles.includes(role)?['SUBJECT_ROLE_NOT_SUPPORTED']:[]),...unresolved.map(r=>'RIVAL_COMPARISON_UNRESOLVED:'+r.rival),...unresolvedCounters.map(()=> 'EYE_COUNTER_RELEVANCE_UNRESOLVED'),...eventReview.filter(z=>z.holds.length&&(!validResponseRank(z)||!qualifies(z))).map(z=>'ADVERSE_RESPONSE_APPLICABILITY_UNRESOLVED:'+z.event),...(!repeated&&!adverse?['REPEATED_COMPARABLE_RESPONSE_NOT_ESTABLISHED']:[])]);
+   const routeHolds=uniq([...holds,...interaction.holds,...globalField.holds,...hypothesis.holds,...(!globalField.coherentEvents.length?independentReview.holds:[]),...(interactionFindings.length!==4?['COMMON_FIELD_REANALYSIS_NOT_BOUND']:[]),...historicalAdverse.map(z=>'HISTORICAL_COUNTER_APPLICABILITY_UNRESOLVED:'+z.responseEvent),...missingEvents.map(id=>'RESPONSE_EVENT_UNBOUND:'+id),...(!own?.roles.includes(role)?['SUBJECT_ROLE_NOT_SUPPORTED']:[]),...unresolved.map(r=>'RIVAL_COMPARISON_UNRESOLVED:'+r.rival),...unresolvedCounters.map(()=> 'EYE_COUNTER_RELEVANCE_UNRESOLVED'),...eventReview.filter(z=>z.holds.length&&(!validResponseRank(z)||!qualifies(z))).map(z=>'ADVERSE_RESPONSE_APPLICABILITY_UNRESOLVED:'+z.event),...(!repeated&&!adverse?['REPEATED_COMPARABLE_RESPONSE_NOT_ESTABLISHED']:[])]);
    const routeState=routeHolds.length?'HELD':state(repeated,adverse);
    // Decision dependencies can include adverse and held facts; never use
    // their union as an affirmative dependency set for current ability.
    const affirmativeRefs=routeState==='SUPPORT'?close(refs(current.refs,positive.map(z=>z.refs),relative.filter(r=>r.state==='SUPPORT').map(r=>r.refs),interactionFindings.map(f=>f.refs))):[];
-   reviewed.push({kind,scenario,mode:'COMMON_REANALYSIS_RESPONSE',state:routeState,events:positive,counter:negative,holds:routeHolds,field:possible,relative,interaction,globalField,hypothesis,affirmativeRefs,diagnosticRefs:uniq([...inventory.diagnosticRefs,...(issued?.registry.diagnosticRefs??[]),...(issued?.rejected??[]).flatMap(x=>arr(x.original?.refs)),...binding.held.flatMap(x=>arr(x.original?.refs))]),counterRefs:close(refs(negative.map(z=>z.refs),relevantCounters.map(z=>z.refs),inherited.map(z=>z.refs),relative.filter(r=>['COUNTER','MIXED'].includes(r.state)).flatMap(r=>[...r.direct,...r.common].filter(d=>d.order==='COUNTER').map(d=>d.refs)))),indirectFindings,interactionFindings,historicalAdverse,commonReturns:local.map(c=>({item:c.commonItem,findingId:c.commonFindingId,eye:c.eye})),unresolvedCounters,relevantCounters,fieldProfileComparisons:eventReview.map(z=>({event:z.event,state:z.composition,holds:z.holds,refs:z.refs})),refs:close(refs(current.refs,fieldRange.refs,interaction.refs,globalField.refs,hypothesis.refs,interactionFindings.map(f=>f.refs),historicalAdverse.map(z=>z.refs),eventReview.map(z=>z.refs),relative.map(z=>z.refs),inherited.map(p=>p.refs),counters.map(q=>q.refs))),gradeEligible:false,scope:'DIAGNOSTIC_CONDITIONAL_NOT_FORMAL_GRADE'});
+   reviewed.push({kind,scenario,mode:'COMMON_REANALYSIS_RESPONSE',state:routeState,events:positive,counter:negative,holds:routeHolds,field:possible,relative,interaction,globalField,hypothesis,independentReview,affirmativeRefs,diagnosticRefs:uniq([...inventory.diagnosticRefs,...(issued?.registry.diagnosticRefs??[]),...(issued?.rejected??[]).flatMap(x=>arr(x.original?.refs)),...binding.held.flatMap(x=>arr(x.original?.refs))]),counterRefs:close(refs(negative.map(z=>z.refs),relevantCounters.map(z=>z.refs),inherited.map(z=>z.refs),relative.filter(r=>['COUNTER','MIXED'].includes(r.state)).flatMap(r=>[...r.direct,...r.common].filter(d=>d.order==='COUNTER').map(d=>d.refs)))),indirectFindings,interactionFindings,historicalAdverse,commonReturns:local.map(c=>({item:c.commonItem,findingId:c.commonFindingId,eye:c.eye})),unresolvedCounters,relevantCounters,fieldProfileComparisons:eventReview.map(z=>({event:z.event,state:z.composition,holds:z.holds,refs:z.refs})),refs:close(refs(current.refs,fieldRange.refs,interaction.refs,globalField.refs,hypothesis.refs,interactionFindings.map(f=>f.refs),historicalAdverse.map(z=>z.refs),eventReview.map(z=>z.refs),relative.map(z=>z.refs),inherited.map(p=>p.refs),counters.map(q=>q.refs))),gradeEligible:false,scope:'DIAGNOSTIC_CONDITIONAL_NOT_FORMAL_GRADE'});
   }
  }
  const winPaths=reviewed.filter(p=>p.kind==='WIN'&&p.state==='SUPPORT'),placePaths=reviewed.filter(p=>p.kind==='PLACE'&&p.state==='SUPPORT'),counterPaths=reviewed.filter(p=>['MIXED','COUNTER'].includes(p.state));
@@ -145,4 +150,40 @@ export function recomputePrimaryAnalysis({horse,field,history,current,claims,ite
   if(routes.some(p=>p.state!=='HELD'))emit(item,'COMMON_REANALYZED_'+kind+'_RESPONSE',{paths,routes},routes.map(p=>p.refs),['CONDITIONAL_RESEARCH_NOT_GRADE'],'CONDITIONAL_HYPOTHESIS');
  }
  return {axes,synthesis,raceEvidence:issued,priorRANK36,winPaths,placePaths,counterPaths,routes:reviewed,relative,field:possible,fieldRange,holds,commonReturns:supportedItems,currentAbility:winPaths.length||placePaths.length?'CONDITIONAL_REPORTED_PERFORMANCE_SUPPORT':'HELD',formalGrade:null,scope:'PRIMARY_PRIVATE_RESEARCH_ANALYSIS_NOT_ADOPTED_SABC'};
+}
+
+export function reviewIndependentTransfer({horse,role,history,field,fieldRange,hypothesis,eventReview,relative,indirectFindings,historicalAdverse,counters,verifiedRegistry,issued,current,close,refs}){
+ const holds=[],responses=[];
+ if(!verifiedRegistry||!issued)holds.push('INDEPENDENT_EVENT_REGISTRY_NOT_ISSUED');
+ // Historical field profiles are measured from each rival's earlier
+ // observed roles; they do not identify a physical current pace.
+ for(const h of history.filter(z=>z.role===role)){
+  const q=eventReview.find(z=>z.event===h.event);
+  const p=h.profile?interval(h.profile):null,relation=intervalRelation(fieldRange,p);
+  const contextMatch=q?.contextMatch===true;
+  const grid=checkpointGrid(h);
+  const comparable=!!grid&&contextMatch&&validResponseRank(h)&&relation==='OVERLAP';
+  const refsFor=close(refs(h.refs,h.responseRefs,h.contextRefs,p?.refs));
+  const holdsFor=uniq([...(!contextMatch?['EXACT_CONTEXT_UNBOUND']:[]),...(!grid?['CHECKPOINT_UNBOUND']:[]),...(relation!=='OVERLAP'?['COMPETITOR_PROFILE_'+relation]:[]),...(!validResponseRank(h)?['RANK_UNBOUND']:[]),...(!q?['COMMON_RESPONSE_NOT_BOUND']:[])]);
+  responses.push({event:h.event,finish:h.finish,grid,profileRelation:relation,contextMatch,state:!comparable||holdsFor.length?'HELD':h.finish<=3?'OBSERVED_CONDITIONAL_SUPPORT':'OBSERVED_CONDITIONAL_COUNTER',holds:holdsFor,refs:refsFor});
+ }
+ const individuals=hypothesis.alternative.individualResponses.map(x=>({horse:x.horse,roles:field.find(h=>h.horse===x.horse)?.roles??[],events:uniq(x.observations.map(r=>r.event)),observations:x.observations,held:!x.observations.length}));
+ const rivalReview=hypothesis.rivals.map(r=>{
+  const common=indirectFindings.filter(f=>f.comparison.rival===r.rival);
+  const comparisons=[...r.direct,...common.map(f=>({...f.comparison,findingId:f.findingId}))];
+  return {rival:r.rival,state:!comparisons.length?'HELD':state(comparisons.some(d=>d.order==='SUPPORT'),comparisons.some(d=>d.order==='COUNTER')),comparisons,heldAlternatives:[...r.directReviews,...r.indirectReviews].filter(d=>d.state==='HELD').map(d=>d.reason),refs:close(refs(comparisons.map(d=>d.refs)))};
+ });
+ const support=responses.filter(r=>r.state==='OBSERVED_CONDITIONAL_SUPPORT'),counter=responses.filter(r=>r.state==='OBSERVED_CONDITIONAL_COUNTER');
+ if(new Set(support.map(r=>r.event)).size<2)holds.push('REPEATED_INDEPENDENT_COMPETITIVE_RESPONSE_UNBOUND');
+ if(individuals.some(x=>x.held))holds.push('INDIVIDUAL_COMPARABLE_RESPONSE_UNBOUND');
+ if(rivalReview.some(r=>r.state==='HELD'))holds.push('RELATIVE_COMPETITION_UNBOUND');
+ if(rivalReview.some(r=>r.heldAlternatives.length))holds.push('RELATIVE_ALTERNATIVE_UNRESOLVED');
+ if(responses.some(r=>r.state==='HELD'))holds.push('PAST_RESPONSE_APPLICABILITY_UNRESOLVED');
+ if(historicalAdverse.length||counters.length)holds.push('RELATED_COUNTER_REVIEW_REQUIRED');
+ // The present graph supplies ordinal and role observations, not an
+ // independently established simultaneous competitive-transfer mechanism.
+ // Do not convert profile overlap or pair rank direction into that proof.
+ holds.push('SIMULTANEOUS_COMPETITIVE_TRANSFER_MECHANISM_UNPROVEN');
+ const adverse=counter.length>0||rivalReview.some(r=>['COUNTER','MIXED'].includes(r.state));
+ return {state:'HELD',evidenceState:state(support.length>0,adverse),support,counter,responses,individuals,rivalReview,holds:uniq(holds),affirmativeRefs:[],counterRefs:close(refs(counter.map(r=>r.refs),rivalReview.flatMap(r=>r.comparisons.filter(d=>d.order==='COUNTER').map(d=>d.refs)))),scope:'INDEPENDENT_HISTORY_COMPETITIVE_RESPONSE_REVIEW_NOT_CURRENT_CERTIFICATION'};
 }
