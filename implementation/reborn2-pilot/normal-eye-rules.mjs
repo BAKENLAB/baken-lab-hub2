@@ -133,7 +133,7 @@ export function recalculateEyeClaims({rules,history,current,field,horse,paths,co
   // context/role/route. No positive promotion by counts or labels.
   const support=r.support.map(q=>{
    const events=q.events??[q.newer,q.older],zs=events.map(e=>byEvent.get(e)).filter(Boolean);
-   const applicable=zs.filter(z=>same(z,current)&&complete(z));
+   const applicable=zs.filter(z=>same(z,current)&&complete(z)&&(!q.responseEvents?.length||q.responseEvents.includes(z.event)));
    const scenario=q.detail.scenario??(q.detail.role?'ORDINAL_'+q.detail.role:null);
    const relevant=paths.filter(p=>scenario?p.scenario===scenario:p.events.some(z=>applicable.some(a=>a.event===z.event)));
    const positive=relevant.filter(p=>p.state==='SUPPORT'&&p.events.some(z=>applicable.some(a=>a.event===z.event)));
