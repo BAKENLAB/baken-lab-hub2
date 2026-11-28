@@ -22,7 +22,7 @@ jobs:
           ref: 57ffe1d4c77c65650e9c915643f4604555ca4f0e
           path: fixed-codex30
           persist-credentials: false
-      - name: Test18 exact retry after new probe import correction
+      - name: Test18 exact retry after local name correction
         shell: bash
         run: |
           set -e
