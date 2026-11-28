@@ -53,7 +53,7 @@ function graph(s,mode){
  const context=(e,facts)=>{for(const [a,b] of [['distance','distanceM'],['surface','surfaceLiteral'],['going','goingLiteral'],['direction','directionLiteral']])if(facts[a])queue(e,null,b,facts[a],a==='distance'?number(facts[a],'m',600,5000,true):literal(facts[a]));
   // Class titles, rules, reported counts and unclassified archive rows
   // remain held; never turn coverage or a field length into declaredCount.
-  if(facts.classLiteral)held.push({event:e.eventId,field:'classLiteral',reason:'CLASS_RULE_AND_LITERAL_SEMANTICS_NOT_CERTIFIED',source:source(e,null,'classLiteral',facts.classLiteral)});
+  if(facts.classLiteral)held.push({event:e.eventId,field:'classLiteral',reason:'CLASS_RULE_AND_LITERAL_SEMANTICS_NOT_CERTIFIED',source:rootOK(facts.classLiteral.root)?source(e,null,'classLiteral',facts.classLiteral):null});
   if(facts.lap){const f=facts.lap;if(f.unit==='s_race_level_200m_segments'&&Array.isArray(f.value)&&f.value.length&&f.value.every(x=>finite(x,3,40)))queue(e,null,'leaderLapSlots',f,f.value);else held.push({event:e.eventId,field:'lap',reason:'LAP_UNIT_OR_RECONCILIATION_HELD'});}
  };
  const historical=(e,r,f)=>{for(const [a,b,convert] of [['finish','finish',x=>number(x,'ordinal',1,24,true)],['clock','finishClockLiteral',clock],['final600','final600Ms',x=>{const n=number(x,'s',20,90);return n===null?null:Math.round(n*1000);}],['weight','weightG',weight],['bodyWeight','bodyWeightKg',x=>number(x,'kg',250,800,true)],['bodyWeightDelta','bodyWeightDeltaKg',x=>number(x,'kg',-100,100,true)],['sex_age','sexAge',literal],['equipment','equipmentLiteral',literal]])if(f[a])queue(e,r,b,f[a],convert(f[a]));
@@ -94,6 +94,11 @@ function graph(s,mode){
   const deps=a.k==='cornerPositionsLiteral'&&labelled.length?labelled:refs;
   const ref=add('OBSERVATION',{eventId:a.e.eventId,horseId:subject,field:a.k,state:'REPORTED',value:a.list[0].value},deps);dest[a.k]={state,value:a.list[0].value,evidenceId:ref};
  }
+ // Explicitly preserve conflict even when the upstream supply removed both ordinals.
+ for(const z of s.conflicts??[]){if(!z.reason?.includes('ORDINAL'))continue;const ev=z.event??z.key?.split('|')[0],id=z.horseId??z.key?.split('|')[2],e=events.get(ev),r=e?.rows.find(q=>q.nativeId===id);if(!r||r.observations.cornerPositionsLiteral?.state==='CONFLICT')continue;
+  const deps=[e.eventRoot,r.observations.no.evidenceId];if(rootOK(z.cardRoot)&&rootOK(z.storedRoot)){deps.push(source(e,r,'cornerPositionsLiteral',{root:z.cardRoot,unit:'ordinal_sequence_unlabeled',tier:'CONFLICT_CARD'}));deps.push(source(e,r,'cornerPositionsLiteral',{root:z.storedRoot,unit:'ordinal_sequence_labeled',tier:'CONFLICT_STORED'}));}
+  const ref=add('UNAVAILABLE_FIELD',{eventId:ev,horseId:id,field:'cornerPositionsLiteral',state:'CONFLICT',value:null,reason:'STAGE1_SOURCE_CONFLICT',cardValue:z.cardValue??null,storedValue:z.storedValue??null},deps);r.observations.cornerPositionsLiteral={state:'CONFLICT',value:null,evidenceId:ref,reason:'STAGE1_SOURCE_CONFLICT'};
+ }
  // No invented peer horse number, no peer-as-subject substitution.
  const localId=z=>eid('LOCAL',z.track,z.raceDate,z.raceNo);
  for(const z of s.local?.peers??[]){const a=events.get(localId(z.priorRace)),b=events.get(localId(z.followupRace)),h=byNo.get(z.currentNo),r=a?.rows.find(q=>q.nativeId===h?.horseId),f=r?.observations.finish;
@@ -112,7 +117,7 @@ function graph(s,mode){
 function execute(g,eyeEnabled){const out=computeNormalDiagnostic(g.packet,g.roster,{eyeEnabled});assert.ok(out.runners.every(h=>h.formalGrade===null));return {...out,stage1:{digest:g.digest,mode:g.mode,mapped:g.mapped,held:g.held,post:g.post,analysisAt:new Date().toISOString(),timing:'RETROSPECTIVE_ONLY_NO_PROSPECTIVE_CLAIM'},publicationAllowed:false,persistenceAllowed:false};}
 export function runWork29Supply(s,{eyeEnabled=true}={}){assert.ok(pins.has(s?.digest),'WORK29_FULL_SUPPLY_PIN_REQUIRED_NOT_RECEIPT');return execute(graph(s,'EXACT_WORK29_SUPPLY'),eyeEnabled);}
 export function buildOverlapInput(p,w){
- assert.equal(sha(p),P);assert.equal(sha(w),W);assert.equal(p.target.targetOutcomeIncluded,false);assert.ok(Object.values(p.guards).every(x=>x===false)&&Object.values(w.guards).every(x=>x===false));
+ assert.equal(sha(p),P);assert.equal(sha(w),W);assert.equal(p.target.targetOutcomeIncluded,false);assert.ok(['marketUsed','oddsIncluded','popularityIncluded','claimStarted','predictionSaved','frozenModified'].every(k=>p.guards[k]===false)&&p.guards.rankingEffect==='NONE_UNTIL_REVIEWED'&&Object.values(w.guards).every(x=>x===false));
  const t={circuit:'LOCAL',raceDate:p.target.raceDate,track:p.target.track,raceNo:p.target.raceNo,post:p.target.scheduledPost,cutoff:w.latestDbCheckAt,expectedCount:p.roster.length};
  const baseRoot={pin:P,sourceRef:p.source.raceCardUrl,observedAt:p.capture.renderedDomObservedAt},fact=(value,unit,root,tier='REPORTED_CARD_NOT_ORIGINAL')=>({value,unit,root,tier});
  const roster=p.roster.map((h,i)=>({no:h.no,horseId:h.horseId,status:h.status,name:h.name,identityRoot:{...baseRoot,pointer:'/roster/'+i}}));
@@ -125,7 +130,7 @@ export function buildOverlapInput(p,w){
   if(z.status==='CANCELLED'){cancelled.push(r);continue;}
   for(const [k,v,u] of [['distance',z.distanceM,'m'],['going',z.going,'literal'],['finish',z.finish,'ordinal'],['clock',sec(z.time),'s'],['final600',z.final3f,'s']])if(v!==null&&v!==undefined)r.facts[k]=fact(v,u,root);
   const c=w.cornerEvidence.find(q=>q.eventId===event&&q.horseId===h.horseId&&q.pastHorseNo===z.pastHorseNo);
-  if(c?.matchState==='CONFLICT')conflicts.push({event,horseId:h.horseId,pastNo:z.pastHorseNo,reason:'ORDINAL_CONFLICT'});
+  if(c?.matchState==='CONFLICT')conflicts.push({event,horseId:h.horseId,pastNo:z.pastHorseNo,reason:'ORDINAL_CONFLICT',cardValue:z.corners,storedValue:c.positions,cardRoot:root,storedRoot:{pin:W,sourceRef:c.sourceRef,observedAt:c.sourceCheckedAt,pointer:c.sourcePointer}});
   else if(c?.matchState==='MATCH'){assert.deepEqual(c.positions,z.corners);const rr={pin:W,sourceRef:c.sourceRef,observedAt:c.sourceCheckedAt,pointer:c.sourcePointer};r.facts.positions=fact(c.positions,'ordinal_sequence_labeled',rr,'STORED_MATCH');r.facts.labels=fact(c.cornerLabels,'corner_labels',rr,'STORED_MATCH');}
   else if(Array.isArray(z.corners)&&z.corners.length>=2)r.facts.ordinalUnlabeled=fact(z.corners,'ordinal_sequence_unlabeled',root);
   const e=w.historicalEvents.find(q=>q.eventId===event),m=e?.storedOfficialResult?.metadata;
