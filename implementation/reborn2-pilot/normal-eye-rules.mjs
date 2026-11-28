@@ -89,7 +89,7 @@ export function evaluateEyeRules({history,current,field,horse,extra=null}){
   const matches=H.filter(x=>x!==latest&&same(x,current)&&complete(x)&&x.role&&x.convention);
   for(const role of ['FORWARD','OTHER']){
    const rs=matches.filter(z=>z.role===role),good=rs.filter(top),bad=rs.filter(z=>!top(z));
-   for(const z of bad)out.EYE07.counter.push(edge(z,latest,{scenario:'ORDINAL_'+role,role,returnContext:current.context,finish:z.finish}));
+   for(const z of bad){const q=edge(z,latest,{scenario:'ORDINAL_'+role,role,returnContext:current.context,finish:z.finish});q.responseEvents=[z.event];q.conditionRefs=z.contextRefs??[];q.responseRefs=z.responseRefs??z.refs;out.EYE07.counter.push(q);}
    if(new Set(good.map(z=>z.event)).size>=2)for(const z of good){
     const q=edge(z,latest,{scenario:'ORDINAL_'+role,role,returnContext:current.context,finish:z.finish});
     q.responseEvents=[z.event];q.conditionRefs=z.contextRefs??[];q.responseRefs=z.responseRefs??z.refs;
@@ -163,7 +163,7 @@ export function recalculateEyeClaims({rules,history,current,field,horse,paths,co
  // Independent conditions, not two descriptions of the same evidence.
  // Require disjoint original source groups and same applicable scenario;
  // use support-specific refs, not shared target/field context refs.
- const combined=[],heldCombinations=[];
+ const combined=[],heldCombinations=[],jointCounters=[];
  for(let i=0;i<review.length;i++)for(let j=i+1;j<review.length;j++){
   const a=review[i],b=review[j];
   for(const x of a.support)for(const y of b.support){
@@ -174,8 +174,13 @@ export function recalculateEyeClaims({rules,history,current,field,horse,paths,co
    if(independentConditionPair(left,right))combined.push(q);
    else if(x.scenario&&x.scenario===y.scenario&&a.dimension!==b.dimension)heldCombinations.push({conditions:[a.eye,b.eye],scenario:x.scenario,reason:'INDEPENDENCE_OR_APPLICABILITY_NOT_ESTABLISHED'});
   }
+  if(a.dimension!==b.dimension&&['INCIDENT','CONTEXT','GEOMETRY','FIELD_COMPOSITION','CLASS'].includes(a.dimension)&&['INCIDENT','CONTEXT','GEOMETRY','FIELD_COMPOSITION','CLASS'].includes(b.dimension))for(const x of a.counter)for(const y of b.counter){
+   const common=(x.responseEvents??[]).filter(e=>(y.responseEvents??[]).includes(e));
+   const ax=sourceGroups(x.conditionRefs??[]),by=sourceGroups(y.conditionRefs??[]);
+   if(x.detail.scenario&&x.detail.scenario===y.detail.scenario&&common.length&&ax.length&&by.length&&!ax.some(g=>by.includes(g)))jointCounters.push({events:common,detail:{scenario:x.detail.scenario,conditions:[a.eye,b.eye],scope:'OBSERVED_JOINT_ADVERSE_RESPONSE_NOT_CAUSAL_PROOF'},refs:refs(x.refs,y.refs),responseEvents:common,conditionRefs:refs(x.conditionRefs,y.conditionRefs)});
+  }
  }
- rules.EYE15=result(combined,[],combined.length?[]:['INDEPENDENT_SAME_SCENARIO_CURRENT_BENEFITS_NOT_ESTABLISHED']);
+ rules.EYE15=result(combined,jointCounters,combined.length||jointCounters.length?[]:['INDEPENDENT_SAME_SCENARIO_CURRENT_BENEFITS_NOT_ESTABLISHED']);
  review.push(assess('EYE15',rules.EYE15));
  for(const a of review){
   const r=rules[a.eye],item=items.get(a.eye);
