@@ -1,6 +1,6 @@
 {
   "schema": "REBORN2_NORMAL_PRIVATE_RUNTIME_LOCK_CANDIDATE_11",
-  "sourceCommit": "b455a9fdcdaca68022f15e010737ec7303542c50",
+  "sourceCommit": "a4cef6a14f5726e116114527cf4586e11fcb6ade",
   "engine": "f565e88af3404c84328a6cd035d2f21df3ea49dc",
   "files": [
     {
@@ -234,8 +234,8 @@
     },
     {
       "path": "implementation/reborn2-pilot/normal-primary-reanalysis.mjs",
-      "gitBlob": "c5ae77b2dd79f437892716b0a268b5996c5c9900",
-      "sha256": "d847d1bb3bf6e5aa3a316bd54c742594e5b9063748c1430ff7fce4a4ec126807",
+      "gitBlob": "840119852c3442db63179a3b9467ad522a4174ba",
+      "sha256": "bd908bfcacfae98b9889acb0c7b7927251ac4dcfac340840c2aa1b93f6c011c3",
       "imports": [
         "node:assert/strict",
         "./normal-eye-rules.mjs",
@@ -255,8 +255,8 @@
     },
     {
       "path": "implementation/reborn2-pilot/normal-global-field.mjs",
-      "gitBlob": "7a286d3ecd482e8ab48c0ee0ffe5ebc7e0070ec0",
-      "sha256": "75e716fa69d08ff0ac9ac66bf3f0b16b45b07df2d7760a3d21dabf9e9f8286db",
+      "gitBlob": "e201464344702de809515a033fccd06f27c3bd77",
+      "sha256": "dde9b10bbd5f8cfa06cdda74103f18cfe1af14d8b597915da5b011d33fd5ff10",
       "imports": [
         "./normal-eye-response.mjs"
       ]
