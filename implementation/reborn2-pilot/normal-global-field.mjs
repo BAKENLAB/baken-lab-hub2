@@ -7,7 +7,7 @@ const gridLabels=g=>typeof g==='string'&&/^CORNER:[1-4](?:,[1-4]){1,3}$/.test(g)
 const key=xs=>JSON.stringify([...xs].sort());
 const boundRefs=r=>Array.isArray(r)&&r.length>0&&r.every(x=>typeof x==='string'&&x.length)&&new Set(r).size===r.length;
 export function normalizeField(field){
- const unique=new Map(),duplicates=[];for(const x of field){if(unique.has(x.horse)){duplicates.push({horse:x.horse,alternatives:[unique.get(x.horse),x]});continue;}unique.set(x.horse,x);}
+ const unique=new Map(),duplicates=[];for(const raw of field){const x={...raw,roles:Array.isArray(raw?.roles)?raw.roles:[],refs:Array.isArray(raw?.refs)?raw.refs:[]};if(unique.has(x.horse)){duplicates.push({horse:x.horse,alternatives:[unique.get(x.horse),x]});continue;}unique.set(x.horse,x);}
  return {field:[...unique.values()],duplicates};
 }
 export function reconcileFieldTemplates({field,horse,role,pairEvidence}){
