@@ -22,7 +22,7 @@ jobs:
           ref: 1ec85d89b971ed3be4a828693c860b0ea7a5c0b1
           path: fixed-codex24
           persist-credentials: false
-      - name: Bounded native verification only
+      - name: Bounded native verification only - retry after tester setup correction
         shell: bash
         run: |
           set -e
