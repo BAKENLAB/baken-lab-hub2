@@ -6,6 +6,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {projectWork33,digest} from './work33-typed-projection.mjs';
+import {pairedOrdinalRoots,matchingTacticalSources,mergeStatusEntries,checkEyeClaimLink} from './work33-lineage.mjs';
 // Same hash semantics as the pinned adapter, without loading its fixture/runtime dependencies before approval.
 const sha=x=>createHash('sha256').update(typeof x==='string'?x:JSON.stringify(x)).digest('hex');
 const APPROVED_RELEASE=null;
@@ -50,9 +51,10 @@ function toGraph(p,{resolveCornerSources,assertTargetOutcomeIsolation}){
   const ref=add('ROW_IDENTITY',{eventId:e.eventId,horseId:id,horseNo:no},[witness]);
   const row={nativeId:id,observations:{no:{state:observed,value:no,evidenceId:ref}}};e.rows.push(row);return row;
  };
- const sources=(e,r,k,f,extra={},extraRoots=[])=>uniq([f.root,...(f.corroboratingRoots??[]),...extraRoots].map(x=>add('SOURCE_FIELD',{eventId:e.eventId,horseId:r?.nativeId??null,field:k,root:{original:x,rowPointer:JSON.stringify(extra),unit:f.unit},state:'REPORTED',reason:'TYPED_REPORTED_NOT_NATIVE_CERTIFIED'},[e.eventRoot,r?.observations.no.evidenceId??base])));
- const queue=(e,r,k,f,v,extra={},extraRoots=[])=>{
-  const key=JSON.stringify([e.eventId,r?.nativeId??null,k]),a=pending.get(key)??{e,r,k,entries:[]};a.entries.push({value:v,refs:sources(e,r,k,f,extra,extraRoots),labels:extra.cornerLabels??null});pending.set(key,a);
+ const sourceNode=(e,r,k,x,unit,extra)=>add('SOURCE_FIELD',{eventId:e.eventId,horseId:r?.nativeId??null,field:k,root:{original:x,rowPointer:JSON.stringify(extra),unit},state:'REPORTED',reason:'TYPED_REPORTED_NOT_NATIVE_CERTIFIED'},[e.eventRoot,r?.observations.no.evidenceId??base]);
+ const sources=(e,r,k,f,extra={})=>uniq([f.root,...(f.corroboratingRoots??[])].map(x=>sourceNode(e,r,k,x,f.unit,extra)));
+ const queue=(e,r,k,f,v,extra={},explicitRefs=null)=>{
+  const key=JSON.stringify([e.eventId,r?.nativeId??null,k]),a=pending.get(key)??{e,r,k,entries:[]};a.entries.push({value:v,refs:explicitRefs??sources(e,r,k,f,extra),labels:extra.cornerLabels??null});pending.set(key,a);
  };
  const contextMap={distance:'distanceM',surface:'surfaceLiteral',going:'goingLiteral',direction:'directionLiteral',lap:'leaderLapSlots'};
  const runnerMap={finish:'finish',clock:'finishClockLiteral',final600:'final600Ms',weight:'weightG',bodyWeight:'bodyWeightKg',bodyWeightDelta:'bodyWeightDeltaKg',sex_age:'sexAge'};
@@ -62,30 +64,42 @@ function toGraph(p,{resolveCornerSources,assertTargetOutcomeIsolation}){
   for(const [k,x] of Object.entries(f)){if(contextMap[k])queue(e,null,contextMap[k],x,x.value);else if(r&&runnerMap[k])queue(e,r,runnerMap[k],x,convert(k,x.value));}
   if(!r)return;
   const a=f.positions,b=f.labels,u=f.ordinalUnlabeled;
-  if(a&&b&&a.value.length===b.value.length&&a.value.length>=2){queue(e,r,'cornerPositionsLiteral',a,a.value.join(','),{cornerLabels:b.value},[b.root,...(b.corroboratingRoots??[])]);}
+  if(a&&b&&a.value.length===b.value.length&&a.value.length>=2){
+   const pairs=pairedOrdinalRoots(a,b);
+   if(pairs.length){
+    const labelled=uniq(pairs.flatMap(({position,label})=>[sourceNode(e,r,'cornerPositionsLiteral',position,a.unit,{cornerLabels:b.value,pairedRootDigest:label.packetDigest,sourceRole:'POSITION'}),sourceNode(e,r,'cornerPositionsLiteral',label,b.unit,{cornerLabels:b.value,pairedRootDigest:position.packetDigest,sourceRole:'LABEL'})]));
+    const rest=[a.root,...a.corroboratingRoots].filter(x=>!pairs.some(q=>q.position.packetDigest===x.packetDigest)).map(x=>sourceNode(e,r,'cornerPositionsLiteral',x,a.unit,{unlabeledCorroboration:true}));
+    const unusedLabels=[b.root,...b.corroboratingRoots].filter(x=>!pairs.some(q=>q.label.packetDigest===x.packetDigest));
+    if(unusedLabels.length)held.push({event:e.eventId,horse:r.nativeId,reason:'UNPAIRED_LABEL_ROOTS',sourceDigest:digest(unusedLabels)});
+    queue(e,r,'cornerPositionsLiteral',a,a.value.join(','),{cornerLabels:b.value},uniq([...labelled,...rest]));
+   }else {queue(e,r,'cornerPositionsLiteral',a,a.value.join(','),{unlabeledCorroboration:true});held.push({event:e.eventId,horse:r.nativeId,reason:'POSITION_LABEL_SOURCE_PAIR_UNBOUND',sourceDigest:digest([a,b])});}
+  }
   else if(a||b)held.push({event:e.eventId,horse:r.nativeId,field:'cornerPositionsLiteral',reason:'CHECKPOINT_PAIR_UNBOUND',sourceDigest:digest([a??null,b??null])});
   if(u&&u.value.length>=2)queue(e,r,'cornerPositionsLiteral',u,u.value.join(','),{unlabeledCorroboration:true});
  };
  const roster=p.roster.map(h=>{const r=rr(card,h.horseId,h.no,h.identityRoot);queue(card,r,'status',{root:h.identityRoot,unit:'literal'},h.status);if(h.name)queue(card,r,'displayName',{root:h.identityRoot,unit:'literal'},h.name);return {horseId:h.horseId,horseNo:h.no,displayName:h.name??null,status:h.status};});
  // Install all admitted history/archive identities first so every later
  // observation depends on the complete corroborated identity node.
- for(const h of p.history){const e=ev(h.event),src=Object.values(h.facts)[0]?.root;if(src)rr(e,h.horseId,h.pastNo,src);}
+ const histories=[...p.history,...p.cancelled];
+ for(const h of histories){const e=ev(h.event),src=h.root??Object.values(h.facts)[0]?.root;if(src)rr(e,h.horseId,h.pastNo,src);}
  for(const a of p.archive){const e=ev(a.event);for(const h of a.rows){const src=h.root??Object.values(h.facts)[0]?.root;if(src)rr(e,h.horseId,h.pastNo,src);}}
- for(const h of p.history){const e=ev(h.event),r=e.rows.find(x=>x.nativeId===h.horseId);if(r)fields(e,r,h.facts);else held.push({event:h.event,horse:h.horseId,reason:'NO_ADMITTED_HISTORY_ROOT'});}
- for(const a of p.archive){const e=ev(a.event);fields(e,null,a.context);for(const h of a.rows){const r=e.rows.find(x=>x.nativeId===h.horseId);if(r)fields(e,r,h.facts);else held.push({event:h.event,horse:h.horseId,reason:'NO_ADMITTED_ARCHIVE_ROOT'});}}
+ const historyFields=(e,r,h)=>{fields(e,r,h.facts);if(h.statusRoot)queue(e,r,'status',{root:h.statusRoot,unit:'literal'},h.status);};
+ for(const h of histories){const e=ev(h.event),r=e.rows.find(x=>x.nativeId===h.horseId);if(r)historyFields(e,r,h);else held.push({event:h.event,horse:h.horseId,reason:'NO_ADMITTED_HISTORY_ROOT'});}
+ for(const a of p.archive){const e=ev(a.event);fields(e,null,a.context);for(const h of a.rows){const r=e.rows.find(x=>x.nativeId===h.horseId);if(r)historyFields(e,r,h);else held.push({event:h.event,horse:h.horseId,reason:'NO_ADMITTED_ARCHIVE_ROOT'});}}
  const cr={current_distance:'distanceM',current_surface:'surfaceLiteral',current_going:'goingLiteral',current_direction:'directionLiteral'},ch={current_weight:'weightG',current_weight_body:'bodyWeightKg',current_body_weight_delta:'bodyWeightDeltaKg',current_sex_age:'sexAge'};
  for(const h of p.current.byHorse){const r=card.rows.find(x=>x.nativeId===h.horseId);assert(r);for(const [k,f] of Object.entries(h.facts)){const field=cr[k]??ch[k];assert(field,'UNMAPPED_PROJECTED_CURRENT');queue(card,cr[k]?null:r,field,f,convert(k,f.value));}}
  const block=new Map();
- for(const c of p.conflicts)for(const field of c.fields){const k=contextMap[field]??runnerMap[field]??(['positions','labels','ordinalUnlabeled'].includes(field)?'cornerPositionsLiteral':null);if(!k)continue;
+ for(const c of p.conflicts)for(const field of c.fields){const k=contextMap[field]??runnerMap[field]??(field==='status'?'status':null)??(['positions','labels','ordinalUnlabeled'].includes(field)?'cornerPositionsLiteral':null);if(!k)continue;
   const e=events.get(c.event),subject=contextMap[field]?null:c.horseId,r=subject?e?.rows.find(x=>x.nativeId===subject):null;if(!e||subject&&!r)continue;
   const key=JSON.stringify([c.event,subject,k]),a=pending.get(key)??{e,r,k,entries:[]};pending.set(key,a);const ref=add('HELD_SOURCE_CONFLICT',{eventId:c.event,horseId:subject,field:k,sourceDigest:c.sourceDigest},[e.eventRoot,r?.observations.no.evidenceId??base]);block.set(key,uniq([...(block.get(key)??[]),ref]));
  }
  for(const [key,a] of pending){
   const dest=a.r?a.r.observations:a.e.observations,subject=a.r?.nativeId??null,refs=uniq([...a.entries.flatMap(z=>z.refs),...(block.get(key)??[])]);
-  let reason=block.has(key)?'UPSTREAM_SOURCE_CONFLICT':!a.entries.every(z=>canonicalEqual(z.value,a.entries[0].value))?'OBSERVED_VALUE_CONFLICT':null;
+  const status=a.k==='status'?mergeStatusEntries(a.entries):null;
+  let reason=block.has(key)?'UPSTREAM_SOURCE_CONFLICT':status?status.conflict?'HISTORICAL_STATUS_CONFLICT':null:!a.entries.every(z=>canonicalEqual(z.value,a.entries[0].value))?'OBSERVED_VALUE_CONFLICT':null;
   if(!reason&&a.k==='cornerPositionsLiteral'&&a.entries.length){const c=resolveCornerSources(a.entries.flatMap(z=>z.refs.map(ref=>({ref,labels:z.labels}))),a.entries[0].value.split(',').length);if(c.state==='LABEL_CONFLICT')reason='CORNER_LABEL_CONFLICT';}
   if(reason){const ref=add('UNAVAILABLE_FIELD',{eventId:a.e.eventId,horseId:subject,field:a.k,state:'CONFLICT',value:null,reason},refs);dest[a.k]={state:'CONFLICT',value:null,evidenceId:ref,reason};held.push({event:a.e.eventId,horse:subject,field:a.k,reason});continue;}
-  assert(a.entries.length);const value=a.entries[0].value,ref=add('OBSERVATION',{eventId:a.e.eventId,horseId:subject,field:a.k,state:'REPORTED',value},refs);dest[a.k]={state:observed,value,evidenceId:ref};
+  assert(a.entries.length);const value=status?status.value:a.entries[0].value,ref=add('OBSERVATION',{eventId:a.e.eventId,horseId:subject,field:a.k,state:'REPORTED',value},status?status.refs:refs);dest[a.k]={state:observed,value,evidenceId:ref};
  }
  const lid=z=>'NAR-'+codes[z.track]+'-'+z.raceDate.replaceAll('-','')+'-'+String(z.raceNo).padStart(2,'0');
  for(const z of p.local.peers){
@@ -96,14 +110,12 @@ function toGraph(p,{resolveCornerSources,assertTargetOutcomeIsolation}){
   const fr=add('PEER_SOURCE_FIELD',{eventId:b.eventId,horseId:z.peerId,field:'finish',value:z.followupFinish,root:z.root},[b.eventRoot]);
   const deps=[pr,fr,f.evidenceId,r.observations.no.evidenceId];
   const priorCorner=r.observations.cornerPositionsLiteral;
-  const labeled=q=>{const n=roots.get(q?.observations.cornerPositionsLiteral?.evidenceId);return q?.observations.cornerPositionsLiteral?.state===observed&&n?.depends.some(id=>{const r=roots.get(id);return r?.kind==='DIAGNOSTIC_SOURCE_FIELD'&&Array.isArray(JSON.parse(r.payload.root.rowPointer).cornerLabels);});};
-  // Producer's original peer linkage must be re-established using the
-  // exact source timestamps, not any corner row of the same event.
-  const hasTimestamp=(q,ts)=>{const n=roots.get(q?.observations.cornerPositionsLiteral?.evidenceId);return labeled(q)&&n.depends.some(id=>roots.get(id)?.payload.root.original.observedAt===ts);};
-  const laterRows=b.rows.filter(q=>hasTimestamp(q,z.root.followupObservedAt));
-  const tactical=hasTimestamp(r,z.root.observedAt)&&laterRows.length>0;
+  const matching=(e,q,ts)=>matchingTacticalSources({eventId:e.eventId,row:q,nodes:roots,time:ts,snapshotPin:z.root.binding?.sourcePin});
+  const priorRefs=matching(a,r,z.root.observedAt);
+  const laterRows=b.rows.map(q=>({q,refs:matching(b,q,z.root.followupObservedAt)})).filter(x=>x.refs.length);
+  const tactical=priorRefs.length>0&&laterRows.length>0;
   const value={eventId:a.eventId,followupEventId:b.eventId,horseId:h.horseId,peerId:z.peerId,subjectFinish:f.value,peerPriorFinish:z.priorFinish,peerFollowupFinish:z.followupFinish,sourceIndex:z.root.index};
-  if(tactical){add('PEER_FOLLOWUP_WITNESS',{...value,strictSameSubjectWitness:laterRows.some(q=>q.nativeId===h.horseId),ordinalConflictInPriorWitness:false,scope:'REPORTED_PEER_HISTORY_NOT_CLASS_CERTIFIED'},[...deps,priorCorner.evidenceId,...laterRows.flatMap(q=>[q.observations.no.evidenceId,q.observations.cornerPositionsLiteral.evidenceId])]);}
+  if(tactical){add('PEER_FOLLOWUP_WITNESS',{...value,strictSameSubjectWitness:laterRows.some(({q})=>q.nativeId===h.horseId),ordinalConflictInPriorWitness:false,scope:'REPORTED_PEER_HISTORY_NOT_CLASS_CERTIFIED'},[...deps,priorCorner.evidenceId,...priorRefs,...laterRows.flatMap(({q,refs})=>[q.observations.no.evidenceId,q.observations.cornerPositionsLiteral.evidenceId,...refs])]);}
   else{add('HISTORICAL_PEER_FINISH_WITNESS',{...value,scope:'HISTORICAL_REPORTED_FINISH_ONLY_NO_TACTICAL_OR_GRADE_EFFECT'},deps);held.push({event:a.eventId,horse:h.horseId,reason:'PEER_TACTICAL_CORNER_LINEAGE_HELD',sourceDigest:digest(z)});}
  }
  for(const z of p.local.laps){const e=events.get(lid(z.event)),d=e?.observations.distanceM;if(d?.state!==observed||z.segments.at(-1).to_m!==d.value){held.push({reason:'LAP_DISTANCE_UNBOUND',sourceDigest:digest(z)});continue;}const total=z.segments.reduce((n,q)=>n+q.seconds,0);add('RACE_LEVEL_LAP_WITNESS',{eventId:e.eventId,distanceM:d.value,segments:z.segments,winnerTimeSeconds:total,root:z.root,individualHorseSectionals:false},[e.eventRoot,d.evidenceId]);}
@@ -113,7 +125,7 @@ function toGraph(p,{resolveCornerSources,assertTargetOutcomeIsolation}){
 }
 // Compare actual claim semantics, not just counts or evidence-ID changes.
 // Keep all counters and do not claim a benefit from a mere added reference.
-function compareEye(on,off){
+function compareEye(on,off,graph){
  assert.equal(on.sourceGraphDigest,off.sourceGraphDigest,'EYE_GRAPH_CHANGED');
  const changes=[];
  for(const a of on.runners){const b=off.runners.find(q=>q.horse===a.horse);assert(b);const items=[];
@@ -123,7 +135,7 @@ function compareEye(on,off){
   const strict=z=>value({win:z.winPaths,place:z.placePaths,counter:z.counterPaths});
   const addedSupported=[...a.winPaths,...a.placePaths].filter(p=>![...b.winPaths,...b.placePaths].some(q=>canonicalEqual(value(p),value(q))));
   const feedback=a.feedback??[],affected=new Set(items.map(x=>x.item));
-  const linked=feedback.filter(f=>affected.has(f.target)&&addedSupported.some(p=>p.eyeId===f.eyeId&&p.state==='SUPPORT'));
+  const linked=feedback.flatMap(f=>{const link=checkEyeClaimLink({feedback:f,on:a,off:b,addedSupported,affected,graph});return link?[link]:[];});
   changes.push({horse:a.horse,commonClaims:items,semanticPathOrAxisChanged:!canonicalEqual(paths(a),paths(b)),strictPathChanged:!canonicalEqual(strict(a),strict(b)),strictGradeBefore:b.unapprovedCandidateGrade,strictGradeAfter:a.unapprovedCandidateGrade,strictFeedback:feedback,partialFeedback:a.decisionEvidence?.integratedDecision?.eyeFeedback??[],supportedPathLinkedFeedback:linked,scope:'DIAGNOSTIC_CHANGE_NOT_CERTIFIED_CURRENT_BENEFIT'});
  }
  return changes;
@@ -141,12 +153,12 @@ export async function runWork33Consumer(actual){
  // transitive dependency lock and isolated runtime policy before import.
  const projection=projectWork33(s);
  const {resolveCornerSources}=await import('./stage1-input-guard.mjs');
- const {assertTargetOutcomeIsolation}=await import('./work11-original-replay.mjs');
+ const {assertTargetOutcomeIsolation}=await import('./normal-target-isolation.mjs');
  const {computeNormalDiagnostic}=await import('./normal-engine.mjs');
  const g=toGraph(projection,{resolveCornerSources,assertTargetOutcomeIsolation});
  const off=computeNormalDiagnostic(g.packet,g.roster,{eyeEnabled:false}),on=computeNormalDiagnostic(g.packet,g.roster,{eyeEnabled:true});
  for(const o of [on,off]){assert.equal(o.runners.length,s.roster.length);assert(o.runners.every(h=>h.items.length===115&&h.formalGrade===null));assert.equal(o.publicationAllowed,false);assert.equal(o.persistenceAllowed,false);}
- const eye=compareEye(on,off);
+ const eye=compareEye(on,off,g.packet);
  // Private in-memory result ONLY; the approved source operator must not
  // serialize or export it under the current false flags.
  return {scope:'PRIVATE_RETROSPECTIVE_DIAGNOSTIC_ONLY',on,off,eye,held:g.held,sourceLinks:g.sourceLinks,formalAdmission:false,publicationAllowed:false,persistenceAllowed:false};
