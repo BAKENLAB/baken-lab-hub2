@@ -1,0 +1,24 @@
+{
+  "schema": "WORK37_LEGACY_GATE_RECEIPT_1",
+  "runtime": "v22.16.0",
+  "sourceSha256": "044931b45373025f5b5dc1fe30050dc8d82d3feb0fa64eddf7a68b9a9d7284c1",
+  "events": 23,
+  "rows": 240,
+  "statuses": {
+    "FINISHED": 234,
+    "CANCELLED": 2,
+    "EXCLUDED": 1,
+    "DID_NOT_FINISH": 3
+  },
+  "checkpointLabels": 92,
+  "lapValues": 0,
+  "heldFieldOccurrences": 2343,
+  "oldReportedReady": false,
+  "gateReady": false,
+  "forcedReadyMetadataRejected": true,
+  "exactTimeChecks": 11,
+  "priorManifestPinVerified": true,
+  "diagnosticEnvelopeDigest": "bb3e44a037532efaad9081c4434bbd5e93c4fae154c6f00fa0011f4126b47711",
+  "formalAdmission": false,
+  "analysisInvoked": false
+}
