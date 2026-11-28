@@ -1,5 +1,6 @@
 // Claim-specific lineage helpers; no I/O, no authority or grade decisions.
 import assert from 'node:assert/strict';
+import {validOrdinalPair} from './normal-value-contract.mjs';
 import {epochMicros} from './exact-time.mjs';
 import {verifyEvidenceGraph} from './work33-graph-guard.mjs';
 const uniq=a=>[...new Set(a)].sort();
@@ -22,7 +23,7 @@ const validSource=r=>r&&hex(r.packetDigest)&&epochMicros(r.observedAt)!==null&&v
 const sameOwner=(a,b)=>validOwner(a)&&validOwner(b)&&a.event===b.event&&a.horseId===b.horseId&&a.pastNo===b.pastNo;
 const samePair=(a,b)=>validSource(a)&&validSource(b)&&sameOwner(a.binding,b.binding)&&a.binding.pairKey===b.binding.pairKey&&a.observedAt===b.observedAt&&a.binding.sourcePin===b.binding.sourcePin&&a.binding.sourceRef===b.binding.sourceRef&&a.binding.sourceRow===b.binding.sourceRow;
 export function pairedOrdinalRoots(position,label){
- if(position.unit!=='ordinal_sequence_labeled'||label.unit!=='corner_labels'||!Array.isArray(position.value)||!Array.isArray(label.value)||position.value.length!==label.value.length)return [];
+ if(position.unit!=='ordinal_sequence_labeled'||label.unit!=='corner_labels'||!validOrdinalPair(position.value,label.value))return [];
  const out=[];
  for(const a of roots(position))for(const b of roots(label)){
   if(!samePair(a,b))continue;
@@ -45,7 +46,7 @@ export function matchingTacticalSources({eventId,row,nodes,time,snapshotPin}){
   const a=n.payload.root.original,t=getTag(n);
   for(const m of candidates.filter(n=>getTag(n).sourceRole==='LABEL')){
    const b=m.payload.root.original,u=getTag(m);
-   if(samePair(a,b)&&t.pairedRootDigest===b.packetDigest&&u.pairedRootDigest===a.packetDigest&&JSON.stringify(t.cornerLabels)===JSON.stringify(u.cornerLabels))result.push(n.id,m.id);
+   if(validOrdinalPair(n.payload.root.sourceValue,m.payload.root.sourceValue)&&samePair(a,b)&&t.pairedRootDigest===b.packetDigest&&u.pairedRootDigest===a.packetDigest&&JSON.stringify(t.cornerLabels)===JSON.stringify(u.cornerLabels))result.push(n.id,m.id);
   }
  }
  return uniq(result);
