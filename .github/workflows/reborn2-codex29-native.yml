@@ -1,0 +1,42 @@
+name: REBORN2 Codex29 code-only global field validation
+on:
+  push:
+    branches: [research/reborn2-codex29-native-20261129]
+    paths:
+      - '.github/workflows/reborn2-codex29-native.yml'
+      - 'implementation/reborn2-pilot/codex29-native-load.mjs'
+      - 'implementation/reborn2-pilot/codex29-canonical-controls.mjs'
+permissions:
+  contents: read
+jobs:
+  code-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            implementation/reborn2-pilot
+            implementation/reborn2-work09/normal-material-115.json
+            research/reborn2-independent-tests/probe-test12-eye-rules.mjs
+            research/reborn2-independent-tests/probe-test13-extra.mjs
+            research/reborn2-independent-tests/probe-test13-eye15-followup.mjs
+            research/reborn2-independent-tests/probe-test14-primary.mjs
+            research/reborn2-independent-tests/probe-test15-pairs.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Replay unchanged Test12
+        run: node --permission --allow-fs-read="$GITHUB_WORKSPACE" research/reborn2-independent-tests/probe-test12-eye-rules.mjs "$GITHUB_WORKSPACE"
+      - name: Replay unchanged Test13
+        run: node --permission --allow-fs-read="$GITHUB_WORKSPACE" research/reborn2-independent-tests/probe-test13-extra.mjs "$GITHUB_WORKSPACE"
+      - name: Replay unchanged Test14
+        run: node --permission --allow-fs-read="$GITHUB_WORKSPACE" research/reborn2-independent-tests/probe-test14-primary.mjs "$GITHUB_WORKSPACE"
+      - name: Replay unchanged Test15
+        run: node --permission --allow-fs-read="$GITHUB_WORKSPACE" research/reborn2-independent-tests/probe-test15-pairs.mjs "$GITHUB_WORKSPACE"
+      - name: Replay unchanged separate EYE15 followup
+        run: node --permission --allow-fs-read="$GITHUB_WORKSPACE" research/reborn2-independent-tests/probe-test13-eye15-followup.mjs "$GITHUB_WORKSPACE"
+      - name: Verify native closure and global primary controls
+        run: node --permission --allow-fs-read="$GITHUB_WORKSPACE" implementation/reborn2-pilot/codex29-native-load.mjs
