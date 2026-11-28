@@ -106,3 +106,71 @@ export function evaluateEyeRules({history,current,field,horse,extra=null}){
  for(const [eye,r] of Object.entries(out))if(!r.support.length&&!r.counter.length&&!r.holds.length)r.holds.push('NO_BOUND_COMPARABLE_DISCOVERY:'+eye);
  return out;
 }
+
+const targets={EYE01:'RANK28',EYE02:'RANK25',EYE03:'RANK74',EYE04:'RANK29',EYE05:'RANK37',EYE06:'RANK73',EYE07:'RANK95',EYE08:'RANK45',EYE09:'RANK63',EYE10:'RANK66',EYE11:'RANK65',EYE12:'RANK70',EYE13:'RANK32',EYE14:'RANK40',EYE15:'RANK97'};
+const dimension={EYE01:'HISTORICAL_MARGIN',EYE02:'HISTORICAL_SECTION',EYE03:'RECOVERY',EYE04:'OPPONENT',EYE05:'OPPONENT',EYE06:'INCIDENT',EYE07:'CONTEXT',EYE08:'GEOMETRY',EYE09:'FIELD_COMPOSITION',EYE10:'FIELD_COMPOSITION',EYE11:'FIELD_COMPOSITION',EYE12:'FIELD_COMPOSITION',EYE13:'HISTORICAL_MEASUREMENT',EYE14:'CLASS'};
+export function recalculateEyeClaims({rules,history,current,field,horse,paths,comparisons,sourceGroups,rosterBound,refs,emit,items}){
+ const review=[],returned=[],byEvent=new Map(history.map(z=>[z.event,z]));
+ const own=field.find(x=>x.horse===horse);
+ function assess(eye,r){
+  // Evaluate each supportive event pair against the specific current
+  // context/role/route. No positive promotion by counts or labels.
+  const support=r.support.map(q=>{
+   const events=q.events??[q.newer,q.older],zs=events.map(e=>byEvent.get(e)).filter(Boolean);
+   const applicable=zs.filter(z=>same(z,current)&&complete(z));
+   const scenario=q.detail.scenario??(q.detail.role?'ORDINAL_'+q.detail.role:null);
+   const relevant=paths.filter(p=>scenario?p.scenario===scenario:p.events.some(z=>applicable.some(a=>a.event===z.event)));
+   const positive=relevant.filter(p=>p.state==='SUPPORT'&&p.events.some(z=>applicable.some(a=>a.event===z.event)));
+   const counter=relevant.filter(p=>p.state==='COUNTER'||p.state==='MIXED');
+   const holds=[...r.holds,...(!rosterBound?['CURRENT_ROSTER_UNVERIFIED']:[]),...(!own?.roles.length?['SUBJECT_ROLE_UNKNOWN']:[]),...(!applicable.length?['CURRENT_CONTEXT_NOT_BOUND']:[]),...(!positive.length?['NO_LINKED_SUPPORTED_CURRENT_ROUTE']:[])];
+   // Compare actual same-claim alternatives, not unrelated scenarios.
+   const relevantCounters=r.counter.filter(c=>!scenario||!c.detail.scenario||c.detail.scenario===scenario);
+   if(relevantCounters.length||counter.length)holds.push('RELEVANT_COUNTER_REQUIRES_ADJUDICATION');
+   const rivals=comparisons.filter(c=>c.state==='HELD'||c.state==='COUNTER'||c.state==='MIXED').map(c=>({rival:c.rival,state:c.state,refs:c.refs}));
+   // An unknown or losing rival is not a universal place veto. Retain
+   // comparison uncertainty, strict route prerequisites decide viability.
+   if(rivals.some(c=>c.state==='HELD'))holds.push('RIVAL_RELATION_UNRESOLVED');
+   return {events,detail:q.detail,scenario,applicable:applicable.map(z=>z.event),routes:positive.map(p=>({kind:p.kind,scenario:p.scenario,mode:p.mode,refs:p.refs})),counterRoutes:counter.map(p=>({kind:p.kind,scenario:p.scenario,mode:p.mode,refs:p.refs})),relatedCounters:relevantCounters,rivals,holds:uniq(holds),refs:refs(q.refs,applicable.map(z=>z.refs),relevant.map(p=>p.refs),relevantCounters.map(c=>c.refs),rivals.map(c=>c.refs)),state:holds.length?'CURRENT_EFFECT_HELD':'CONDITIONAL_CANDIDATE_NOT_CERTIFIED'};
+  });
+  return {eye,dimension:dimension[eye]??'COMBINATION',support,counter:r.counter,holds:r.holds};
+ }
+ for(const [eye,r] of Object.entries(rules))if(eye!=='EYE15')review.push(assess(eye,r));
+ // Independent conditions, not two descriptions of the same evidence.
+ // Require disjoint original source groups and same applicable scenario;
+ // use support-specific refs, not shared target/field context refs.
+ const combined=[],counters=[];
+ for(let i=0;i<review.length;i++)for(let j=i+1;j<review.length;j++){
+  const a=review[i],b=review[j];
+  if(a.dimension===b.dimension||!['INCIDENT','CONTEXT','GEOMETRY','FIELD_COMPOSITION','CLASS'].includes(a.dimension)||!['INCIDENT','CONTEXT','GEOMETRY','FIELD_COMPOSITION','CLASS'].includes(b.dimension))continue;
+  for(const x of a.support)for(const y of b.support){
+   if(!x.scenario||x.scenario!==y.scenario)continue;
+   const ax=sourceGroups(rules[a.eye].support.find(q=>JSON.stringify(q.detail)===JSON.stringify(x.detail))?.refs??[]),by=sourceGroups(rules[b.eye].support.find(q=>JSON.stringify(q.detail)===JSON.stringify(y.detail))?.refs??[]);
+   if(!ax.length||!by.length||ax.some(k=>by.includes(k)))continue;
+   const q={events:uniq([...x.events,...y.events]),detail:{scenario:x.scenario,conditions:[a.eye,b.eye],sourceGroups:[ax,by]},refs:refs(x.refs,y.refs)};
+   if(x.holds.length||y.holds.length)counters.push(q);else combined.push(q);
+  }
+ }
+ rules.EYE15=result(combined,counters,combined.length?[]:['INDEPENDENT_SAME_SCENARIO_CURRENT_BENEFITS_NOT_ESTABLISHED']);
+ review.push(assess('EYE15',rules.EYE15));
+ for(const a of review){
+  const r=rules[a.eye],item=items.get(a.eye);
+  // Existing bounded findings stay intact. No fake successful finding if
+  // all new comparisons are held. S items require separate source admission.
+  if(!r.support.length&&!r.counter.length){if(!item.findings.length)item.reason=r.holds.join(';');continue;}
+  if(!['F','C'].includes(item.category)){item.reason='SCOPED_SOURCE_ADMISSION_REQUIRED';continue;}
+  const evidence=refs(r.support.map(q=>q.refs),r.counter.map(q=>q.refs));
+  if(!evidence.length)continue;
+  const f=emit(a.eye,'EYE_RULE_'+a.eye,{support:r.support,counter:r.counter,holds:r.holds},evidence,['HISTORICAL_DISCOVERY_NOT_CURRENT_CERTIFICATION']);
+  if(!f)continue;
+  const common=targets[a.eye],target=items.get(common);
+  if(!target||!['F','C'].includes(target.category))continue;
+  // Recalculate the common claim using actual comparisons and route
+  // applicability. Counter-only discoveries return counter review, not a
+  // positive claim. The original baseline remains auditable.
+  const state=a.support.some(q=>!q.holds.length)&&!a.counter.length?'CONDITIONAL_REANALYSIS_SUPPORT':a.support.length?'REANALYSIS_HELD_WITH_SUPPORT':a.counter.length?'REANALYSIS_COUNTER_ONLY':'REANALYSIS_HELD';
+  const claim={eyeId:f.id,dimension:a.dimension,comparisonState:state,support:a.support,counter:a.counter,holds:uniq([...a.holds,...a.support.flatMap(q=>q.holds)]),currentEffect:'NOT_CERTIFIED'};
+  const q=emit(common,'EYE_RECALCULATED_'+common,claim,refs(f.refs,a.support.map(x=>x.refs)),['NO_AUTOMATIC_GRADE_OR_ROUTE_PROMOTION'],'CONDITIONAL_HYPOTHESIS');
+  if(q)returned.push({eye:a.eye,eyeId:f.id,target:common,findingId:q.id,refs:q.refs,state,gradeEligible:false});
+ }
+ return {review,returned,scope:'EVIDENCE_SPECIFIC_REANALYSIS_NOT_FORMAL_GRADE'};
+}
