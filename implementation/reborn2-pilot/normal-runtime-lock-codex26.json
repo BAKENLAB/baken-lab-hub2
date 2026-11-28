@@ -1,6 +1,6 @@
 {
   "schema": "REBORN2_NORMAL_PRIVATE_RUNTIME_LOCK_CANDIDATE_8",
-  "sourceCommit": "baf01999e97a5e4bbc5dfc974420d444b2eaa3b5",
+  "sourceCommit": "ee593f7b45201fadf3b5cba2b30eb06a5c098e29",
   "engine": "f565e88af3404c84328a6cd035d2f21df3ea49dc",
   "files": [
     {
@@ -234,8 +234,8 @@
     },
     {
       "path": "implementation/reborn2-pilot/normal-primary-reanalysis.mjs",
-      "gitBlob": "1c765747da085117d4b4780cfbbf8d4c8a1504be",
-      "sha256": "83ffb154a80ef60e43c79cc02768a8b345ad5a56fa1ec4928ce6525bd555ebae",
+      "gitBlob": "d53c6a276a2e06e85cea76604e4293fb524dd7ac",
+      "sha256": "c40fab24e73d60f6dcd44504f001e2b749dafbb0223866b7b57c5ba50ed487f5",
       "imports": [
         "node:assert/strict",
         "./normal-eye-rules.mjs",
