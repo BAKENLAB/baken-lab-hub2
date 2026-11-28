@@ -1,0 +1,108 @@
+// NORMAL EYE research rules. Pure computation, no I/O or formal grades.
+// Historical comparisons never imply current ability. No thresholds added
+// beyond fixed ordinal/top3 semantics; compare actual alternative histories.
+const uniq=a=>[...new Set(a)].sort(),finite=Number.isFinite;
+const allKnown=(a,keys)=>keys.every(k=>a[k]!==null&&a[k]!==undefined);
+const contextKeys=['surfaceLiteral','distanceM','goingLiteral','directionLiteral','classLiteral'];
+const same=(a,b,except=[])=>contextKeys.filter(k=>!except.includes(k)).every(k=>a.context[k]!=null&&a.context[k]===b.context[k])&&(except.includes('venue')||a.venue===b.venue);
+const complete=z=>z.count>=4&&z.starterBound&&z.finish>=1&&z.finish<=z.count;
+const top=z=>complete(z)&&z.finish<=3;
+const result=(support,counter,holds=[])=>({support,counter,holds:uniq(holds)});
+const comparePairs=(rows,eligible,measure)=>{
+ const s=[],c=[];for(const a of rows)for(const b of rows){if(a.date<=b.date||!eligible(a,b))continue;const direction=measure(a,b);if(direction===null||direction===0)continue;const q={newer:a.event,older:b.event,detail:direction.detail,refs:uniq([...a.refs,...b.refs])};(direction.sign>0?s:c).push(q);}
+ return result(s,c);
+};
+const pair=(a,b,detail,sign)=>({sign,detail});
+const edge=(a,b,detail)=>({events:[a.event,b.event],detail,refs:uniq([...a.refs,...b.refs])});
+const rowEvidence=(z,detail)=>({events:[z.event],detail,refs:z.refs});
+const roleInterval=(profile,role,exclude)=>{const rows=profile?.filter(x=>x.horse!==exclude);if(!rows?.length||rows.some(x=>!Array.isArray(x.roles)))return null;return {min:rows.filter(x=>x.roles.length===1&&x.roles[0]===role).length,max:rows.filter(x=>!x.roles.length||x.roles.includes(role)).length,n:rows.length,unknown:rows.filter(x=>!x.roles.length||x.status!=='ACTIVE').map(x=>x.horse),refs:uniq(rows.flatMap(x=>x.refs??[]))};};
+const less=(a,b)=>a&&b&&a.n>0&&b.n>0&&a.max*b.n<b.min*a.n;
+const sandwich=(profile,horse)=>{const r=profile?.find(x=>x.horse===horse);if(!r||!Number.isInteger(r.no))return null;const l=profile.find(x=>x.no===r.no-1),h=profile.find(x=>x.no===r.no+1);if(!l||!h||[l,h].some(x=>x.status!=='ACTIVE'||x.roles.length!==1))return null;return {value:l.roles[0]==='FORWARD'&&h.roles[0]==='FORWARD',refs:uniq([...r.refs,...l.refs,...h.refs])};};
+// Evidence extension contract: these facts are NOT in Work33. A future
+// separately admitted producer must prove these exact roles and refs.
+// An unbound extension can never be treated as a positive observation.
+export function evaluateScopedEye({eye,history,current,extra}){
+ const s=[],c=[],holds=[];
+ const e=extra?.[eye];if(!e||e.state!=='VERIFIED_TYPED_SOURCE_EXTENSION')return result([],[],['REQUIRED_SCOPED_SOURCE_NOT_ADMITTED']);
+ const byEvent=new Map(history.map(z=>[z.event,z]));
+ if(eye==='EYE06'){
+  // Actual official incident at latest run, exact affected scenario;
+  // absence of an incident report is NOT evidence of its removal.
+  const z=history.find(x=>x.event===e.incident?.event),alt=byEvent.get(e.comparableResponse?.event);
+  if(!z||z!==history[0]||!alt||!e.incident?.official||!e.removal?.explicitMechanism||!e.removal?.scenario||e.removal.scenario!==e.comparableResponse?.scenario||e.removal.state!=='MECHANISM_ABSENT_IN_CONDITIONAL_SCENARIO'||!same(alt,current)||!complete(alt))return result([],[],['INCIDENT_CAUSAL_OR_SCENARIO_COMPARISON_UNBOUND']);
+  const q=edge(z,alt,{incident:e.incident.kind,scenario:e.removal.scenario,mechanism:e.removal.explicitMechanism,responseFinish:alt.finish});q.refs=uniq([...q.refs,...e.refs]);(top(alt)?s:c).push(q);
+ }
+ if(eye==='EYE08'){
+  // Compare response at the exact effective target geometry to response
+  // at a distinct geometry, holding other context constant.
+  const target=e.geometries?.find(g=>g.event===current.event);
+  if(!target||!target.effective||!target.shapeId)return result([],[],['EFFECTIVE_TARGET_GEOMETRY_UNBOUND']);
+  for(const a of history)for(const b of history){const ga=e.geometries.find(g=>g.event===a.event),gb=e.geometries.find(g=>g.event===b.event);if(!ga?.effective||!gb?.effective||ga.shapeId!==target.shapeId||gb.shapeId===target.shapeId||!same(a,b,['venue','directionLiteral'])||!same(a,current,['venue','directionLiteral'])||!complete(a)||!complete(b))continue;
+   const q=edge(a,b,{targetShape:target.shapeId,otherShape:gb.shapeId,targetFinish:a.finish,otherFinish:b.finish});q.refs=uniq([...q.refs,...target.refs,...ga.refs,...gb.refs]);(a.finish*b.count<b.finish*a.count?s:c).push(q);
+  }
+ }
+ if(eye==='EYE14'){
+  // A class name or transfer label is insufficient. Require effective
+  // ordered rule AND direct comparable response to each current rival.
+  const rule=e.rule,previous=history[0];
+  if(!previous||!rule?.effective||rule.fromEvent!==previous.event||rule.toEvent!==current.event||rule.relation!=='LOWER_COMPETITION_LEVEL'||!e.transfer?.verified||!Array.isArray(e.rivalRelations)||!e.currentRivals?.length)return result([],[],['EFFECTIVE_CLASS_TRANSFER_OR_RIVAL_EVIDENCE_UNBOUND']);
+  for(const id of e.currentRivals){const rel=e.rivalRelations.filter(x=>x.rival===id);if(!rel.length){holds.push('CURRENT_RIVAL_UNRESOLVED:'+id);continue;}for(const x of rel){if(!byEvent.has(x.event)||!['SUPPORT','COUNTER'].includes(x.order)){holds.push('RIVAL_COMPARISON_UNRESOLVED:'+id);continue;}const q={events:[x.event,previous.event],detail:{rival:id,order:x.order,rule:rule.relation},refs:uniq([...e.refs,...x.refs])};(x.order==='SUPPORT'?s:c).push(q);}}
+ }
+ return result(s,c,holds.length?holds:s.length||c.length?[]:['NO_COMPARABLE_SCOPED_RESPONSE']);
+}
+export function evaluateEyeRules({history,current,field,horse,extra=null}){
+ const H=[...history].sort((a,b)=>b.date.localeCompare(a.date)),latest=H[0],out={};
+ const eligible=(a,b)=>same(a,b)&&complete(a)&&complete(b);
+ // EYE01: a worse finish but a smaller actual same-race winner clock gap
+ // than the horse's own earlier better finish, not an arbitrary close-loss threshold.
+ out.EYE01=comparePairs(H,(a,b)=>eligible(a,b)&&a.finish>b.finish&&finite(a.gap)&&finite(b.gap),(a,b)=>a.gap===b.gap?null:pair(a,b,{finish:[b.finish,a.finish],winnerGapMs:[b.gap,a.gap]},b.gap-a.gap));
+ out.EYE02=result([],[],[]);for(const z of H){if(!complete(z)||!z.sectionRank||z.finish===1)continue;const [lo,hi]=z.sectionRank;if(hi<z.finish)out.EYE02.support.push(rowEvidence(z,{finish:z.finish,sectionRank:z.sectionRank}));else if(lo>=z.finish)out.EYE02.counter.push(rowEvidence(z,{finish:z.finish,sectionRank:z.sectionRank}));}
+ out.EYE03=result([],[],[]);for(const z of H){if(!complete(z)||!z.positions||!z.positions.some((n,i)=>i>0&&n>z.positions[0]))continue;const recovered=z.finish<Math.max(...z.positions);(recovered?out.EYE03.support:out.EYE03.counter).push(rowEvidence(z,{positions:z.positions,finish:z.finish,convention:z.convention,role:z.role}));}
+ out.EYE04=result([],[],[]);out.EYE05=result([],[],[]);
+ for(const z of H)for(const p of z.opponents??[]){
+  if(!p.later?.length)continue;
+  for(const l of p.later){if(!l.comparable||!l.complete)continue;
+   const q={events:[z.event,l.event],detail:{peer:p.horse,ownFinish:z.finish,peerFinish:p.finish,laterFinish:l.finish},refs:uniq([...z.refs,...p.refs,...l.refs])};
+   // Later success is an opponent result, not a proof of today's superiority.
+   (l.finish<=3?out.EYE05.support:out.EYE05.counter).push(q);
+   if(z.finish>p.finish&&finite(z.gap)&&p.winner===true&&l.finish<=3){
+    // Relative closeness against a documented later performer compared
+    // with this subject's other exact-context losses.
+    for(const b of H.filter(b=>b.event!==z.event&&same(z,b)&&finite(b.gap)&&b.finish>1)){
+     const x={events:[z.event,b.event,l.event],detail:{peer:p.horse,gapMs:z.gap,comparisonGapMs:b.gap,laterFinish:l.finish},refs:uniq([...q.refs,...b.refs])};if(z.gap<b.gap)out.EYE04.support.push(x);else if(z.gap>b.gap)out.EYE04.counter.push(x);
+    }
+   }
+  }
+ }
+ out.EYE06=evaluateScopedEye({eye:'EYE06',history:H,current,extra});
+ out.EYE07=result([],[],[]);if(latest&&!same(latest,current)&&contextKeys.every(k=>latest.context[k]!=null&&current.context[k]!=null))for(const z of H.filter(x=>x!==latest&&same(x,current)&&complete(x)))(top(z)?out.EYE07.support:out.EYE07.counter).push(edge(z,latest,{returnContext:current.context,finish:z.finish}));
+ out.EYE08=evaluateScopedEye({eye:'EYE08',history:H,current,extra});
+ out.EYE09=result([],[],[]);out.EYE10=result([],[],[]);out.EYE11=result([],[],[]);out.EYE12=result([],[],[]);
+ for(const role of ['FORWARD','OTHER']){
+  const now=roleInterval(field,'FORWARD',null),sameNow=roleInterval(field,role,horse);
+  const own=field.find(x=>x.horse===horse);if(!own?.roles.includes(role))continue;
+  const related=H.filter(z=>same(z,current)&&complete(z)&&z.role===role&&z.profile);
+  for(const a of related)for(const b of related){
+   if(a.event===b.event)continue;const ap=roleInterval(a.profile,'FORWARD',null),bp=roleInterval(b.profile,'FORWARD',null),as=roleInterval(a.profile,role,horse),bs=roleInterval(b.profile,role,horse);
+   const similar=(x,y)=>x&&y&&!x.unknown.length&&!y.unknown.length&&x.min*y.n<=y.max*x.n&&y.min*x.n<=x.max*y.n;
+   const add=(eye,detail,refs)=>{if(a.finish*b.count===b.finish*a.count)return;const q=edge(a,b,{...detail,scenario:'ORDINAL_'+role,finish:[a.finish,b.finish]});q.refs=uniq([...q.refs,...refs]);(a.finish*b.count<b.finish*a.count?out[eye].support:out[eye].counter).push(q);};
+   if(similar(now,ap)&&less(ap,bp))add('EYE09',{current:now,matched:ap,alternative:bp},[...now.refs,...ap.refs,...bp.refs]);
+   if(similar(sameNow,as)&&less(as,bs))add('EYE11',{current:sameNow,matched:as,alternative:bs},[...sameNow.refs,...as.refs,...bs.refs]);
+   const x=sandwich(field,horse),y=sandwich(a.profile,horse),z=sandwich(b.profile,horse);
+   if(x?.value===true&&y?.value===true&&z?.value===false)add('EYE10',{adjacentForward:true,alternative:false},[...x.refs,...y.refs,...z.refs]);
+   if(similar(now,ap)&&!similar(now,bp)&&a.positions&&b.positions&&a.convention===b.convention&&a.positions.length===b.positions.length){
+    const improvement=a.positions[0]*b.count<b.positions[0]*a.count&&a.positions.at(-1)*b.count<b.positions.at(-1)*a.count;
+    const deterioration=a.positions[0]*b.count>b.positions[0]*a.count&&a.positions.at(-1)*b.count>b.positions.at(-1)*a.count;
+    if(improvement||deterioration){const q=edge(a,b,{scenario:'ORDINAL_'+role,positionImproved:improvement,matched:a.positions,alternative:b.positions,finish:[a.finish,b.finish]});q.refs=uniq([...q.refs,...now.refs,...ap.refs,...(bp?.refs??[])]);(improvement&&a.finish*b.count<b.finish*a.count?out.EYE12.support:out.EYE12.counter).push(q);}
+   }
+  }
+ }
+ out.EYE13=comparePairs(H,(a,b)=>eligible(a,b)&&a.finish>=b.finish&&finite(a.gap)&&finite(b.gap)&&finite(a.final)&&finite(b.final)&&(a.opponents??[]).some(p=>(b.opponents??[]).some(q=>q.horse===p.horse)),(a,b)=>{
+  const gap=b.gap-a.gap,final=b.final-a.final;return gap>0&&final>0?pair(a,b,{gapMs:[b.gap,a.gap],finalMs:[b.final,a.final],finish:[b.finish,a.finish]},1):gap<0&&final<0?pair(a,b,{gapMs:[b.gap,a.gap],finalMs:[b.final,a.final],finish:[b.finish,a.finish]},-1):null;});
+ out.EYE14=evaluateScopedEye({eye:'EYE14',history:H,current,extra});
+ // EYE15 is calculated later after applicability and independent source
+ // groups have been checked; never count two descriptions of one run.
+ out.EYE15=result([],[],['INDEPENDENT_CURRENT_CONDITION_COMBINATION_NOT_ESTABLISHED']);
+ for(const [eye,r] of Object.entries(out))if(!r.support.length&&!r.counter.length&&!r.holds.length)r.holds.push('NO_BOUND_COMPARABLE_DISCOVERY:'+eye);
+ return out;
+}
