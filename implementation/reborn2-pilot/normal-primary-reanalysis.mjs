@@ -17,7 +17,16 @@ export function recomputePrimaryAnalysis({horse,field,history,current,claims,ite
  for(const c of claims){
   const f=items.get(c.commonItem)?.findings.find(x=>x.id===c.commonFindingId);
   assert(f&&f.type==='EYE_RECALCULATED_'+c.commonItem&&f.value&&Array.isArray(f.value.support)&&Array.isArray(f.value.counter),'COMMON_RETURN_NOT_BOUND');
-  assert(c.refs.every(r=>f.refs.includes(r)),'COMMON_RETURN_DEPENDENCY');
+  const eyeFinding=items.get(c.eye)?.findings.find(x=>x.id===f.value.eyeId);
+  assert(eyeFinding&&eyeFinding.refs.every(r=>f.refs.includes(r)),'EYE_COMMON_RETURN_CHAIN');
+  assert(c.refs.length&&c.refs.every(r=>f.refs.includes(r)),'COMMON_RETURN_DEPENDENCY');
+  const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  if(c.responses.length){
+   const matched=f.value.support.find(q=>q.scenario===c.scenario&&eq(q.refs,c.refs)&&eq(q.applicable.filter(e=>!q.responseEvents.length||q.responseEvents.includes(e)),c.responses.map(z=>z.event)));
+   assert(matched,'COMMON_RETURN_RESPONSE_SCOPE');
+   for(const z of c.responses){const h=byEvent.get(z.event);assert(h&&z.finish===h.finish&&eq(z.holds,matched.holds)&&eq(z.refs,h.responseRefs??h.refs),'COMMON_RESPONSE_CONTENT');}
+  }else assert(c.counters.length,'EMPTY_COMMON_CLAIM');
+  assert(c.counters.every(q=>f.value.counter.some(z=>eq(q,z))),'COMMON_RETURN_COUNTER_CONTENT');
   supportedItems.push({item:c.commonItem,id:f.id,refs:f.refs});
  }
  const reviewed=[];
