@@ -45,6 +45,11 @@ export function checkEyeClaimLink({feedback:f,on,off,addedSupported,affected,gra
  const eye=on.items.find(x=>x.item===f.eye)?.findings.find(q=>q.id===f.eyeId);
  const common=on.items.find(x=>x.item===f.target)?.findings.find(q=>q.id===f.findingId);
  if(!eye||!common||common.value?.eyeId!==eye.id||off.items.find(x=>x.item===f.target)?.findings.some(q=>q.id===common.id))return null;
+ // The exact affected common claim must be substantively new, not a new
+ // ID or ref count on an existing finding.
+ const semantic=x=>x===null||typeof x!=='object'?x:Array.isArray(x)?x.map(semantic):Object.fromEntries(Object.keys(x).sort().filter(k=>!['id','eyeId','findingId','commonFindingId','refs','directRefs','evidenceId','eyeFeedback'].includes(k)).map(k=>[k,semantic(x[k])]));
+ const sig=q=>JSON.stringify(semantic({type:q.type??null,state:q.state??null,value:q.value??null,limits:q.limits??[]}));
+ if(off.items.find(x=>x.item===f.target)?.findings.some(q=>sig(q)===sig(common)))return null;
  const nodes=new Map(graph.roots.map(n=>[n.id,n])),closure=direct=>{const seen=new Set(),active=new Set();function visit(id){assert(!active.has(id),'EYE_CLOSURE_CYCLE');if(seen.has(id))return;const n=nodes.get(id);assert(n,'EYE_ROOT_MISSING');active.add(id);for(const d of n.depends)visit(d);active.delete(id);seen.add(id);}for(const id of direct)visit(id);return uniq([...seen]);};
  const exact=x=>JSON.stringify(closure(x.directRefs??[]))===JSON.stringify(uniq(x.refs??[]));
  if(!exact(eye)||!exact(common)||!eye.refs.every(id=>common.refs.includes(id)))return null;
