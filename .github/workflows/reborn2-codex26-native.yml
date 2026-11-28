@@ -1,0 +1,30 @@
+name: REBORN2 Codex26 code-only primary analysis validation
+on:
+  push:
+    branches: [research/reborn2-codex26-native-20261129]
+    paths:
+      - '.github/workflows/reborn2-codex26-native.yml'
+      - 'implementation/reborn2-pilot/codex26-native-load.mjs'
+      - 'implementation/reborn2-pilot/codex26-primary-controls.mjs'
+permissions:
+  contents: read
+jobs:
+  code-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            implementation/reborn2-pilot
+            implementation/reborn2-work09/normal-material-115.json
+            research/reborn2-independent-tests/probe-test12-eye-rules.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Replay exact Test12 45 expectations
+        run: node --permission --allow-fs-read="$GITHUB_WORKSPACE" research/reborn2-independent-tests/probe-test12-eye-rules.mjs "$GITHUB_WORKSPACE"
+      - name: Verify primary reducer and dependency closure
+        run: node --permission --allow-fs-read="$GITHUB_WORKSPACE" implementation/reborn2-pilot/codex26-native-load.mjs
