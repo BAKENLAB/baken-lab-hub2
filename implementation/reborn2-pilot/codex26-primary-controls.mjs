@@ -1,7 +1,7 @@
 // Narrow comparisons reuse the existing detached Test12/Codex25 operands;
 // no source record, race packet, new race study, or authorization.
 import assert from 'node:assert/strict';
-import {evaluateEyeRules,checkpointGrid} from './normal-eye-rules.mjs';
+import {evaluateEyeRules,checkpointGrid,recalculateEyeClaims} from './normal-eye-rules.mjs';
 import {recomputeConditionalRoutes} from './normal-eye-response.mjs';
 import {recomputePrimaryAnalysis} from './normal-primary-reanalysis.mjs';
 const ctx={surfaceLiteral:'S',distanceM:1400,goingLiteral:'G',directionLiteral:'D',classLiteral:'C'};
@@ -19,10 +19,10 @@ console.log('CODEX26_CHECKPOINT_PEER_CONTROLS_OK');
 const refs=(...x)=>[...new Set(x.flat(Infinity).filter(Boolean))].sort(),close=x=>refs(x);
 const history=[{...A,finish:1,positions:[5,4],convention:'CORNER:3,4',profile:field},{...B,finish:1,positions:[5,4],convention:'CORNER:3,4',profile:field}];
 const comparisons=field.filter(x=>x.horse!==horse).map(x=>({rival:x.horse,state:'SUPPORT',direct:history.map(z=>({event:z.event,order:'SUPPORT',refs:[x.horse,z.event]})),common:[],refs:[x.horse]}));
-const common={id:'detached-common',type:'EYE_RECALCULATED_RANK74',value:{support:[{events:['A','B']}],counter:[]},refs:['A','B']};
+const common={id:'detached-common',type:'EYE_RECALCULATED_RANK74',value:{eyeId:'detached-eye',support:[{events:['A','B'],scenario:'ORDINAL_OTHER',refs:['A','B'],applicable:['A','B'],responseEvents:['A','B'],holds:[]}],counter:[]},refs:['A','B']};
 const claim={eye:'EYE03',commonItem:'RANK74',commonFindingId:common.id,scenario:'ORDINAL_OTHER',responses:history.map(z=>({event:z.event,finish:z.finish,holds:[],refs:z.refs})),counters:[],refs:common.refs};
 function primary(claims,fieldInput=field){
- const items=new Map([['RANK74',{findings:[common]}],['RANK99',{findings:[]}],['RANK100',{findings:[]}]]);
+ const items=new Map([['EYE03',{findings:[{id:'detached-eye',refs:['A','B']}]}],['RANK74',{findings:[common]}],['RANK99',{findings:[]}],['RANK100',{findings:[]}]]);
  const emit=(id,type,value,rs)=>{const f={id,type,value,refs:refs(rs)};items.get(id).findings.push(f);return f;};
  const out=recomputePrimaryAnalysis({horse,field:fieldInput,history,current,claims,items,comparisons,baseline:[],rosterBound:true,close,refs,emit});
  return {out,items};
@@ -33,3 +33,20 @@ const unknown=field.map(x=>x.horse==='X'?{...x,status:'UNKNOWN'}:x);
 const held=primary([claim],unknown);assert.equal(held.out.winPaths.length,0);assert.equal(held.out.placePaths.length,0);assert.equal(held.out.relative.find(x=>x.rival==='X').reportedState,'HELD');assert(held.out.routes.every(p=>p.field.some(x=>x.horse==='X')));
 const cond=recomputeConditionalRoutes({field:unknown,horse,claims:[claim],baseline:[],rosterBound:true,comparisons});assert.equal(cond.currentAbility,'HELD');
 console.log('CODEX26_PRIMARY_CONTROL '+JSON.stringify({off:off.out.currentAbility,on:on.out.currentAbility,unknownRival:held.out.currentAbility,offAxes:off.out.axes.map(x=>x.state),onAxes:on.out.axes.map(x=>x.state),winBefore:off.out.winPaths.length,winAfter:on.out.winPaths.length,formalGrade:on.out.formalGrade}));
+
+assert.throws(()=>primary([{...claim,responses:claim.responses.map(z=>({...z,finish:2}))}]),/COMMON_RESPONSE_CONTENT/);
+const prior=history.map(z=>({...z,positions:[2,6,5],convention:'CORNER:2,3,4'}));
+function actualChain(on){
+ const items=new Map([...Array.from({length:100},(_,i)=>'RANK'+String(i+1).padStart(2,'0')),...Array.from({length:15},(_,i)=>'EYE'+String(i+1).padStart(2,'0'))].map(id=>[id,{category:'C',findings:[]}]));
+ let seq=0;
+ const emit=(id,type,value,rs)=>{const f={id:'detached-'+(++seq),type,value,refs:refs(rs)};items.get(id).findings.push(f);return f;};
+ const rules=evaluateEyeRules({history:prior,current,field,horse});
+ const review=on?recalculateEyeClaims({rules,history:prior,current,field,horse,paths:[],comparisons,sourceGroups:rs=>rs,rosterBound:true,refs,emit,items}):null;
+ const out=recomputePrimaryAnalysis({horse,field,history:prior,current,claims:review?.claims??[],items,comparisons,baseline:[],rosterBound:true,close,refs,emit});
+ return {out,review,items};
+}
+const chainOff=actualChain(false),chainOn=actualChain(true);
+assert(chainOn.review.returned.some(x=>x.eye==='EYE03'&&x.target==='RANK74'));
+assert.equal(chainOff.out.winPaths.length,0);assert.equal(chainOn.out.winPaths.length,1);
+assert(chainOn.items.get('RANK100').findings.some(f=>f.value.paths[0].commonReturns.some(x=>x.item==='RANK74')));
+console.log('CODEX26_ACTUAL_RULE_COMMON_PRIMARY_CHAIN '+JSON.stringify({off:chainOff.out.currentAbility,on:chainOn.out.currentAbility,rank74:chainOn.items.get('RANK74').findings.length,rank100:chainOn.items.get('RANK100').findings.length,grade:chainOn.out.formalGrade,scope:'DETACHED_FUNCTION_CHAIN_ONLY'}));
