@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import {pairedOrdinalRoots,matchingTacticalSources,mergeStatusEntries,checkEyeClaimLink} from './work33-lineage.mjs';
+// Narrow function controls; no race, forecast, or fabricated material packet.
+const t='2026-11-28T05:55:00Z',b={event:'EVENT',horseId:'SUBJECT',pastNo:1,sourcePin:'SNAPSHOT',sourceRef:'SOURCE',sourceEvent:'EVENT',sourceRow:0,pairKey:'PAIR'};
+const a={observedAt:t,packetDigest:'P',binding:b},c={observedAt:t,packetDigest:'L',binding:{...b}};
+const pos={unit:'ordinal_sequence_labeled',value:[1,2],root:a},label={unit:'corner_labels',value:[3,4],root:c};
+let count=0;const test=(name,fn)=>{fn();count++;console.log('PASS',name)};
+test('paired roots',()=>assert.equal(pairedOrdinalRoots(pos,label).length,1));
+test('different source row',()=>assert.equal(pairedOrdinalRoots(pos,{...label,root:{...c,binding:{...b,sourceRow:1}}}).length,0));
+test('different time',()=>assert.equal(pairedOrdinalRoots(pos,{...label,root:{...c,observedAt:'2026-11-28T05:54:00Z'}}).length,0));
+test('different owner',()=>assert.equal(pairedOrdinalRoots(pos,{...label,root:{...c,binding:{...b,horseId:'OTHER'}}}).length,0));
+const n=(id,root,sourceRole,pairedRootDigest)=>({id,kind:'DIAGNOSTIC_SOURCE_FIELD',payload:{eventId:'EVENT',horseId:'SUBJECT',field:'cornerPositionsLiteral',root:{original:root,rowPointer:JSON.stringify({cornerLabels:[3,4],sourceRole,pairedRootDigest})}}});
+const p=n('p',a,'POSITION','L'),l=n('l',c,'LABEL','P'),ob={id:'o',payload:{eventId:'EVENT',horseId:'SUBJECT'},depends:['p','l']},row={nativeId:'SUBJECT',observations:{no:{value:1},cornerPositionsLiteral:{state:'REPORTED_DIAGNOSTIC_FACT',evidenceId:'o'}}};
+const get=(p,l,ob)=>matchingTacticalSources({eventId:'EVENT',row,nodes:new Map([['p',p],['l',l],['o',ob]]),time:t,snapshotPin:'SNAPSHOT'});
+test('tactical exact pair',()=>assert.deepEqual(get(p,l,ob),['l','p']));
+test('label on different time cannot combine',()=>assert.deepEqual(get(p,n('l',{...c,observedAt:'2026-11-28T05:54:00Z'},'LABEL','P'),ob),[]));
+test('unlabelled corroboration cannot substitute',()=>assert.deepEqual(get(p,n('l',c,'UNLABELLED','P'),ob),[]));
+test('known finish and unknown preserve known evidence only',()=>assert.deepEqual(mergeStatusEntries([{value:'FINISHED',refs:['f']},{value:'UNKNOWN',refs:['u']}]),{conflict:false,value:'FINISHED',refs:['f'],unknownRefs:['u']}));
+test('nonfinish conflicts with finish',()=>assert.equal(mergeStatusEntries([{value:'FINISHED',refs:['f']},{value:'CANCELLED',refs:['c']}]).conflict,true));
+const eye={id:'eye',directRefs:['b'],refs:['a','b'],value:{}},common={id:'common',directRefs:['b'],refs:['a','b'],value:{eyeId:'eye'}},on={items:[{item:'EYE03',findings:[eye]},{item:'RANK74',findings:[common]}]},off={items:[{item:'RANK74',findings:[]}]},feedback={eye:'EYE03',target:'RANK74',eyeId:'eye',findingId:'common',mode:'MODE',scenario:'SCENARIO'},path={state:'SUPPORT',eyeId:'eye',commonFindingId:'common',mode:'MODE',scenario:'SCENARIO',refs:['a','b'],counter:[],kind:'WIN'},graph={roots:[{id:'a',depends:[]},{id:'b',depends:['a']}]};
+const params={feedback,on,off,addedSupported:[path],affected:new Set(['RANK74']),graph};
+test('explicit EYE dependency chain',()=>assert(checkEyeClaimLink(params)));
+test('missing common finding link',()=>assert.equal(checkEyeClaimLink({...params,addedSupported:[{...path,commonFindingId:'wrong'}]}),null));
+test('counter not hidden',()=>assert.equal(checkEyeClaimLink({...params,addedSupported:[{...path,counter:['counter']}]}),null));
+test('missing root closure',()=>assert.equal(checkEyeClaimLink({...params,addedSupported:[{...path,refs:['b']}]}),null));
+test('new ID alone does not establish semantic change',()=>assert.equal(checkEyeClaimLink({...params,off:{items:[{item:'RANK74',findings:[{...common,id:'different',value:{eyeId:'other'}}]}]}}),null));
+console.log('TOTAL',count,'PASS');
