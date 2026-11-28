@@ -216,7 +216,7 @@ export function analyzeNormalContext(packet,roster,base,{fixture=false,diagnosti
   // Codex14: qualify every reported response against the SAME current-field,
   // history, rival and strict path prerequisites before the decision. The
   // ordinary-fact graph cannot certify absent class/count or role convention.
-  const reportedEvidence=diagnostic&&packet.roots.some(n=>n.kind==='DIAGNOSTIC_PEER_FOLLOWUP_WITNESS')?calculateReportedEvidence({packet,roster,horse,eyeEnabled,emit,close,refs}):null;
+  const reportedEvidence=diagnostic&&packet.roots.some(n=>n.kind==='DIAGNOSTIC_PEER_FOLLOWUP_WITNESS'||n.kind==='DIAGNOSTIC_STAGE1_PACKET')?calculateReportedEvidence({packet,roster,horse,eyeEnabled,emit,close,refs}):null;
   let integratedDecision=null;
   if(reportedEvidence){
    const reportedAxis=Object.fromEntries(reportedEvidence.axes.map(q=>[q.axis,q]));
