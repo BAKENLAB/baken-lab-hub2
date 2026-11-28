@@ -4,6 +4,7 @@ on:
     branches: [research/reborn2-codex23-native-20261129]
     paths:
       - '.github/workflows/reborn2-codex23-native.yml'
+      - 'implementation/reborn2-pilot/codex23-native-load.mjs'
 permissions:
   contents: read
 jobs:
