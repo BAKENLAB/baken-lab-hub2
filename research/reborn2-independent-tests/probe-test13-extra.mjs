@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {readFileSync} from 'node:fs';
+const load=n=>import(pathToFileURL(resolve(process.argv[2],'implementation/reborn2-pilot/'+n)).href);
+const {evaluateEyeRules:run,recalculateEyeClaims:recalc}=await load('normal-eye-rules.mjs');
+const {recomputeConditionalRoutes:response,classifyHistoricalField:classify,independentConditionPair:independent}=await load('normal-eye-response.mjs');
+const {scopedInputForNormal,dispatchScopedEye,prepareScopedGraph,isVerifiedScopedEye}=await load('normal-eye-scoped.mjs');
+// Detached comparison operands only, not a race graph or actual facts.
+const ctx={surfaceLiteral:'S',distanceM:1400,goingLiteral:'G',directionLiteral:'D',classLiteral:'C'},current={event:'TARGET',venue:'V',context:ctx,refs:['target']},own='SUBJECT';
+const o=(event,date,more={})=>({event,date,venue:'V',context:ctx,count:8,starterBound:true,finish:4,role:'OTHER',convention:'BOUND',refs:[event],contextRefs:['ctx:'+event],responseRefs:['resp:'+event],...more});
+const r=(horse,no,roles,status='ACTIVE')=>({horse,no,roles,status,refs:[horse]});
+const field=[r('L',1,['FORWARD']),r(own,2,['OTHER']),r('R',3,['FORWARD']),r('X',4,['OTHER'])],alt=[...field.slice(0,3),r('X',4,['FORWARD'])],comparisons=field.filter(x=>x.horse!==own).map(x=>({rival:x.horse,state:'SUPPORT',refs:[x.horse]}));
+const base={field,horse:own,baseline:[],rosterBound:true,comparisons,currentHolds:[]},claim={eye:'EYE07',scenario:'ORDINAL_OTHER',responses:[{event:'A',finish:1,holds:[],refs:['A']},{event:'B',finish:1,holds:[],refs:['B']}],counters:[],refs:['ctx']};
+const win=z=>z.routes.find(x=>x.kind==='WIN'&&x.scenario==='ORDINAL_OTHER').state;
+const tests=[];function t(id,fn,expected){let actual;try{actual=fn()}catch(e){actual='REJECTED:'+e.message}const pass=JSON.stringify(actual)===JSON.stringify(expected);const row={id,expected,actual,pass};tests.push(row);console.log('TEST13_EXTRA '+JSON.stringify(row));}
+t('response-OFF',()=>response({...base,claims:[]}).currentAbility,'HELD');
+t('response-ON',()=>response({...base,claims:[claim]}).currentAbility,'CONDITIONAL_RESPONSE_SUPPORTED');
+t('response-counter',()=>win(response({...base,claims:[{...claim,counters:[{events:['C'],refs:['C']}]}]})),'MIXED');
+t('unknown-rival-status-known-role',()=>win(response({...base,claims:[claim],field:field.map(x=>x.horse==='R'?{...x,status:'UNKNOWN'}:x)})),'HELD');
+t('unknown-rival-role',()=>win(response({...base,claims:[claim],field:field.map(x=>x.horse==='R'?{...x,roles:[]}:x)})),'HELD');
+t('unknown-rival-comparison',()=>win(response({...base,claims:[claim],comparisons:comparisons.filter(x=>x.rival!=='R')})),'HELD');
+t('duplicate-response-event-not-repetition',()=>win(response({...base,claims:[{...claim,responses:[claim.responses[0],claim.responses[0]]}]})),'HELD');
+t('subject-scenario-not-possible',()=>win(response({...base,claims:[claim],field:field.map(x=>x.horse===own?{...x,roles:['FORWARD']}:x)})),'HELD');
+t('response-no-formal-promotion',()=>response({...base,claims:[claim]}).routes.every(x=>!x.gradeEligible),true);
+t('place-zero-finish-invalid',()=>response({...base,claims:[{...claim,responses:claim.responses.map(x=>({...x,finish:0}))}]}).routes.find(x=>x.kind==='PLACE'&&x.scenario==='ORDINAL_OTHER').state,'HELD');
+t('scoped-caller-verified-flag',()=>isVerifiedScopedEye({state:'VERIFIED_TYPED_SOURCE_EXTENSION'}),false);
+t('scoped-no-read',()=>{let reads=0;const x=new Proxy({},{get(){reads++;throw Error('READ')}});const out=scopedInputForNormal({packet:x});return [out,reads]},[null,0]);
+t('scoped-dispatch-closed',()=>{try{dispatchScopedEye({})}catch(e){return e.message}},'SCOPED_SOURCE_ADMISSION_NOT_INSTALLED');
+t('scoped-no-graph-change',()=>{const x={roots:[]};return prepareScopedGraph(x)===x},true);
+t('classification-nonstarter-retained',()=>{const x=classify({declaredCount:3,rows:[{horse:'a',status:'FINISHED',finish:1},{horse:'b',status:'DID_NOT_FINISH'},{horse:'c',status:'CANCELLED'}]});return [x.count,x.finisherCount,x.starterBound]},[2,1,true]);
+t('classification-active-not-completed',()=>classify({declaredCount:1,rows:[{horse:'a',status:'ACTIVE'}]}).starterBound,false);
+t('classification-deadheat-hold',()=>classify({declaredCount:2,rows:[{horse:'a',status:'FINISHED',finish:1},{horse:'b',status:'FINISHED',finish:1}]}).rankBound,false);
+const last=o('LAST','4',{context:{...ctx,goingLiteral:'OTHER'}}),a=o('A','3',{finish:2,profile:field,positions:[2,2]}),b=o('B','2',{finish:6,profile:alt,positions:[5,5]}),z=o('Z','1',{finish:3});
+const map=JSON.parse(readFileSync(resolve(process.argv[2],'implementation/reborn2-work09/normal-material-115.json'),'utf8')),refs=(...xs)=>[...new Set(xs.flat(Infinity).filter(Boolean))].sort();
+function combined(groups=xs=>xs,h=[last,a,b,z]){const rules=run({history:h,current,field,horse:own}),items=new Map(map.items.map(i=>[i.id.startsWith('EYE-')?i.id.replace('-',''):'RANK'+i.id,{category:i.category,findings:[]} ]));let seq=0;const emit=(id,type,value,rs)=>{const f={id:'detached-'+(++seq),type,value,refs:rs};items.get(id).findings.push(f);return f};const result=recalc({rules,history:h,current,field,horse:own,paths:[],comparisons,sourceGroups:groups,rosterBound:true,refs,emit,items});return {rules,result,items};}
+const c=combined();console.log('TEST13_EYE15 '+JSON.stringify({support:c.rules.EYE15.support.length,counter:c.rules.EYE15.counter.length,held:c.result.heldCombinations.length,returns:c.result.returned.filter(x=>x.eye==='EYE15'),details:c.rules.EYE15.support.map(x=>({conditions:x.detail.conditions,scenario:x.detail.scenario,responseEvents:x.responseEvents,groups:x.detail.sourceGroups})),response:c.result.response.currentAbility,rank97:c.items.get('RANK97').findings.length}));
+t('EYE15-producer-to-common',()=>c.rules.EYE15.support.length>0&&c.result.returned.some(x=>x.eye==='EYE15'&&x.target==='RANK97'),true);
+t('EYE15-shared-source-held',()=>combined(xs=>xs.length?['shared']:[]).rules.EYE15.support.length,0);
+t('EYE15-single-return-not-repeated',()=>combined(xs=>xs,[last,a,b]).rules.EYE07.support.length,0);
+t('EYE15-distinct-response-events',()=>c.rules.EYE15.support.every(x=>new Set(x.responseEvents).size===x.responseEvents.length),true);
+const left={dimension:'CONTEXT',mechanism:'context',scenario:'ORDINAL_OTHER',groups:['A'],responseEvents:['A'],holds:[]},right={dimension:'FIELD_COMPOSITION',mechanism:'field',scenario:'ORDINAL_OTHER',groups:['B'],responseEvents:['B'],holds:[]};
+t('independence-distinct',()=>independent(left,right),true);
+t('independence-shared-response',()=>independent(left,{...right,responseEvents:['A']}),false);
+t('independence-unknown',()=>independent(left,{...right,holds:['UNKNOWN']}),false);
+console.log('TEST13_SUMMARY '+JSON.stringify({total:tests.length,match:tests.filter(x=>x.pass).length,mismatch:tests.filter(x=>!x.pass).length}));
