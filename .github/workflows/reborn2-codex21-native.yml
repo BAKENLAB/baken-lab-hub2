@@ -1,0 +1,49 @@
+name: REBORN2 Codex21 code-only native validation
+on:
+  push:
+    branches: [research/reborn2-codex21-native-20261129]
+    paths:
+      - 'implementation/reborn2-pilot/**'
+      - '.github/workflows/reborn2-codex21-native.yml'
+permissions:
+  contents: read
+jobs:
+  code-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            implementation/reborn2-pilot
+            implementation/reborn2-work09/normal-material-115.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - run: node --permission --allow-fs-read="$GITHUB_WORKSPACE" implementation/reborn2-pilot/codex21-native-load.mjs
+      - name: Prepare code-only reproducibility bundle
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/codex21-code"
+          python - <<'PY'
+          import json,pathlib,shutil,os
+          root=pathlib.Path('.')
+          dst=pathlib.Path(os.environ['RUNNER_TEMP'])/'codex21-code'
+          base='implementation/reborn2-pilot/'
+          lockpath=base+'normal-runtime-lock-codex21.json'
+          lock=json.loads((root/lockpath).read_text())
+          paths=[x['path'] for x in lock['files']]+[lockpath,base+'codex21-native-load.mjs',base+'codex21-typed-controls.mjs',base+'test10-detached-lineage-controls.mjs']
+          for p in paths:
+              target=dst/p
+              target.parent.mkdir(parents=True,exist_ok=True)
+              shutil.copyfile(root/p,target)
+          print('CODE_ONLY_FILES',len(paths))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: codex21-code-only
+          path: ${{ runner.temp }}/codex21-code/
+          retention-days: 3
