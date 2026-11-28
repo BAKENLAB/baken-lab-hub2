@@ -152,5 +152,6 @@ export function buildOverlapInput(p,w){
 export function runOverlap(p,w,{makeSupply,attachUnified,eyeEnabled=true}){
  const {input,current}=buildOverlapInput(p,w);
  const s=attachUnified(makeSupply(input),current,{refs:[],classAudit:[],archiveAudit:null});
+ assert.equal(s.digest,'7dc978ce4c3e4d2546e57cd5b31a87bc8b0b6c04be1fc7482878ade5d803012e','EXACT_REAL_OVERLAP_SUPPLY_PIN');
  return execute(graph(s,'WORK29_LAYER_REAL_SAGA5_OVERLAP_NOT_FULL_REPLAY'),eyeEnabled);
 }
