@@ -114,7 +114,7 @@ export function solveObservedRoleConstraints({domains,constraints}){
 // Conditional current hypotheses are separate from observed same-event
 // templates. Direct and common-opponent comparisons constrain only the
 // evidence review; their directions are not transitive position orders.
-export function reviewCurrentHypothesis({field,horse,role,history,current,comparisons,globalField}){
+export function reviewCurrentHypothesis({field,horse,role,history,current,comparisons,globalField,eventRegistry=null}){
  const own=field.find(x=>x.horse===horse),holds=[],rivals=[];
  const domains=field.map(x=>({horse:x.horse,roles:x.horse===horse?x.roles.filter(r=>r===role):x.roles}));
  const feasible=solveObservedRoleConstraints({domains,constraints:[]});
@@ -124,18 +124,47 @@ export function reviewCurrentHypothesis({field,horse,role,history,current,compar
  for(const x of field.filter(x=>x.horse!==horse)){
   const c=comparisons.find(q=>q.rival===x.horse);
   const direct=(c?.direct??[]).filter(d=>comparable(byEvent.get(d.event))&&boundRefs(d.refs));
-  const indirect=(c?.common??[]).filter(d=>Array.isArray(d.events)&&d.events.length===2&&d.events[0]!==d.events[1]&&!d.events.some(e=>conflictingEvents.has(e))&&comparable(byEvent.get(d.events[0]))&&typeof d.peer==='string'&&d.peer!==horse&&d.peer!==x.horse&&boundRefs(d.refs));
+  const indirectReviews=(c?.common??[]).map(d=>reviewIndirectComparison({comparison:d,horse,rival:x.horse,current,eventRegistry,blockedEvents:[...conflictingEvents]}));
+  const indirect=indirectReviews.filter(v=>v.state==='OBSERVED_CONDITIONAL_COMPARISON');
   const coRace=globalField.canonicalWitnesses.filter(w=>w.horses.includes(horse)&&w.horses.includes(x.horse));
   const known=x.status==='ACTIVE'&&x.roles.length>0;
   const supported=[...direct,...indirect].some(d=>d.order==='SUPPORT'),adverse=[...direct,...indirect].some(d=>d.order==='COUNTER');
-  rivals.push({rival:x.horse,roles:x.roles,status:x.status,individualEvidenceRefs:x.refs??[],direct,indirect,coRaceEvents:uniq(coRace.map(w=>w.event)),conflictingComparisons:[...(c?.direct??[]).filter(d=>conflictingEvents.has(d.event)),...(c?.common??[]).filter(d=>Array.isArray(d.events)&&d.events.some(e=>conflictingEvents.has(e)))],relation:!known?'HELD':supported&&adverse?'MIXED':supported?'OBSERVED_CONDITIONAL_SUPPORT':adverse?'OBSERVED_CONDITIONAL_COUNTER':'HELD',scope:'RELATIVE_EVIDENCE_NOT_PREDICTED_ORDER',refs:uniq([...(x.refs??[]),...direct.flatMap(d=>d.refs),...indirect.flatMap(d=>d.refs),...coRace.flatMap(w=>w.refs)])});
+  rivals.push({rival:x.horse,roles:x.roles,status:x.status,individualEvidenceRefs:x.refs??[],direct,indirect,indirectReviews,coRaceEvents:uniq(coRace.map(w=>w.event)),conflictingComparisons:[...(c?.direct??[]).filter(d=>conflictingEvents.has(d.event)),...(c?.common??[]).filter(d=>Array.isArray(d.events)&&d.events.some(e=>conflictingEvents.has(e)))],relation:!known?'HELD':supported&&adverse?'MIXED':supported?'OBSERVED_CONDITIONAL_SUPPORT':adverse?'OBSERVED_CONDITIONAL_COUNTER':'HELD',scope:'RELATIVE_EVIDENCE_NOT_PREDICTED_ORDER',refs:uniq([...(x.refs??[]),...direct.flatMap(d=>d.refs),...indirect.flatMap(d=>d.refs),...coRace.flatMap(w=>w.refs)])});
  }
  if(own?.status!=='ACTIVE'||feasible.state!=='SATISFIABLE_OBSERVED_ROLE_HYPOTHESIS')holds.push('CURRENT_ROLE_DOMAIN_UNBOUND');
  if(field.some(x=>x.status!=='ACTIVE'||!x.roles.length||!boundRefs(x.refs)))holds.push('CURRENT_INDIVIDUAL_ROLE_EVIDENCE_UNBOUND');
+ const individualResponses=field.map(x=>({horse:x.horse,observations:(eventRegistry??[]).filter(e=>!conflictingEvents.has(e.event)&&e.rankBound===true&&e.starterBound===true&&e.venue===current.venue&&Object.keys(current.context).every(k=>current.context[k]!=null&&e.context?.[k]===current.context[k])).flatMap(e=>e.rows.filter(r=>r.horse===x.horse&&r.status==='FINISHED'&&validResponseRank({...r,count:e.count,starterBound:true})&&x.roles.includes(r.role)&&boundRefs(r.refs)).map(r=>({event:e.event,role:r.role,finish:r.finish,count:e.count,grid:r.grid,positions:r.positions,refs:uniq([...e.refs,...r.refs])})))}));
+ const alternativeHolds=uniq([...individualResponses.filter(x=>!x.observations.length).map(x=>'INDIVIDUAL_EXACT_CONTEXT_RESPONSE_UNBOUND:'+x.horse),...rivals.filter(x=>!x.direct.length&&!x.indirect.length).map(x=>'RELATIVE_EVIDENCE_UNBOUND:'+x.rival),'SIMULTANEOUS_RESPONSE_UNDER_CURRENT_COMPETITION_NOT_CERTIFIED']);
+ const alternative={state:'HELD_RESEARCH_CANDIDATE',individualResponses,holds:alternativeHolds,scope:'NO_FULL_CO_RACE_REQUIREMENT_FOR_CANDIDATE_BUT_NOT_ROUTE_SUPPORT',refs:uniq(individualResponses.flatMap(x=>x.observations.flatMap(r=>r.refs)))};
  const n=field.length,min=domains.filter(x=>x.roles.length===1&&x.roles[0]==='FORWARD').length,max=domains.filter(x=>!x.roles.length||x.roles.includes('FORWARD')).length;
  const forwardRange={min,max,n};
  const adjacent=field.filter(x=>x.horse!==horse&&Number.isInteger(x.no)&&Number.isInteger(own?.no)&&Math.abs(x.no-own.no)===1).map(x=>({horse:x.horse,roles:x.roles}));
  // The unconstrained role assignment is a candidate, never a forecast.
  // Missing direct meeting does not imply adverse evidence.
- return {state:holds.length?'HELD':'CONDITIONAL_ROLE_HYPOTHESIS_ONLY',historicalTemplateEvents:globalField.coherentEvents??[],candidateRoleAssignment:feasible.assignment??[],forwardRange,adjacent,rivals,holds,refs:uniq([...(current.refs??[]),...field.flatMap(x=>x.refs??[]),...rivals.flatMap(r=>r.refs)]),scope:'DIRECT_INDIRECT_INDIVIDUAL_CONTEXT_REVIEW_NOT_SIMULTANEOUS_PACE_CERTIFICATION'};
+ return {state:holds.length?'HELD':'CONDITIONAL_ROLE_HYPOTHESIS_ONLY',historicalTemplateEvents:globalField.coherentEvents??[],candidateRoleAssignment:feasible.assignment??[],forwardRange,adjacent,rivals,alternative,holds,refs:uniq([...(current.refs??[]),...field.flatMap(x=>x.refs??[]),...rivals.flatMap(r=>r.refs),...alternative.refs]),scope:'DIRECT_INDIRECT_INDIVIDUAL_CONTEXT_REVIEW_NOT_SIMULTANEOUS_PACE_CERTIFICATION'};
+}
+
+// Registry is projected from the already verified graph by NORMAL. The
+// detached interface is not a source authority; both race events and all
+// four row identities must be present and match their independent refs.
+export function reviewIndirectComparison({comparison:d,horse,rival,current,eventRegistry,blockedEvents=[]}){
+ const reject=reason=>({state:'HELD',reason,diagnostic:d});
+ if(!Array.isArray(d?.events)||d.events.length!==2||d.events[0]===d.events[1]||d.events.some(e=>blockedEvents.includes(e)))return reject('INDIRECT_EVENT_ID_OR_CONFLICT');
+ if(d.rival!==rival||typeof d.peer!=='string'||!d.peer||new Set([horse,rival,d.peer]).size!==3||!boundRefs(d.refs))return reject('INDIRECT_IDENTITY_OR_REFS');
+ const matches=d.events.map(id=>(eventRegistry??[]).filter(e=>e.event===id));
+ if(matches.some(a=>a.length!==1))return reject('INDIRECT_EVENT_UNBOUND');
+ const [a,b]=matches.map(x=>x[0]);
+ const keys=Object.keys(current.context??{});
+ const exact=e=>Array.isArray(e.rows)&&e.event!==current.event&&e.starterBound===true&&e.rankBound===true&&Number.isInteger(e.count)&&e.count>=2&&e.venue===current.venue&&keys.length>0&&keys.every(k=>current.context[k]!=null&&e.context?.[k]===current.context[k])&&boundRefs(e.refs);
+ if(!exact(a)||!exact(b))return reject('INDIRECT_EVENT_CONTEXT_OR_COUNT');
+ const get=(e,h)=>{const rows=e.rows.filter(r=>r.horse===h);return rows.length===1?rows[0]:null;};
+ const four=[get(a,horse),get(a,d.peer),get(b,rival),get(b,d.peer)];
+ if(four.some((r,i)=>!r||r.status!=='FINISHED'||!validResponseRank({...r,count:i<2?a.count:b.count,starterBound:true})||!boundRefs(r.refs)))return reject('INDIRECT_RUNNER_STATUS_RANK_OR_ID');
+ if(four[0].finish===four[1].finish||four[2].finish===four[3].finish)return reject('INDIRECT_FINISH_ORDER_AMBIGUOUS');
+ if([d.ownFinish,d.peerA,d.rivalFinish,d.peerB].some((n,i)=>n!==four[i].finish))return reject('INDIRECT_REPORTED_RANK_MISMATCH');
+ const necessary=uniq([...a.refs,...b.refs,...four.flatMap(r=>r.refs)]);
+ if(!necessary.every(r=>d.refs.includes(r)))return reject('INDIRECT_DEPENDENCY_UNBOUND');
+ const l=Math.sign(four[1].finish-four[0].finish),r=Math.sign(four[3].finish-four[2].finish),order=l>0&&r<0?'SUPPORT':l<0&&r>0?'COUNTER':'NEUTRAL';
+ if(d.order!==order)return reject('INDIRECT_DIRECTION_MISMATCH');
+ return {state:'OBSERVED_CONDITIONAL_COMPARISON',order,events:d.events,peer:d.peer,refs:necessary,scope:'NOT_TRANSITIVE_OR_CURRENT_ORDER'};
 }
