@@ -22,7 +22,7 @@ jobs:
           ref: 52c3235e96bff37b988440cca19c98aef2a17722
           path: fixed-codex29
           persist-credentials: false
-      - name: Bounded independent native and primary tests - tester syntax retry
+      - name: Test17 native and dependency controls - independent probe syntax retry
         shell: bash
         run: |
           set -e
