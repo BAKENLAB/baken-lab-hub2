@@ -8,6 +8,7 @@ import {createHash} from 'node:crypto';
 import {projectWork33,digest} from './work33-typed-projection.mjs';
 import {verifyEvidenceGraph} from './work33-graph-guard.mjs';
 import {verifySourceClosure} from './work33-source-closure.mjs';
+import {auditAllEye} from './work33-eye15-audit.mjs';
 import {reviewEyeCounterScope,verifyAnalysisCoverage} from './work33-analysis-review.mjs';
 import {pairedOrdinalRoots,matchingTacticalSources,mergeStatusEntries,checkEyeClaimLink} from './work33-lineage.mjs';
 // Same hash semantics as the pinned adapter, without loading its fixture/runtime dependencies before approval.
@@ -76,12 +77,13 @@ function toGraph(p,{resolveCornerSources,assertTargetOutcomeIsolation}){
     const labelled=uniq(pairs.flatMap(({position,label})=>[sourceNode(e,r,'cornerPositionsLiteral',position,a.unit,{cornerLabels:b.value,pairedRootDigest:label.packetDigest,sourceRole:'POSITION'},a.value),sourceNode(e,r,'cornerPositionsLiteral',label,b.unit,{cornerLabels:b.value,pairedRootDigest:position.packetDigest,sourceRole:'LABEL'},b.value)]));
     const rest=[a.root,...a.corroboratingRoots].filter(x=>!pairs.some(q=>q.position.packetDigest===x.packetDigest)).map(x=>sourceNode(e,r,'cornerPositionsLiteral',x,a.unit,{unlabeledCorroboration:true},a.value));
     const unusedLabels=[b.root,...b.corroboratingRoots].filter(x=>!pairs.some(q=>q.label.packetDigest===x.packetDigest));
-    if(unusedLabels.length)held.push({event:e.eventId,horse:r.nativeId,reason:'UNPAIRED_LABEL_ROOTS',sourceDigest:digest(unusedLabels)});
+    if(unusedLabels.length)held.push({event:e.eventId,horse:r.nativeId,reason:'UNPAIRED_LABEL_ROOTS',sourcePaths:unusedLabels.map(x=>x.pointer),sourceDigest:digest(unusedLabels)});
     queue(e,r,'cornerPositionsLiteral',a,a.value.join(','),{cornerLabels:b.value},uniq([...labelled,...rest]));
-   }else {queue(e,r,'cornerPositionsLiteral',a,a.value.join(','),{unlabeledCorroboration:true});held.push({event:e.eventId,horse:r.nativeId,reason:'POSITION_LABEL_SOURCE_PAIR_UNBOUND',sourceDigest:digest([a,b])});}
+   }else {queue(e,r,'cornerPositionsLiteral',a,a.value.join(','),{unlabeledCorroboration:true});held.push({event:e.eventId,horse:r.nativeId,reason:'POSITION_LABEL_SOURCE_PAIR_UNBOUND',sourcePaths:[b.root,...b.corroboratingRoots].map(x=>x.pointer),sourceDigest:digest([a,b])});}
   }
-  else if(a||b)held.push({event:e.eventId,horse:r.nativeId,field:'cornerPositionsLiteral',reason:'CHECKPOINT_PAIR_UNBOUND',sourceDigest:digest([a??null,b??null])});
+  else if(a||b)held.push({event:e.eventId,horse:r.nativeId,field:'cornerPositionsLiteral',reason:'CHECKPOINT_PAIR_UNBOUND',sourcePaths:[a,b].filter(Boolean).flatMap(x=>[x.root,...x.corroboratingRoots].map(r=>r.pointer)),sourceDigest:digest([a??null,b??null])});
   if(u&&u.value.length>=2)queue(e,r,'cornerPositionsLiteral',u,u.value.join(','),{unlabeledCorroboration:true});
+  else if(u)held.push({event:e.eventId,horse:r.nativeId,field:'cornerPositionsLiteral',reason:'ORDINAL_SEQUENCE_TOO_SHORT',sourcePaths:[u.root,...u.corroboratingRoots].map(r=>r.pointer)});
  };
  const roster=p.roster.map(h=>{const r=rr(card,h.horseId,h.no,h.identityRoot);queue(card,r,'status',{root:h.identityRoot,unit:'literal'},h.status);if(h.name)queue(card,r,'displayName',{root:h.identityRoot,unit:'literal'},h.name);return {horseId:h.horseId,horseNo:h.no,displayName:h.name??null,status:h.status};});
  // Install all admitted history/archive identities first so every later
@@ -99,11 +101,22 @@ function toGraph(p,{resolveCornerSources,assertTargetOutcomeIsolation}){
   const e=events.get(c.event),subject=contextMap[field]?null:c.horseId,r=subject?e?.rows.find(x=>x.nativeId===subject):null;if(!e||subject&&!r)continue;
   const key=JSON.stringify([c.event,subject,k]),a=pending.get(key)??{e,r,k,entries:[]};pending.set(key,a);const ref=add('HELD_SOURCE_CONFLICT',{eventId:c.event,horseId:subject,field:k,sourceDigest:c.sourceDigest},[e.eventRoot,r?.observations.no.evidenceId??base]);block.set(key,uniq([...(block.get(key)??[]),ref]));
  }
+ // Current condition observations from different source revisions cannot
+ // be combined into a single coherent current declaration.
+ const raceContext=[...pending.values()].filter(a=>a.e===card&&a.r===null);
+ const versions=new Set();let versionUnbound=false;
+ for(const a of raceContext)for(const ref of a.entries.flatMap(z=>z.refs)){
+  const r=roots.get(ref)?.payload.root.original,b=r?.binding;
+  if(!b?.sourcePin||!b.sourceRef||!r.observedAt)versionUnbound=true;
+  else versions.add(JSON.stringify([b.sourcePin,b.sourceRef,r.observedAt]));
+ }
+ const revisionHold=versionUnbound||versions.size>1;
  for(const [key,a] of pending){
   const dest=a.r?a.r.observations:a.e.observations,subject=a.r?.nativeId??null,refs=uniq([...a.entries.flatMap(z=>z.refs),...(block.get(key)??[])]);
   const status=a.k==='status'?mergeStatusEntries(a.entries):null;
   if(status?.unknownRefs.length&&status.value!=='UNKNOWN')held.push({event:a.e.eventId,horse:subject,field:'status',reason:'UNKNOWN_STATUS_SOURCE_NOT_ASSERTION_OF_KNOWN_STATUS',refs:status.unknownRefs});
   let reason=block.has(key)?'UPSTREAM_SOURCE_CONFLICT':status?status.conflict?'HISTORICAL_STATUS_CONFLICT':null:!a.entries.every(z=>canonicalEqual(z.value,a.entries[0].value))?'OBSERVED_VALUE_CONFLICT':null;
+  if(!reason&&a.e===card&&a.r===null&&revisionHold)reason='CURRENT_DECLARATION_REVISION_NOT_BOUND';
   if(!reason&&a.k==='cornerPositionsLiteral'&&a.entries.length){const c=resolveCornerSources(a.entries.flatMap(z=>z.refs.map(ref=>({ref,labels:z.labels}))),a.entries[0].value.split(',').length);if(c.state==='LABEL_CONFLICT')reason='CORNER_LABEL_CONFLICT';}
   if(reason){const ref=add('UNAVAILABLE_FIELD',{eventId:a.e.eventId,horseId:subject,field:a.k,state:'CONFLICT',value:null,reason},refs);dest[a.k]={state:'CONFLICT',value:null,evidenceId:ref,reason};held.push({event:a.e.eventId,horse:subject,field:a.k,reason});continue;}
   assert(a.entries.length);const value=status?status.value:a.entries[0].value,ref=add('OBSERVATION',{eventId:a.e.eventId,horseId:subject,field:a.k,state:'REPORTED',value},status?status.refs:refs);dest[a.k]={state:observed,value,evidenceId:ref};
@@ -176,12 +189,13 @@ export async function runWork33Consumer(actual){
  const {assertTargetOutcomeIsolation}=await import('./normal-target-isolation.mjs');
  const {computeNormalDiagnostic}=await import('./normal-engine.mjs');
  const g=toGraph(projection,{resolveCornerSources,assertTargetOutcomeIsolation});
- const sourceClosure=verifySourceClosure(g.packet,projection,s);
+ const sourceClosure=verifySourceClosure(g.packet,projection,s,g.held);
  const off=computeNormalDiagnostic(g.packet,g.roster,{eyeEnabled:false}),on=computeNormalDiagnostic(g.packet,g.roster,{eyeEnabled:true});
  for(const o of [on,off]){assert.equal(o.runners.length,s.roster.length);assert(o.runners.every(h=>h.items.length===115&&h.formalGrade===null));assert.equal(o.publicationAllowed,false);assert.equal(o.persistenceAllowed,false);}
  const coverage=verifyAnalysisCoverage(on,off,g.roster);
  const eye=compareEye(on,off,g.packet);
+ const eye15=on.runners.map(h=>({horse:h.horse,items:auditAllEye(h,off.runners.find(x=>x.horse===h.horse),g.packet,eye.find(x=>x.horse===h.horse).routeCounterReview)}));
  // Private in-memory result ONLY; the approved source operator must not
  // serialize or export it under the current false flags.
- return {scope:'PRIVATE_RETROSPECTIVE_DIAGNOSTIC_ONLY',on,off,eye,coverage,sourceClosure,held:g.held,sourceLinks:g.sourceLinks,formalAdmission:false,publicationAllowed:false,persistenceAllowed:false};
+ return {scope:'PRIVATE_RETROSPECTIVE_DIAGNOSTIC_ONLY',on,off,eye,eye15,coverage,sourceClosure,held:g.held,sourceLinks:g.sourceLinks,formalAdmission:false,publicationAllowed:false,persistenceAllowed:false};
 }
