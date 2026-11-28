@@ -1,0 +1,156 @@
+{
+  "schema": "REBORN2_NORMAL_PRIVATE_RUNTIME_LOCK_CANDIDATE_2",
+  "sourceCommit": "29e92a97e7936c1fe6118152db98f6c3e94f1e3a",
+  "engine": "f565e88af3404c84328a6cd035d2f21df3ea49dc",
+  "files": [
+    {
+      "path": "implementation/reborn2-pilot/work33-consumer.mjs",
+      "gitBlob": "5bb37c5e33159315f7324591b29cf098ab7d646b",
+      "sha256": "9189670a9dcd17a0678e44fc41a42d7c4df97d8e86f08b4a24ab9144cff0d850",
+      "imports": [
+        "node:assert/strict",
+        "node:crypto",
+        "./work33-typed-projection.mjs",
+        "./work33-lineage.mjs",
+        "./work-common-contract.mjs",
+        "./stage1-input-guard.mjs",
+        "./normal-target-isolation.mjs",
+        "./normal-engine.mjs"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/work33-typed-projection.mjs",
+      "gitBlob": "bdd2fcc523c39d5e651a4aa8967bd8efb98181cd",
+      "sha256": "05ffb667a737327b4fe8a5cabf58967a97d06e1cc27f90d2ecb71b602dc648e0",
+      "imports": [
+        "node:assert/strict",
+        "node:crypto"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/work33-lineage.mjs",
+      "gitBlob": "81b07eeec88d35a30a65e32a58467cf81974d54d",
+      "sha256": "de25eed2b83e05b4a51e6dfc2ac30ca43763c5115210e9327b6f2bb0db8c471c",
+      "imports": [
+        "node:assert/strict"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/normal-engine.mjs",
+      "gitBlob": "05e8b0fb49e1f9b90d8d14d9d098b53fdc3b60dd",
+      "sha256": "8a2ef3e08d43855d632b44c735c8d87dabbdf8e2a41bb1ad8e67eb9abe005c16",
+      "imports": [
+        "node:assert/strict",
+        "node:fs",
+        "node:crypto",
+        "./normal-pure-runtime.mjs",
+        "./normal-context-v02.mjs"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/normal-context-v02.mjs",
+      "gitBlob": "fb49f695f6fecd5a27b17e328a346f2f7fd897b0",
+      "sha256": "d26f6e8665b6e10203e79811949bd5a6595f910494e6ff42be315eea5f0aa9db",
+      "imports": [
+        "node:assert/strict",
+        "./normal-pure-runtime.mjs",
+        "./normal-reported-evidence.mjs"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/normal-reported-evidence.mjs",
+      "gitBlob": "9e1cac33bd92b9fa3a7e23eefc2b70dbc2c4e467",
+      "sha256": "8ec477b4610f2ae06cd95828fe6a638cf619873901cbc8bdbea432fc8789fb1b",
+      "imports": [
+        "node:assert/strict",
+        "./normal-pure-runtime.mjs"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/normal-pure-runtime.mjs",
+      "gitBlob": "70ca9110adff4a06a607e5d7c3e4e6b387a7c30a",
+      "sha256": "1995bff7eae15a9f17154e62d20608469f6c2a95a35c090e2666ce4e2885f33c",
+      "imports": [
+        "node:crypto"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/normal-target-isolation.mjs",
+      "gitBlob": "3130c4db105966471602def84375b9459072890c",
+      "sha256": "3ee4ff0dfb50a883897de800e1345b98775671209e8a4a78c3adcd47693c7107",
+      "imports": [
+        "node:assert/strict"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/stage1-input-guard.mjs",
+      "gitBlob": "358b9f7bfe1fccbf03eb10fc9453e4d49aa15856",
+      "sha256": "6f7603af8f2ea47fe00590ae78f40f11bb7883c1d9f32f063b833c5e080d616f",
+      "imports": [
+        "node:assert/strict"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-work09/normal-material-115.json",
+      "gitBlob": "4a98a25b8ac6772ee78480a65d4aca22de4b1a20",
+      "sha256": "a0d82831add1f2bba420f085b56e647371cbe349e2b86268b4dcc06266d69399",
+      "imports": []
+    },
+    {
+      "path": "implementation/reborn2-pilot/work-common-contract.mjs",
+      "gitBlob": "c19bb2be0f33e2164e17d208163c0a9dec2e4b10",
+      "sha256": "09bd91a4333342e2c41cb545e4f0634e64700b1b9643a90c67c276f479a707c3",
+      "imports": [
+        "node:assert/strict",
+        "./verify-normal-runtime-codex20.mjs"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/verify-normal-runtime-codex20.mjs",
+      "gitBlob": "b888e37805f51a8d43e230bd604aaa3e8a59de91",
+      "sha256": "d5815ccafe55559425fd86db2ae4cacfd49008c307191cf55359c6417be521d2",
+      "imports": [
+        "node:assert/strict",
+        "node:fs",
+        "node:crypto",
+        "node:path"
+      ]
+    }
+  ],
+  "builtins": [
+    "node:assert/strict",
+    "node:crypto",
+    "node:fs",
+    "node:path"
+  ],
+  "dataRead": "implementation/reborn2-work09/normal-material-115.json",
+  "runtime": {
+    "node": "22.16.0",
+    "v8": "12.4.254.21-node.26",
+    "openssl": "3.0.16",
+    "platform": "linux",
+    "arch": "x64",
+    "nodeExecutableSHA256": "8142d37c6f2f372ef040419e7a111a6baf17df89f8078d02447d6c639ae20c1d",
+    "referenceOnly": true,
+    "linkedLibrariesSHA256": {
+      "/lib/x86_64-linux-gnu/libdl.so.2": "295fa521a03cd2faa99974f378c9e23dd622021ec7d32bcad4f8ea61aec8a872",
+      "/lib/x86_64-linux-gnu/libstdc++.so.6": "972bb2a18b71140dab0240f8a1f68ab3fb1d56bcd4c4f824a91b70888faf5a00",
+      "/lib/x86_64-linux-gnu/libm.so.6": "6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3",
+      "/lib/x86_64-linux-gnu/libgcc_s.so.1": "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af",
+      "/lib/x86_64-linux-gnu/libpthread.so.0": "85e21f7dba0394411d00959176fd18b470e575b0b05f1f4f41e5636802ce0500",
+      "/lib/x86_64-linux-gnu/libc.so.6": "fa430b8f298f817a266046af84a77533185ad6fc4406c7d3787b5a0a0c207826",
+      "/lib64/ld-linux-x86-64.so.2": "438c546d8e8cc48496bf3a95f753051afd9db66a629a74e31a9ded71586b56e0"
+    }
+  },
+  "isolation": {
+    "nativeProcessPermissionRequired": true,
+    "noWrites": true,
+    "noChildProcess": true,
+    "noWorkers": true,
+    "noAddons": true,
+    "networkIsolation": "EXTERNAL_OS_ENFORCEMENT_REQUIRED_NOT_VERIFIED",
+    "sourceRuntimeRights": "NOT_APPROVED",
+    "normalAdmission": "NOT_APPROVED",
+    "runtimeRelease": false
+  }
+}
