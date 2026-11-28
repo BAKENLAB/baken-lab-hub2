@@ -1,7 +1,7 @@
 // NORMAL v0.2 candidate. Ordinary-material transfer, explicit uncertainty.
 // Pure computation is not source authorization or production grade authority.
 import assert from 'node:assert/strict';
-import {sha} from './adapter.mjs';
+import {sha} from './normal-pure-runtime.mjs';
 import {calculateReportedEvidence} from './normal-reported-evidence.mjs';
 export const VERSION='REBORN2_NORMAL_CANDIDATE_0.2';
 const unique=a=>[...new Set(a)].sort(),finite=Number.isFinite;
