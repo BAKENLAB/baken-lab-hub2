@@ -13,6 +13,7 @@ const text=(x,p,blank=false)=>ok(typeof x==='string'&&(blank||x.length>0)&&x.len
 const int=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b;
 const num=(x,a,b)=>Number.isFinite(x)&&x>=a&&x<=b;
 const hash=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+const gitPin=x=>typeof x==='string'&&/^[a-f0-9]{40}$/.test(x);
 const uuid=x=>typeof x==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(x);
 const date=x=>typeof x==='string'&&/^\d{4}-\d\d-\d\d$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
 const time=x=>typeof x==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,6})?(?:Z|[+-]\d\d:\d\d)$/.test(x)&&date(x.slice(0,10))&&Number.isFinite(Date.parse(x));
@@ -62,7 +63,7 @@ export function projectWork33(s){
   ok(depth<12,'ROOT_DEPTH');record(r,rootKeys,p);const ts=r.observedAt??r.availableBy;ok(before(ts),'ROOT_TIME:'+p);
   for(const k of ['createdAt','updatedAt','followupObservedAt','observedAt','availableBy'])if(r[k]!==undefined)ok(before(r[k]),'ROOT_TIME:'+p+'.'+k);
   for(const k of ['digest','projectionSha','zipSha256','packetDigest'])if(r[k]!==undefined)ok(hash(r[k]),'ROOT_HASH:'+p+'.'+k);
-  for(const k of ['pin','snapshotId','rowId','archiveRaceId'])if(r[k]!==undefined)ok(uuid(r[k])||hash(r[k]),'ROOT_ID:'+p+'.'+k);
+  for(const k of ['pin','snapshotId','rowId','archiveRaceId'])if(r[k]!==undefined)ok(uuid(r[k])||hash(r[k])||k==='pin'&&gitPin(r[k]),'ROOT_ID:'+p+'.'+k);
   for(const k of ['index','projectionRow','line'])if(r[k]!==undefined)ok(int(r[k],k==='line'?2:0,10000000),'ROOT_INDEX:'+p);
   if(r.sourceField!==undefined)ok(sourceFields.has(r.sourceField),'ROOT_FIELD:'+p);
   if(r.sourceColumn!==undefined)ok(sourceFields.has(r.sourceColumn),'ROOT_COLUMN:'+p);
@@ -103,6 +104,13 @@ export function projectWork33(s){
   if(f.tier!==undefined)text(f.tier,p+'.tier');
   if(cur){record(f.target,'circuit raceDate track raceNo',p+'.target','circuit raceDate track raceNo');ok(Object.keys(f.target).every(k=>f.target[k]===t[k]),'CURRENT_TARGET');ok(f.scope===(currentRace.includes(k)?'CURRENT_RACE':'CURRENT_RUNNER')&&f.horseId===(f.scope==='CURRENT_RACE'?null:b.horseId),'CURRENT_SCOPE');}
   else ok(f.scope===undefined&&f.target===undefined&&f.horseId===undefined,'HISTORICAL_SCOPE');
+  const aliases={date:['競走年月日'],track:['競馬場'],distance:['距離','metadata.distance'],surface:['芝ダート区分','metadata.surface'],direction:['回り','turn'],going:['馬場','metadata.going'],classLiteral:['条件','class_name','race_class_detail'],finish:['着順','finishers.finish'],clock:['タイム','finishers.time'],final600:['上がり3F'],ordinalUnlabeled:['corner_positions'],weight:['負担重量'],bodyWeight:['馬体重'],bodyWeightDelta:['馬体重増減'],draw:['枠番'],marginLiteral:['着差','margin'],sire:['父馬名'],dam:['母馬名'],damsire:['母父馬名'],pedigreeLiteral:['父馬名/母馬名/母父馬名'],sex_age:['性'],cornerGroups:['コーナー名称/通過順'],lap:['halon_times']};
+  const validField=x=>x===undefined||x===k||(aliases[k]??[]).includes(x);
+  ok(validField(f.sourceField),'FACT_SOURCE_FIELD_SEMANTICS:'+p);
+  for(const r of [f.root,...array(f.corroboratingRoots??[],p+'.corroboratingRoots')]){
+   ok(validField(r.sourceField)&&validField(r.sourceColumn),'ROOT_FIELD_SEMANTICS:'+p);
+   if(r.sourceTable==='public.official_results'&&b.horseId)ok(r.identityBasis==='EXISTING_ID_EVENT_PASTNO_AND_NAME_WITNESS'&&r.identityWitness,'RESULT_ID_WITNESS:'+p);
+  }
   const primary=root(f.root,p+'.root',b),others=array(f.corroboratingRoots??[],p+'.corroboratingRoots').map((r,i)=>root(r,p+'.corroboratingRoots.'+i,b));
   const all=[primary,...others];const r={value:f.value,unit:f.unit,root:primary,tier:'WORK33_TYPED_REPORTED_CANDIDATE',corroboratingRoots:all};
   if(cur)Object.assign(r,{scope:f.scope,horseId:f.horseId,target:{...f.target}});
@@ -110,7 +118,7 @@ export function projectWork33(s){
   return r;
  }
  function facts(fs,allowed,p,b,cur=false,admit=true){record(fs,allowed,p);const out={};for(const [k,f] of Object.entries(fs)){const z=fact(f,k,p+'.'+k,b,cur);if(admit&&(cur?curMapped:histMapped).has(k))out[k]=z;else hold(p+'.'+k,admit?'UNMAPPED_CLAIM_HELD':'UNBOUND_OR_NONPERFORMANCE_FACT',f);}return out;}
- for(const [i,h] of array(s.roster,'roster').entries()){record(h,'no horseId name status identityRoot tier','roster.'+i,'no horseId status identityRoot');ok(int(h.no,1,24)&&horse(h.horseId)&&!roster.has(h.no)&&![...roster.values()].some(r=>r.horseId===h.horseId)&&['ACTIVE','UNKNOWN','CANCELLED','EXCLUDED'].includes(h.status),'ROSTER');if(h.name!==undefined)text(h.name,'name');if(h.tier!==undefined)text(h.tier,'tier');const rr=root(h.identityRoot,'roster.'+i+'.identityRoot',{event:target,horseId:h.horseId,roster:true});roster.set(h.no,{no:h.no,horseId:h.horseId,name:h.name,status:h.status,identityRoot:rr});}
+ for(const [i,h] of array(s.roster,'roster').entries()){record(h,'no horseId name status identityRoot tier','roster.'+i,'no horseId status identityRoot');ok(int(h.no,1,24)&&horse(h.horseId)&&!roster.has(h.no)&&![...roster.values()].some(r=>r.horseId===h.horseId)&&['ACTIVE','UNKNOWN','CANCELLED','EXCLUDED'].includes(h.status),'ROSTER');if(h.name!==undefined)text(h.name,'name');if(h.tier!==undefined)text(h.tier,'tier');const rr=root(h.identityRoot,'roster.'+i+'.identityRoot',{event:target,horseId:h.horseId,roster:true});roster.set(h.no,{no:h.no,horseId:h.horseId,name:h.name??null,status:h.status,identityRoot:rr});}
  ok(roster.size===t.expectedCount,'RECORDED_ROSTER_COUNT');if(t.rosterTier!==undefined)text(t.rosterTier,'rosterTier');
  function run(h,p,archive=false,admit=true){
   record(h,archive?'event pastNo horseId status facts root name identityWitness tier':'event horseId currentNo pastNo status facts',p,'event horseId pastNo status facts');
@@ -129,7 +137,7 @@ export function projectWork33(s){
  const history=[];for(const [i,h] of array(s.history,'history').entries()){const p='history.'+i,z=run(h,p);const key=h.event+'|'+h.horseId+'|'+h.pastNo;ok(!seen.has(key),'DUPLICATE_HISTORY');seen.add(key);if(z)history.push(z);}
  const cancelled=[];for(const [i,h] of array(s.cancelled,'cancelled').entries()){ok(['CANCELLED','EXCLUDED'].includes(h.status),'CANCELLED_STATUS');run(h,'cancelled.'+i,false,false);cancelled.push({event:h.event,horseId:h.horseId,pastNo:h.pastNo,status:h.status});}
  const archive=[];const archiveEvents=new Set();
- function heldArchiveRow(z,p){record(z,'event pastNo root reason rawProjection',p,'event pastNo root reason rawProjection');ok(prior(z.event)&&int(z.pastNo,1,24)&&z.reason==='IDENTITY_OR_ROW_BOUNDARY_HELD','HELD_ROW');root(z.root,p+'.root',{event:z.event,pastNo:z.pastNo});const h=record(z.rawProjection,'pastNo horseId horseRef finish clock final600 ordinalUnlabeled draw weight bodyWeight bodyWeightDelta',p+'.rawProjection');ok(h.pastNo===z.pastNo&&(h.horseId===null||horse(h.horseId)),'HELD_RAW_ID');if(h.horseRef!==null){const r=sourceRef(h.horseRef);ok(r?.horseId===h.horseId,'HELD_RAW_REF');}for(const k of Object.keys(numeric))if(Object.hasOwn(h,k)&&h[k]!==null){const [a,b,i]=numeric[k];ok(num(h[k],a,b)&&(!i||Number.isInteger(h[k])),'HELD_RAW_NUM');}ok(Array.isArray(h.ordinalUnlabeled)&&h.ordinalUnlabeled.every(n=>n===null||int(n,1,24)),'HELD_RAW_ORDINAL');hold(p,'SOURCE_HELD_IDENTITY',z);}
+ function heldArchiveRow(z,p){record(z,'event pastNo root reason rawProjection',p,'event pastNo root reason rawProjection');ok(prior(z.event)&&int(z.pastNo,1,24)&&z.reason==='IDENTITY_OR_ROW_BOUNDARY_HELD','HELD_ROW');root(z.root,p+'.root',{event:z.event,pastNo:z.pastNo});const h=record(z.rawProjection,'pastNo horseId horseRef finish clock final600 ordinalUnlabeled draw weight bodyWeight bodyWeightDelta',p+'.rawProjection');ok(h.pastNo===z.pastNo&&(h.horseId===null||horse(h.horseId)),'HELD_RAW_ID');if(h.horseRef!==null){const r=sourceRef(h.horseRef);ok(r?.horseId===h.horseId,'HELD_RAW_REF');}for(const k of Object.keys(numeric))if(Object.hasOwn(h,k)&&h[k]!==null)ok(Number.isFinite(h[k]),'HELD_RAW_NUM');ok(Array.isArray(h.ordinalUnlabeled)&&h.ordinalUnlabeled.every(n=>n===null||int(n,1,24)),'HELD_RAW_ORDINAL');hold(p,'SOURCE_HELD_IDENTITY',z);}
  for(const [i,e] of array(s.archive,'archive').entries()){const p='archive.'+i;record(e,'event reportedCount rawRowCount sourceRawRowCount rows unboundRows context sourceContext recordedFullFinishField explicitStarterClassification reportedArchiveComplete sourceHeldRows sourceLimit',p,'event rows unboundRows context sourceContext recordedFullFinishField explicitStarterClassification rawRowCount');ok(prior(e.event)&&!archiveEvents.has(e.event)&&e.recordedFullFinishField===false&&e.explicitStarterClassification===false,'ARCHIVE_SCOPE');archiveEvents.add(e.event);ok(int(e.rawRowCount,0,24)&&e.rows.length+e.unboundRows.length===e.rawRowCount,'ARCHIVE_RECORDED_ROWS');
   for(const k of ['reportedCount','sourceRawRowCount'])if(e[k]!==undefined)ok(int(e[k],0,24),'ARCHIVE_COUNT');
   if(e.reportedArchiveComplete!==undefined)ok(e.reportedArchiveComplete===false,'ARCHIVE_COMPLETENESS');
