@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
 import {verifyCodeLock} from './verify-normal-runtime-codex20.mjs';
-const root=fileURLToPath(new URL('../../',import.meta.url)),checked=verifyCodeLock(root,'201f31ac73f0641310ccc276f71c3af11a7b1b7a3ac4b64787d28b7a7453e46c');
+const root=fileURLToPath(new URL('../../',import.meta.url)),checked=verifyCodeLock(root,'2651e9ff7901c5b7172b283d4a016d936d0a969b900e2c8e3ddcb05823cbf496');
 let n=0;for(const f of checked.lock.files){const b=readFileSync(resolve(root,f.path));assert.equal(createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),f.gitBlob);if(f.path.endsWith('.mjs')){await import(pathToFileURL(resolve(root,f.path)).href);n++;}}
 assert.equal(n,23);
 const p=resolve(root,'research/reborn2-independent-tests/probe-test12-eye-rules.mjs');
