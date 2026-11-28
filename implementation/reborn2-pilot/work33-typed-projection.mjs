@@ -85,7 +85,7 @@ export function projectWork33(s){
   for(const k of ['pointer','sourceKind','kind','tier','sourceTimeSemantics','sourceRefSemantics'])if(r[k]!==undefined)text(r[k],p+'.'+k);
   // Do not copy arbitrary raw metadata to the engine. The immutable parent
   // digest + exact JSON path + root digest retain the source dependency.
-  return {pin:inputDigest,observedAt:ts,pointer:p,packetDigest:digest(r)};
+  return {pin:inputDigest,observedAt:ts,pointer:p,packetDigest:digest(r),binding:{event:b.event??null,horseId:b.horseId??null,pastNo:b.pastNo??null,sourcePin:r.pin??r.snapshotId??null,sourceRef:r.sourceRef??null,sourceEvent:locator?.event??tuple??r.event??null,sourceHorseId:r.horseId??locator?.horseId??null,sourcePastNo:r.pastNo??r.sourceLocator?.pastNo??null}};
  }
  function val(k,v,u,p){
   ok(fieldUnits[k]?.includes(u),'UNIT:'+p);
@@ -129,13 +129,15 @@ export function projectWork33(s){
   const rr=h.root?root(h.root,p+'.root',b):null;
   const permitted=admit&&!['CANCELLED','EXCLUDED','DID_NOT_FINISH','DISQUALIFIED'].includes(h.status);
   const f=facts(h.facts,rawHistory,p+'.facts',b,false,permitted);
-  if(!permitted){hold(p,'UNBOUND_OR_NONPERFORMANCE_ROW',h);return null;}
+  if(!permitted){hold(p,'UNBOUND_OR_NONPERFORMANCE_ROW',h);if(!admit)return null;}
+  const identity=rr??Object.values(h.facts).map((x,i)=>root(x.root,p+'.statusIdentity.'+i,b))[0]??null;
+  const statusRoot=identity?{...identity,pointer:p+'.status',packetDigest:digest({rowDigest:digest(h),status:h.status,identityRoot:identity.packetDigest})}:null;
   // Unknown starter classification does not erase an independently bound historical finish/clock fact. Never infer ACTIVE or a complete field from it.
   if(h.status==='UNKNOWN')hold(p,'STARTER_STATUS_UNKNOWN_NOT_FULL_FIELD',h);
-  return {event:h.event,pastNo:h.pastNo,horseId:h.horseId,...(archive?{}:{currentNo:h.currentNo}),status:h.status,facts:f,...(rr?{root:rr}:{})};
+  return {event:h.event,pastNo:h.pastNo,horseId:h.horseId,...(archive?{}:{currentNo:h.currentNo}),status:h.status,statusRoot,facts:f,...(identity?{root:identity}:{})};
  }
  const history=[];for(const [i,h] of array(s.history,'history').entries()){const p='history.'+i,z=run(h,p);const key=h.event+'|'+h.horseId+'|'+h.pastNo;ok(!seen.has(key),'DUPLICATE_HISTORY');seen.add(key);if(z)history.push(z);}
- const cancelled=[];for(const [i,h] of array(s.cancelled,'cancelled').entries()){ok(['CANCELLED','EXCLUDED'].includes(h.status),'CANCELLED_STATUS');run(h,'cancelled.'+i,false,false);cancelled.push({event:h.event,horseId:h.horseId,pastNo:h.pastNo,status:h.status});}
+ const cancelled=[];for(const [i,h] of array(s.cancelled,'cancelled').entries()){ok(['CANCELLED','EXCLUDED'].includes(h.status),'CANCELLED_STATUS');const z=run(h,'cancelled.'+i,false,true);cancelled.push(z);}
  const archive=[];const archiveEvents=new Set();
  function heldArchiveRow(z,p){record(z,'event pastNo root reason rawProjection',p,'event pastNo root reason rawProjection');ok(prior(z.event)&&int(z.pastNo,1,24)&&z.reason==='IDENTITY_OR_ROW_BOUNDARY_HELD','HELD_ROW');root(z.root,p+'.root',{event:z.event,pastNo:z.pastNo});const h=record(z.rawProjection,'pastNo horseId horseRef finish clock final600 ordinalUnlabeled draw weight bodyWeight bodyWeightDelta',p+'.rawProjection');ok(h.pastNo===z.pastNo&&(h.horseId===null||horse(h.horseId)),'HELD_RAW_ID');if(h.horseRef!==null){const r=sourceRef(h.horseRef);ok(r?.horseId===h.horseId,'HELD_RAW_REF');}for(const k of Object.keys(numeric))if(Object.hasOwn(h,k)&&h[k]!==null)ok(Number.isFinite(h[k]),'HELD_RAW_NUM');ok(Array.isArray(h.ordinalUnlabeled)&&h.ordinalUnlabeled.every(n=>n===null||int(n,1,24)),'HELD_RAW_ORDINAL');hold(p,'SOURCE_HELD_IDENTITY',z);}
  for(const [i,e] of array(s.archive,'archive').entries()){const p='archive.'+i;record(e,'event reportedCount rawRowCount sourceRawRowCount rows unboundRows context sourceContext recordedFullFinishField explicitStarterClassification reportedArchiveComplete sourceHeldRows sourceLimit',p,'event rows unboundRows context sourceContext recordedFullFinishField explicitStarterClassification rawRowCount');ok(prior(e.event)&&!archiveEvents.has(e.event)&&e.recordedFullFinishField===false&&e.explicitStarterClassification===false,'ARCHIVE_SCOPE');archiveEvents.add(e.event);ok(int(e.rawRowCount,0,24)&&e.rows.length+e.unboundRows.length===e.rawRowCount,'ARCHIVE_RECORDED_ROWS');
@@ -146,7 +148,12 @@ export function projectWork33(s){
   for(const [j,z] of array(e.sourceHeldRows??[],p+'.sourceHeldRows').entries())heldArchiveRow(z,p+'.sourceHeldRows.'+j);
   const a=facts(e.context,context,p+'.context',{event:e.event}),b=facts(e.sourceContext,context,p+'.sourceContext',{event:e.event});
   for(const k of Object.keys(a))ok(!b[k]||canon([a[k].value,a[k].unit])===canon([b[k].value,b[k].unit]),'ARCHIVE_CONTEXT_CONFLICT');
-  archive.push({event:e.event,rows,context:{...a,...b}});
+  const merged={...a};for(const [k,v] of Object.entries(b)){
+   const x=merged[k];if(!x){merged[k]=v;continue;}
+   const roots=[x.root,...x.corroboratingRoots,v.root,...v.corroboratingRoots];
+   merged[k]={...x,corroboratingRoots:[...new Map(roots.map(r=>[canon(r),r])).values()]};
+  }
+  archive.push({event:e.event,rows,context:merged});
  }
  record(s.current,'schema byHorse held formal','current','schema byHorse held formal');ok(s.current.schema==='STAGE1_CURRENT_CONTEXT_CANDIDATE_1'&&s.current.formal===false,'CURRENT');
  const byHorse=[],curr=new Set();for(const [i,h] of array(s.current.byHorse,'current.byHorse').entries()){const p='current.byHorse.'+i;record(h,'no horseId facts',p,'no horseId facts');ok(roster.get(h.no)?.horseId===h.horseId&&!curr.has(h.no),'CURRENT_OWNER');curr.add(h.no);byHorse.push({no:h.no,horseId:h.horseId,facts:facts(h.facts,[...currentRace,...currentRunner].join(' '),p+'.facts',{event:target,horseId:h.horseId,roster:true},true)});}
@@ -165,7 +172,7 @@ export function projectWork33(s){
   if(z.witness!==undefined)root(z.witness,p+'.witness',{event:e,horseId:id,pastNo:no});
   if(z.csvSha!==undefined)ok(hash(z.csvSha),'CSV_HASH');if(z.label!==undefined)ok(int(z.label,1,4)&&int(z.storedPosition,1,24)&&(z.csvGroupOrdinalBounds===null||Array.isArray(z.csvGroupOrdinalBounds)&&z.csvGroupOrdinalBounds.length===2&&z.csvGroupOrdinalBounds.every(x=>int(x,1,24))),'CORNER_GROUP_CONFLICT');
   ok(['STATUS_CONFLICT','SOURCE_VALUE_OR_UNIT_CONFLICT','LABELLED_UNLABELLED_ORDINAL_CONFLICT'].includes(z.reason)||z.status==='CORNER_SEMANTICS_OR_SOURCE_CONFLICT_HELD','CONFLICT_REASON');
-  const ks=z.reason==='STATUS_CONFLICT'?words(rawHistory):z.fact&& !['positions','labels','ordinalUnlabeled'].includes(z.fact)?[z.fact]:['positions','labels','ordinalUnlabeled'];
+  const ks=z.reason==='STATUS_CONFLICT'?['status',...words(rawHistory)]:z.fact&& !['positions','labels','ordinalUnlabeled'].includes(z.fact)?[z.fact]:['positions','labels','ordinalUnlabeled'];
   for(const h of [...history,...archive.flatMap(a=>a.rows)].filter(h=>h.event===e&&h.horseId===id&&h.pastNo===no))for(const k of ks)if(h.facts[k])delete h.facts[k];
   // A race context conflict cannot be settled by another row.
   if(ks.some(k=>words(context).includes(k))){for(const a of archive.filter(a=>a.event===e))for(const k of ks)delete a.context[k];for(const h of history.filter(h=>h.event===e))for(const k of ks.filter(k=>words(context).includes(k)))delete h.facts[k];}
