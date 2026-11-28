@@ -1,0 +1,45 @@
+{
+  "source_sha256": "a73a5484f3a2e8654296e13f1f0333c81d53bf91e0fa2f725f51e7c00abc8976",
+  "source_url": "https://www.jra.go.jp/datafile/seiseki/report/2025/2025-3kyoto11.pdf",
+  "pdf_page": 4,
+  "review_method": "VISUAL_PAGE_REVIEW",
+  "reviewed_at": "2026-11-29T04:50:19+09:00",
+  "race": {
+    "race_id": "JRA-20251102-KYOTO-07",
+    "race_date": "2025-11-02",
+    "track": "京都",
+    "race_no": 7,
+    "scheduled_time": "13:05",
+    "class_name": "3歳以上1勝クラス",
+    "surface": "芝",
+    "turn": "右",
+    "course": "外",
+    "distance_m": 2200,
+    "reported_starter_count": 16
+  },
+  "result_rows": [
+    {"horse_no": 1, "status": "FINISHED", "native_horse_id": null, "identity_status": "PDF_NATIVE_ID_NOT_PUBLISHED"},
+    {"horse_no": 2, "status": "FINISHED", "native_horse_id": null, "identity_status": "PDF_NATIVE_ID_NOT_PUBLISHED"},
+    {"horse_no": 3, "status": "FINISHED", "native_horse_id": null, "identity_status": "PDF_NATIVE_ID_NOT_PUBLISHED"},
+    {"horse_no": 4, "status": "FINISHED", "native_horse_id": null, "identity_status": "PDF_NATIVE_ID_NOT_PUBLISHED"},
+    {"horse_no": 5, "status": "FINISHED", "native_horse_id": null, "identity_status": "PDF_NATIVE_ID_NOT_PUBLISHED"},
+    {"horse_no": 6, "status": "FINISHED", "native_horse_id": null, "identity_status": "PDF_NATIVE_ID_NOT_PUBLISHED"},
+    {"horse_no": 7, "status": "FINISHED", "native_horse_id": null, "identity_status": "PDF_NATIVE_ID_NOT_PUBLISHED"},
+    {"horse_no": 8, "status": "FINISHED", "native_horse_id": null, "identity_status": "PDF_NATIVE_ID_NOT_PUBLISHED"},
+    {"horse_no": 9, "status": "FINISHED", "native_horse_id": null, "identity_status": "PDF_NATIVE_ID_NOT_PUBLISHED"},
+    {"horse_no": 10, "status": "FINISHED", "native_horse_id": null, "identity_status": "PDF_NATIVE_ID_NOT_PUBLISHED"},
+    {"horse_no": 11, "status": "FINISHED", "native_horse_id": null, "identity_status": "PDF_NATIVE_ID_NOT_PUBLISHED"},
+    {"horse_no": 12, "status": "FINISHED", "native_horse_id": null, "identity_status": "PDF_NATIVE_ID_NOT_PUBLISHED"},
+    {"horse_no": 13, "status": "FINISHED", "native_horse_id": null, "identity_status": "PDF_NATIVE_ID_NOT_PUBLISHED"},
+    {"horse_no": 14, "status": "FINISHED", "native_horse_id": null, "identity_status": "PDF_NATIVE_ID_NOT_PUBLISHED"},
+    {"horse_no": 15, "status": "FINISHED", "native_horse_id": null, "identity_status": "PDF_NATIVE_ID_NOT_PUBLISHED"},
+    {"horse_no": 16, "status": "FINISHED", "native_horse_id": null, "identity_status": "PDF_NATIVE_ID_NOT_PUBLISHED"}
+  ],
+  "checkpoints": [
+    {"label": "1コーナー", "raw_group_notation": null, "notation_status": "VISIBLE_BUT_NOT_MACHINE_TRANSCRIBED", "individual_ordinals_inferred": false},
+    {"label": "2コーナー", "raw_group_notation": null, "notation_status": "VISIBLE_BUT_NOT_MACHINE_TRANSCRIBED", "individual_ordinals_inferred": false},
+    {"label": "3コーナー", "raw_group_notation": null, "notation_status": "VISIBLE_BUT_NOT_MACHINE_TRANSCRIBED", "individual_ordinals_inferred": false},
+    {"label": "4コーナー", "raw_group_notation": null, "notation_status": "VISIBLE_BUT_NOT_MACHINE_TRANSCRIBED", "individual_ordinals_inferred": false}
+  ],
+  "race_laps": [12.7, 10.9, 12.6, 13.1, 12.8, 12.1, 12.5, 12.2, 11.6, 11.3, 11.5]
+}

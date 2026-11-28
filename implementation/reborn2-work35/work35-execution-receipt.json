@@ -1,0 +1,48 @@
+{
+  "schema": "REBORN2_WORK35_EXECUTION_RECEIPT_1",
+  "executed_at": "2026-11-29T04:51:28+09:00",
+  "fixed_engine": "V48",
+  "analysis_contract": "COMMON100_PLUS_EYE15_UNCHANGED",
+  "jra_actual_pdf": {
+    "url": "https://www.jra.go.jp/datafile/seiseki/report/2025/2025-3kyoto11.pdf",
+    "sha256": "a73a5484f3a2e8654296e13f1f0333c81d53bf91e0fa2f725f51e7c00abc8976",
+    "bytes": 717863,
+    "pages": 8,
+    "race": "JRA-20251102-KYOTO-07",
+    "reported_starter_count": 16,
+    "checkpoint_labels": 4,
+    "race_laps": 11,
+    "native_horse_ids": 0,
+    "direct_numeric_extraction": "BLOCKED_UNSAFE_GLYPH_MAPPING",
+    "reviewed_projection": "PASS_WITH_HOLDS",
+    "formal_admission": false
+  },
+  "local_actual_csv": {
+    "source_sha256": "044931b45373025f5b5dc1fe30050dc8d82d3feb0fa64eddf7a68b9a9d7284c1",
+    "eligible_races": 23,
+    "runner_rows": 240,
+    "finished_rows": 234,
+    "nonfinish_rows": 6,
+    "races_with_corner_orders": 23,
+    "races_with_laps": 0,
+    "native_horse_ids": 0,
+    "formal_admission": false
+  },
+  "common_supply": {
+    "jra_projection_executed": true,
+    "local_projection_executed": true,
+    "market_or_payout_fields": 0,
+    "target_result_used": false,
+    "analysis_invocations": 0,
+    "production_changes": 0
+  },
+  "tests": {"passed": 7, "failed": 0},
+  "holds": [
+    "SOURCE_USE_PERMISSION_NOT_ESTABLISHED",
+    "JRA_NATIVE_HORSE_ID_NOT_IN_PDF",
+    "JRA_AUTOMATED_GLYPH_EXTRACTION_NOT_SAFE",
+    "NAR_PROFILE_ID_CROSSWALK_REQUIRED",
+    "PRESTART_CURRENT_CARD_VERSION_STREAM_NOT_CONNECTED"
+  ],
+  "stage1_decision": "PARTIAL_NOT_COMPLETE"
+}
