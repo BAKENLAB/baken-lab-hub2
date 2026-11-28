@@ -39,7 +39,7 @@ const tests=[];function t(id,fn,expected){let actual;try{actual=fn()}catch(e){ac
 
 const {reviewCurrentHypothesis:hyp}=await import('./normal-global-field.mjs');
 
-const {prepareFieldInventory:prepare,reviewIndirectComparison:ind,reviewCurrentHypothesis:hyp}=await import('./normal-global-field.mjs');
+const {prepareFieldInventory:prepare,reviewIndirectComparison:ind}=await import('./normal-global-field.mjs');
 const clone=x=>JSON.parse(JSON.stringify(x));
 const raw=clone(witnesses),inv=prepare({field,pairEvidence:raw}),g=global({horse,role:'OTHER',inventory:inv}),i=pair({horse,role:'OTHER',inventory:inv});
 const frozen=x=>!x||typeof x!=='object'||Object.isFrozen(x)&&Object.values(x).every(frozen);
