@@ -1,0 +1,20 @@
+{
+  "schema": "WORK42_CODE_ONLY_CONTROL_1",
+  "checks": [
+    "runtime_manifest_pin",
+    "wrong_runtime_manifest_rejected",
+    "empty_chain_rejected",
+    "supplied_previous_material_rejected",
+    "empty_original_rejected",
+    "actual_code_archive_not_raw_bound",
+    "duplicate_metadata_rejected",
+    "native_child_rejects_empty_chain"
+  ],
+  "passed": 8,
+  "actualCardInputs": 0,
+  "positiveReparsedProjections": 0,
+  "actualRaceInvocations": 0,
+  "formalAdmission": false,
+  "sourceRightsEstablished": false,
+  "runtimeManifestSHA256": "01ec51c214499a0b03606249c9a70e6339d393106303c261a5209176ecb93ed6"
+}
