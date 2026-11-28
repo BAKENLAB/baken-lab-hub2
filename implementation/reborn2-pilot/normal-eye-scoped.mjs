@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {epochMicros} from './exact-time.mjs';
+import {verifyEvidenceGraph} from './work33-graph-guard.mjs';
 const verified=new WeakSet();
 const hex=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
@@ -61,4 +62,22 @@ export function scopedInputForNormal({packet,horse,history,current,comparisons})
  // Admission pins must be installed by separate reviewed release; this
  // branch does not infer originals or permit arbitrary caller extensions.
  return dispatchScopedEye({graph:packet,horse,history,current,comparisons,originals:RELEASE.originals,records:RELEASE.records});
+}
+
+// The original Work33 closure is verified BEFORE this separate extension
+// is attached. Never modify the original source pin or reinterpret held data.
+export function prepareScopedGraph(packet){
+ if(RELEASE===null)return packet;
+ assert(RELEASE.baseGraphDigest===hash(packet),'SCOPED_BASE_GRAPH_PIN');
+ const graph={...packet,roots:[...packet.roots,...RELEASE.roots]};
+ const nodes=verifyEvidenceGraph(graph);
+ const allowed=new Set(RELEASE.records.map(r=>r.rootId));
+ assert(allowed.size===RELEASE.records.length&&RELEASE.roots.length===allowed.size&&RELEASE.roots.every(r=>allowed.has(r.id)&&r.kind==='DIAGNOSTIC_SCOPED_SOURCE'),'SCOPED_ROOT_INVENTORY');
+ const base=new Set(packet.roots.map(r=>r.id));
+ for(const record of RELEASE.records){
+  assert(RELEASE.sourceDigests.includes(record.sourceDigest),'SCOPED_SOURCE_PIN');
+  verifyScopedRecord(record,graph,RELEASE.originals[record.sourceDigest]);
+  assert(nodes.get(record.rootId).depends.length&&nodes.get(record.rootId).depends.every(id=>base.has(id)),'SCOPED_ORIGINAL_DEPENDENCIES');
+ }
+ return deepFreeze(graph);
 }
