@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {ENGINE,sha} from './adapter.mjs';
+import {ENGINE,sha} from './normal-pure-runtime.mjs';
 import {analyzeNormalContext} from './normal-context-v02.mjs';
 const raw=readFileSync(new URL('../reborn2-work09/normal-material-115.json',import.meta.url));
 export const MAP_BLOB='4a98a25b8ac6772ee78480a65d4aca22de4b1a20';
