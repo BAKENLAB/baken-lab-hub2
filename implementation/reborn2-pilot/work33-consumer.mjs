@@ -5,11 +5,9 @@
 // Do NOT change this constant in an operator script or accept caller booleans.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {sha} from './adapter.mjs';
-import {computeNormalDiagnostic} from './normal-engine.mjs';
-import {assertTargetOutcomeIsolation} from './work11-original-replay.mjs';
 import {projectWork33,digest} from './work33-typed-projection.mjs';
-import {resolveCornerSources} from './stage1-input-guard.mjs';
+// Same hash semantics as the pinned adapter, without loading its fixture/runtime dependencies before approval.
+const sha=x=>createHash('sha256').update(typeof x==='string'?x:JSON.stringify(x)).digest('hex');
 const APPROVED_RELEASE=null;
 const expected=[
  {scope:'佐賀 5R 2026-11-28',circuit:'LOCAL',cutoff:'2026-11-28T14:55:00+09:00',post:'2026-11-28T17:00:00+09:00',subjects:7,history:34,bytes:1668487,packet:'8f09d7d3ee279251c3b733639c8db56cbf8c6fe7a27fb4a88af5e8d53dfd5c95',integration:'4ec4f3788753d2ff744ed06cc5c88b1d01a3275bcaecbdc949d56d33aef0c539',serialized:'7e5cbed1ab289c32c12dfd644ae66261fb077b66afd008af0e3d1ced69cc6215'},
@@ -32,7 +30,7 @@ function verify(actual){
  // of arbitrary derived values to NORMAL; recompute all item outputs.
  return s;
 }
-function toGraph(p){
+function toGraph(p,{resolveCornerSources,assertTargetOutcomeIsolation}){
  const t=p.target,target=(t.circuit==='JRA'?'JRA':'NAR')+'-'+codes[t.track]+'-'+t.raceDate.replaceAll('-','')+'-'+String(t.raceNo).padStart(2,'0');
  const roots=new Map(),events=new Map(),pending=new Map(),held=[...p.held];
  const add=(kind,payload,depends=[])=>{const k='DIAGNOSTIC_'+kind,d=uniq(depends),id=sha([k,payload,d]);assert(d.every(q=>roots.has(q)),'DEPENDENCY_ORDER');roots.set(id,{id,kind:k,payload,depends:d});return id;};
@@ -133,13 +131,19 @@ function compareEye(on,off){
 // Complete computation path is coded but deliberately inaccessible in this
 // release. Only a future independently reviewed version can pin approval
 // and the required exact runtime/dependency configuration.
-export function runWork33Consumer(actual){
+export async function runWork33Consumer(actual){
  assert(APPROVED_RELEASE!==null,'SOURCE_RIGHTS_AND_NORMAL_ADMISSION_NOT_APPROVED');
  // A release approval must cover internal computation of this exact scope,
  // no transfer, export, persistence, network or production authority.
  const s=verify(actual);
  assert(APPROVED_RELEASE.supplyPins.includes(s.digest),'SCOPE_NOT_APPROVED');
- const projection=projectWork33(s),g=toGraph(projection);
+ // A future approved release must add and independently verify a complete
+ // transitive dependency lock and isolated runtime policy before import.
+ const projection=projectWork33(s);
+ const {resolveCornerSources}=await import('./stage1-input-guard.mjs');
+ const {assertTargetOutcomeIsolation}=await import('./work11-original-replay.mjs');
+ const {computeNormalDiagnostic}=await import('./normal-engine.mjs');
+ const g=toGraph(projection,{resolveCornerSources,assertTargetOutcomeIsolation});
  const off=computeNormalDiagnostic(g.packet,g.roster,{eyeEnabled:false}),on=computeNormalDiagnostic(g.packet,g.roster,{eyeEnabled:true});
  for(const o of [on,off]){assert.equal(o.runners.length,s.roster.length);assert(o.runners.every(h=>h.items.length===115&&h.formalGrade===null));assert.equal(o.publicationAllowed,false);assert.equal(o.persistenceAllowed,false);}
  const eye=compareEye(on,off);
