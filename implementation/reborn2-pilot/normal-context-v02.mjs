@@ -283,7 +283,7 @@ export function analyzeNormalContext(packet,roster,base,{fixture=false,diagnosti
   // strict grading policy remains unchanged; no advisory path promotion.
   let eyeRuleReview=null;
   if(diagnostic&&eyeEnabled){
-   const current={event:card.eventId,venue:card.nativeRaceIdentity.venueId,context:context(card)};
+   const current={event:card.eventId,venue:card.nativeRaceIdentity.venueId,context:context(card),refs:refs(card.eventRoot,keys.map(k=>o(card,k)),o(card,'declaredCount'),fieldRefs)};
    const completed=e=>{
     const count=v(e,'declaredCount');
     // Require actual explicit starter/result status; never infer the
