@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import {pairedOrdinalRoots as pair,matchingTacticalSources as match,mergeStatusEntries as status,checkEyeClaimLink as eyeLink} from './work33-lineage.mjs';
+// Narrow detached helper sentinels only. No race, analysis input, or admission bypass.
+const t='2026-11-28T05:55:00.000001Z',b={event:'EVENT',horseId:'SUBJECT',pastNo:1,sourcePin:'SNAPSHOT',sourceRef:'SOURCE',sourceEvent:'EVENT',sourceRow:0,pairKey:'PAIR'};
+const a={observedAt:t,packetDigest:'P',binding:b},c={observedAt:t,packetDigest:'L',binding:{...b}};
+const f=(root,unit,value)=>({root,unit,value});const p=(x=a,y=c)=>pair(f(x,'ordinal_sequence_labeled',[1,2]),f(y,'corner_labels',[3,4])).length;
+const n=(id,root,sourceRole,pairedRootDigest)=>({id,kind:'DIAGNOSTIC_SOURCE_FIELD',payload:{eventId:'EVENT',horseId:'SUBJECT',field:'cornerPositionsLiteral',root:{original:root,rowPointer:JSON.stringify({cornerLabels:[3,4],sourceRole,pairedRootDigest})}}});
+const m=(x=a,y=c,ds=['p','l'])=>match({eventId:'EVENT',row:{nativeId:'SUBJECT',observations:{no:{value:1},cornerPositionsLiteral:{state:'REPORTED_DIAGNOSTIC_FACT',evidenceId:'o'}}},nodes:new Map([['p',n('p',x,'POSITION',y.packetDigest)],['l',n('l',y,'LABEL',x.packetDigest)],['o',{id:'o',payload:{eventId:'EVENT',horseId:'SUBJECT'},depends:ds}]]),time:t,snapshotPin:'SNAPSHOT'});
+const adjust=(x,mod)=>({...x,binding:{...x.binding,...mod}});
+const tests=[];function test(id,fn,expected){let actual;try{actual=fn()}catch(e){actual={threw:e.message};}const r={id,expected,actual,pass:JSON.stringify(actual)===JSON.stringify(expected)};tests.push(r);console.log(JSON.stringify(r));}
+test('pair-exact-microsecond',()=>p(),1);
+test('pair-different-microsecond',()=>p(a,{...c,observedAt:'2026-11-28T05:55:00.000002Z'}),0);
+test('pair-missing-sourceRow',()=>p(adjust(a,{sourceRow:undefined}),adjust(c,{sourceRow:undefined})),0);
+test('pair-object-sourceRow',()=>{const obj={};return p(adjust(a,{sourceRow:obj}),adjust(c,{sourceRow:obj}));},0);
+test('pair-missing-owner',()=>p(adjust(a,{event:undefined,horseId:undefined,pastNo:undefined}),adjust(c,{event:undefined,horseId:undefined,pastNo:undefined})),0);
+test('pair-different-source-event',()=>p(a,adjust(c,{sourceEvent:'OTHER'})),0);
+test('pair-empty-packet-digests',()=>p({...a,packetDigest:undefined},{...c,packetDigest:undefined}),0);
+test('tactical-exact',()=>m(),['l','p']);
+test('tactical-mismatched-source-row',()=>m(a,adjust(c,{sourceRow:1})),[]);
+test('tactical-missing-source-row',()=>m(adjust(a,{sourceRow:undefined}),adjust(c,{sourceRow:undefined})),[]);
+test('tactical-missing-pair-key',()=>m(adjust(a,{pairKey:undefined}),adjust(c,{pairKey:undefined})),[]);
+test('tactical-missing-reciprocal-digest',()=>m({...a,packetDigest:undefined},{...c,packetDigest:undefined}),[]);
+test('tactical-orphan-label',()=>m(a,c,['p']),[]);
+test('status-unknown-only',()=>status([{value:'UNKNOWN',refs:['u']}]),{conflict:false,value:'UNKNOWN',refs:['u'],unknownRefs:['u']});
+test('status-DNF-conflict',()=>status([{value:'FINISHED',refs:['f']},{value:'DID_NOT_FINISH',refs:['d']}]),{conflict:true,value:null,refs:['d','f'],unknownRefs:[]});
+const eye={id:'eye',directRefs:['b'],refs:['a','b'],value:{}},common={id:'common',directRefs:['b'],refs:['a','b'],value:{eyeId:'eye'}},on={items:[{item:'EYE03',findings:[eye]},{item:'RANK74',findings:[common]}]},off={items:[{item:'RANK74',findings:[]}]},feedback={eye:'EYE03',target:'RANK74',eyeId:'eye',findingId:'common',mode:'MODE',scenario:'SCENARIO'},path={state:'SUPPORT',eyeId:'eye',commonFindingId:'common',mode:'MODE',scenario:'SCENARIO',refs:['a','b'],counter:[],kind:'WIN'},graph={roots:[{id:'a',depends:[]},{id:'b',depends:['a']}]};
+const q={feedback,on,off,addedSupported:[path],affected:new Set(['RANK74']),graph};
+test('eye-explicit-link',()=>Boolean(eyeLink(q)),true);
+test('eye-wrong-scenario',()=>Boolean(eyeLink({...q,addedSupported:[{...path,scenario:'OTHER'}]})),false);
+test('eye-empty-evidence-closure',()=>Boolean(eyeLink({...q,on:{items:[{item:'EYE03',findings:[{...eye,directRefs:[],refs:[]}]},{item:'RANK74',findings:[{...common,directRefs:[],refs:[]}]}]},addedSupported:[{...path,refs:[]}],graph:{roots:[]}})),false);
+test('eye-external-counter-not-reviewed',()=>Boolean(eyeLink({...q,on:{...on,counterPaths:[{...path,state:'COUNTER',counter:['a']}]}})),false);
+test('eye-duplicate-root-id',()=>Boolean(eyeLink({...q,graph:{roots:[{id:'b',depends:['not-real']},...graph.roots]}})),false);
+console.log('SUMMARY',JSON.stringify({match:tests.filter(t=>t.pass).length,mismatch:tests.filter(t=>!t.pass).length}));
