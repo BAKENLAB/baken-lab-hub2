@@ -6,18 +6,24 @@ const validRole=x=>['FORWARD','OTHER'].includes(x);
 const gridLabels=g=>typeof g==='string'&&/^CORNER:[1-4](?:,[1-4]){1,3}$/.test(g)?g.slice(7).split(',').map(Number):[];
 const key=xs=>JSON.stringify([...xs].sort());
 const boundRefs=r=>Array.isArray(r)&&r.length>0&&r.every(x=>typeof x==='string'&&x.length)&&new Set(r).size===r.length;
+export function normalizeField(field){
+ const unique=new Map(),duplicates=[];for(const x of field){if(unique.has(x.horse)){duplicates.push({horse:x.horse,alternatives:[unique.get(x.horse),x]});continue;}unique.set(x.horse,x);}
+ return {field:[...unique.values()],duplicates};
+}
 export function reconcileFieldTemplates({field,horse,role,pairEvidence}){
- const possible=field.filter(active),ids=possible.map(x=>x.horse),byHorse=new Map(possible.map(x=>[x.horse,x]));
- const held=[],invalid=[],groups=new Map(),templates=[];
+ const normalized=normalizeField(field),possible=normalized.field.filter(active),ids=possible.map(x=>x.horse),byHorse=new Map(possible.map(x=>[x.horse,x]));
+ const held=[],invalid=[],groups=new Map(),templates=[],canonicalWitnesses=[],conflictLedger=[];
+ if(normalized.duplicates.length)held.push('DUPLICATE_ROSTER_ID');
  const fieldValid=ids.length===byHorse.size&&possible.every(x=>typeof x.horse==='string'&&x.horse.length&&x.status==='ACTIVE'&&Array.isArray(x.roles)&&x.roles.length&&x.roles.every(validRole));
  if(!fieldValid)held.push('FIELD_IDENTITY_STATUS_OR_ROLE_UNBOUND');
- if(pairEvidence===null)return {state:'DETACHED_PAIR_INPUT_NOT_SUPPLIED',templates:[],invalid:[],holds:held,refs:[],scope:'NOT_A_GLOBAL_FEASIBILITY_PROOF'};
- if(!Array.isArray(pairEvidence))return {state:'HELD',templates:[],invalid:[],holds:['PAIR_INPUT_INVALID'],refs:[],scope:'NOT_A_GLOBAL_FEASIBILITY_PROOF'};
+ if(pairEvidence==null)return {state:'HELD',templates:[],invalid:[],canonicalWitnesses,conflictLedger,duplicates:normalized.duplicates,holds:uniq([...held,'PAIR_EVIDENCE_NOT_SUPPLIED']),refs:[],scope:'NOT_A_GLOBAL_FEASIBILITY_PROOF'};
+ if(!Array.isArray(pairEvidence))return {state:'HELD',templates:[],invalid:[],canonicalWitnesses,conflictLedger,duplicates:normalized.duplicates,holds:['PAIR_INPUT_INVALID'],refs:[],scope:'NOT_A_GLOBAL_FEASIBILITY_PROOF'};
  for(const [index,w] of pairEvidence.entries()){
   const labels=gridLabels(w?.grid),rs=w?.runners;
-  const valid=typeof w?.event==='string'&&w.event.length&&labels.length>=2&&labels.every((n,i)=>!i||n>labels[i-1])&&Number.isInteger(w.count)&&w.count>=2&&w.starterBound===true&&boundRefs(w.refs)&&Array.isArray(w.horses)&&w.horses.length===2&&new Set(w.horses).size===2&&w.horses.every(h=>byHorse.has(h))&&Array.isArray(rs)&&rs.length===2&&key(rs.map(r=>r.horse))===key(w.horses)&&rs.every(r=>validRole(r.role)&&r.role===(r.positions?.[0]<=3?'FORWARD':'OTHER')&&validResponseRank({finish:r.finish,count:w.count,starterBound:w.starterBound,status:r.status})&&r.status==='FINISHED'&&Array.isArray(r.positions)&&r.positions.length===labels.length&&r.positions.every(n=>Number.isInteger(n)&&n>=1&&n<=w.count)&&r.first===r.positions[0]&&r.last===r.positions.at(-1)&&boundRefs(r.refs)&&r.refs.every(x=>w.refs.includes(x)));
-  if(!valid){invalid.push({index,event:w?.event??null,reason:'PAIR_WITNESS_DOMAIN_OR_BINDING_INVALID'});continue;}
-  const g=groups.get(w.event)??{event:w.event,grid:w.grid,count:w.count,runners:new Map(),pairs:new Map(),refs:[],conflicts:[]};
+  const valid=typeof w?.event==='string'&&w.event.length&&labels.length>=2&&labels.every((n,i)=>!i||n>labels[i-1])&&Number.isInteger(w.count)&&w.count>=2&&w.starterBound===true&&boundRefs(w.refs)&&Array.isArray(w.horses)&&w.horses.length===2&&new Set(w.horses).size===2&&w.horses.every(h=>byHorse.has(h))&&Array.isArray(rs)&&rs.length===2&&rs.every(r=>r&&typeof r==='object')&&key(rs.map(r=>r.horse))===key(w.horses)&&rs.every(r=>validRole(r.role)&&r.role===(r.positions?.[0]<=3?'FORWARD':'OTHER')&&validResponseRank({finish:r.finish,count:w.count,starterBound:w.starterBound,status:r.status})&&r.status==='FINISHED'&&Array.isArray(r.positions)&&r.positions.length===labels.length&&r.positions.every(n=>Number.isInteger(n)&&n>=1&&n<=w.count)&&r.first===r.positions[0]&&r.last===r.positions.at(-1)&&boundRefs(r.refs)&&r.refs.every(x=>w.refs.includes(x)));
+  if(!valid){invalid.push({index,event:w?.event??null,reason:'PAIR_WITNESS_DOMAIN_OR_BINDING_INVALID',witness:w});continue;}
+  const g=groups.get(w.event)??{event:w.event,grid:w.grid,count:w.count,runners:new Map(),pairs:new Map(),refs:[],conflicts:[],witnesses:[]};
+  g.witnesses.push(w);
   if(g.grid!==w.grid||g.count!==w.count)g.conflicts.push('EVENT_GRID_OR_COUNT_CONFLICT');
   for(const r of rs){
    const old=g.runners.get(r.horse),signature=JSON.stringify([r.role,r.positions,r.finish,r.status]);
@@ -39,7 +45,9 @@ export function reconcileFieldTemplates({field,horse,role,pairEvidence}){
   const missingPairs=[];
   for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++)if(!g.pairs.has(key([ids[i],ids[j]])))missingPairs.push([ids[i],ids[j]]);
   const state=g.conflicts.length?'CONFLICTING_SAME_EVENT_EVIDENCE':incompatible.length?'INCOMPATIBLE_HISTORICAL_TEMPLATE':missing.length||missingPairs.length?'PARTIAL_TEMPLATE_HELD':'COHERENT_HISTORICAL_TEMPLATE';
-  templates.push({event:g.event,grid:g.grid,count:g.count,state,missing,missingPairs,incompatible,conflicts:uniq(g.conflicts),assignments:rr.map(r=>({horse:r.horse,role:r.role,positions:r.positions,finish:r.finish,refs:r.refs})),refs:g.refs});
+  if(g.conflicts.length)conflictLedger.push({event:g.event,reasons:uniq(g.conflicts),alternatives:g.witnesses,refs:g.refs});
+  else for(const [pk,rs] of g.pairs){const horses=JSON.parse(pk),runners=horses.map(h=>{const {signature,...r}=g.runners.get(h);return r;});canonicalWitnesses.push({event:g.event,grid:g.grid,count:g.count,starterBound:true,horses,runners,refs:uniq([...rs,...runners.flatMap(r=>r.refs)])});}
+  templates.push({event:g.event,grid:g.grid,count:g.count,state,missing,missingPairs,incompatible,conflicts:uniq(g.conflicts),assignments:g.conflicts.length?[]:rr.map(r=>({horse:r.horse,role:r.role,positions:r.positions,finish:r.finish,refs:r.refs})),refs:g.refs});
  }
  const roleConstraints=[];
  for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){
@@ -55,7 +63,7 @@ export function reconcileFieldTemplates({field,horse,role,pairEvidence}){
  if(!coherent.length)held.push('SIMULTANEOUS_FIELD_TEMPLATE_UNPROVEN');
  // Direct co-racing is sufficient for an observed template, not necessary
  // for ability. No direct history is UNKNOWN, never a negative ability vote.
- return {state:held.length?'HELD':'COHERENT_HISTORICAL_TEMPLATE_NOT_CURRENT_CERTIFICATION',templates,invalid,roleCompatibility,holds:uniq(held),coherentEvents:coherent.map(t=>t.event),refs:uniq(templates.flatMap(t=>t.refs)),scope:'SINGLE_EVENT_GRID_COHERENCE_NOT_CURRENT_PACE_OR_ORDER_PREDICTION'};
+ return {state:held.length?'HELD':'COHERENT_HISTORICAL_TEMPLATE_NOT_CURRENT_CERTIFICATION',templates,invalid,canonicalWitnesses,conflictLedger,duplicates:normalized.duplicates,roleCompatibility,holds:uniq(held),coherentEvents:coherent.map(t=>t.event),refs:uniq(templates.flatMap(t=>t.refs)),scope:'SINGLE_EVENT_GRID_COHERENCE_NOT_CURRENT_PACE_OR_ORDER_PREDICTION'};
 }
 
 // Two-role constraint satisfiability via implications. Observed pair
