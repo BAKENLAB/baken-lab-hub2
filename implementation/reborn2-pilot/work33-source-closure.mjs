@@ -137,5 +137,23 @@ export function verifySourceClosure(graph,projection,supply){
    assert(n.depends.includes(events.get(p.eventId).eventRoot)&&n.depends.includes(events.get(p.eventId).observations.distanceM.evidenceId),'LAP_EVENT_DISTANCE_DEPENDENCY');
   }
  }
+ // Bind auxiliary derived comparisons to the exact prior/followup finish
+ // witnesses and subject finish, not just any valid DAG ancestors.
+ for(const n of nodes.values()){
+  const p=n.payload;
+  if(n.kind==='DIAGNOSTIC_HELD_SOURCE_CONFLICT')assert(projection.conflicts.some(x=>x.sourceDigest===p.sourceDigest&&x.event===p.eventId&&(p.horseId===null||x.horseId===p.horseId)),'CONFLICT_LEDGER');
+  if(!['DIAGNOSTIC_PEER_FOLLOWUP_WITNESS','DIAGNOSTIC_HISTORICAL_PEER_FINISH_WITNESS'].includes(n.kind))continue;
+  const ds=n.depends.map(id=>nodes.get(id)),pr=ds.filter(x=>x.kind==='DIAGNOSTIC_PEER_SOURCE_FIELD'&&x.payload.eventId===p.eventId&&x.payload.horseId===p.peerId&&x.payload.value===p.peerPriorFinish),fr=ds.filter(x=>x.kind==='DIAGNOSTIC_PEER_SOURCE_FIELD'&&x.payload.eventId===p.followupEventId&&x.payload.horseId===p.peerId&&x.payload.value===p.peerFollowupFinish);
+  const subj=rows.get(p.eventId+'|'+p.horseId),f=subj?.observations.finish;
+  assert(pr.length===1&&fr.length===1&&pr[0].payload.root.pointer===fr[0].payload.root.pointer&&f?.state==='REPORTED_DIAGNOSTIC_FACT'&&f.value===p.subjectFinish&&n.depends.includes(f.evidenceId)&&n.depends.includes(subj.observations.no.evidenceId),'PEER_DERIVED_FINISH_DEPENDENCIES');
+  const raw=exactPath(supply,pr[0].payload.root.pointer.replace(/\.root$/,''));
+  assert(supply.roster.find(h=>h.no===raw.currentNo)?.horseId===p.horseId&&p.sourceIndex===raw.root.index,'PEER_DERIVED_SUBJECT');
+  if(n.kind==='DIAGNOSTIC_PEER_FOLLOWUP_WITNESS'){
+   const prior=subj.observations.cornerPositionsLiteral;
+   assert(prior?.state==='REPORTED_DIAGNOSTIC_FACT'&&n.depends.includes(prior.evidenceId),'PEER_PRIOR_CORNER');
+   const later=events.get(p.followupEventId).rows.filter(r=>r.observations.cornerPositionsLiteral?.state==='REPORTED_DIAGNOSTIC_FACT'&&n.depends.includes(r.observations.cornerPositionsLiteral.evidenceId)&&n.depends.includes(r.observations.no.evidenceId));
+   assert(later.length&&p.strictSameSubjectWitness===later.some(r=>r.nativeId===p.horseId),'PEER_FOLLOWUP_CORNER');
+  }
+ }
  return {schema:'WORK33_ORIGINAL_PACKET_CLOSURE_1',roots:nodes.size,sourceFields:values.size,sourceLinks:links.size,scope:'PROJECTED_PACKET_CORRESPONDENCE_ONLY_NOT_PROVIDER_AUTHENTICATION'};
 }
