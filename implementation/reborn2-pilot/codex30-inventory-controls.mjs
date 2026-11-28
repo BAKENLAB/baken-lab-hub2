@@ -129,3 +129,7 @@ const noCoRace=reconcileFieldTemplates({field,horse,role:'OTHER',pairEvidence:[]
 const hypothesis=reviewCurrentHypothesis({field,horse,role:'OTHER',history:hist,current,comparisons:[{rival:'R',direct:[],common:[d]}],globalField:noCoRace,eventRegistry:registry});
 assert.equal(hypothesis.rivals.find(r=>r.rival==='R').indirect.length,1);assert.equal(hypothesis.alternative.state,'HELD_RESEARCH_CANDIDATE');assert.equal(hypothesis.alternative.individualResponses.length,4);
 console.log('CODEX30_SHARED_INDIRECT '+JSON.stringify({immutable:true,sameInventory:true,diagnosticIsolation:true,validIndirect:check().order,invalidIndirect:badIndirect.length,noCoRaceCandidate:hypothesis.alternative.state,formalGrade:null}));
+
+assert(pFull.out.winPaths[0].affirmativeRefs.length>0);
+for(const p of [pBad,separated,separated2,pNull,pPartial])assert(p.out.routes.every(r=>r.affirmativeRefs.length===0));
+console.log('CODEX30_AFFIRMATIVE_DEPENDENCY_SEPARATION_OK');
