@@ -55,6 +55,7 @@ export function attachWork14PeerLap(packet,roster,w,snapshot){
 export function calculateReportedEvidence({packet,roster,horse,eyeEnabled,emit,close,refs}){
  assert.equal(packet.scope,'PRIVATE_REPORTED_FACT_GRAPH_ONLY');
  const card=packet.events.find(e=>e.role==='TARGET_CARD'),hist=packet.events.filter(e=>e.role==='HISTORICAL_RESULT');
+ const typedStage1=packet.roots.some(n=>n.kind==='DIAGNOSTIC_STAGE1_PACKET');
  const nodes=new Map(packet.roots.map(n=>[n.id,n])),row=(e,h)=>e?.rows.find(r=>r.nativeId===h),o=(e,k)=>observed(e?.observations?.[k]),v=(e,k)=>o(e,k)?.value??null;
  const ctx=hist.filter(e=>e.nativeRaceIdentity.venueId===card.nativeRaceIdentity.venueId&&v(e,'distanceM')===v(card,'distanceM'));
  const all=ctx.flatMap(e=>{const r=row(e,horse);if(!r||!Number.isInteger(v(r,'finish')))return [];
@@ -68,12 +69,12 @@ export function calculateReportedEvidence({packet,roster,horse,eyeEnabled,emit,c
  if(all.length){partial('RANK01','PARTIAL_SAME_VENUE_DISTANCE_PERFORMANCE',all.map(clean),refsAll);partial('RANK12','PARTIAL_REPORTED_WIN_AND_NONWIN',{wins:wins.map(clean),nonwins:all.filter(z=>z.finish!==1).map(clean)},refsAll);}
  if(all.length>=2)partial('RANK13','PARTIAL_REPEAT_OUTCOME',all.map(clean),refsAll);
  if(exact.length)partial('RANK95','PARTIAL_MATCHED_VENUE_DISTANCE_GOING',exact.map(clean),refs(exact.map(z=>z.refs),o(card,'goingLiteral'),o(card,'distanceM')));
- const ordinal=all.filter(z=>z.positions?.length>=2&&!z.ordinalConflict);
+ const ordinal=all.filter(z=>z.positions?.length>=2&&!z.ordinalConflict&&(!typedStage1||z.convention.startsWith('EXPLICIT_CORNERS:')));
  const role=z=>z.positions[0]<=3?'FORWARD':'OTHER';
  const roleEvidence=ordinal.map(z=>({...clean(z),role:role(z)}));
  if(ordinal.length)partial('RANK58','PARTIAL_HISTORICAL_ROLE_OPTIONS',roleEvidence,refs(ordinal.map(z=>z.refs)),['NOT_ACTUAL_START']);
  if(ordinal.length>=2)partial('RANK60','PARTIAL_ROLE_REPEAT_AND_VARIATION',roleEvidence,refs(ordinal.map(z=>z.refs)));
- const field=roster.map(h=>{const runs=ctx.flatMap(e=>{const r=row(e,h.horseId),f=o(r,'cornerPositionsLiteral');return f?[{event:e.eventId,role:Number(f.value.split(',')[0])<=3?'FORWARD':'OTHER',ref:f.evidenceId}]:[];});return {horse:h.horseId,roles:unique(runs.map(z=>z.role)),refs:refs(runs.map(z=>z.ref))};});
+ const field=roster.map(h=>{const runs=ctx.flatMap(e=>{const r=row(e,h.horseId),f=o(r,'cornerPositionsLiteral');if(!f)return [];const explicit=close([f.evidenceId]).map(id=>nodes.get(id)).some(n=>{try{return n.kind==='DIAGNOSTIC_SOURCE_FIELD'&&n.payload.field==='cornerPositionsLiteral'&&Array.isArray(JSON.parse(n.payload.root.rowPointer).cornerLabels);}catch{return false;}});return [{event:e.eventId,role:typedStage1&&!explicit?null:Number(f.value.split(',')[0])<=3?'FORWARD':'OTHER',ref:f.evidenceId}];});return {horse:h.horseId,roles:unique(runs.map(z=>z.role).filter(Boolean)),refs:refs(runs.map(z=>z.ref))};});
  const fieldRefs=refs(card.eventRoot,field.map(z=>z.refs));
  partial('RANK65','PARTIAL_ROLE_COMPETITION_HYPOTHESIS',{historicalOptions:field.map(({refs,...q})=>q),actualRange:[0,roster.length]},fieldRefs,['NOT_ACTUAL_PACE']);
  const peer=packet.roots.filter(n=>n.kind==='DIAGNOSTIC_PEER_FOLLOWUP_WITNESS'&&n.payload.horseId===horse).map(n=>({...n.payload,ref:n.id,order:n.payload.subjectFinish<n.payload.peerPriorFinish?'SUPPORT':n.payload.subjectFinish>n.payload.peerPriorFinish?'COUNTER':'NEUTRAL',gradeEligible:false}));
@@ -89,8 +90,11 @@ export function calculateReportedEvidence({packet,roster,horse,eyeEnabled,emit,c
   const recovery=ordinal.filter(z=>z.positions.some((n,i)=>i>0&&n>z.positions[0])&&z.finish<Math.max(...z.positions));
   if(recovery.length){const good=recovery.filter(z=>z.finish<=3),counter=recovery.filter(z=>z.finish>3),ev=refs(recovery.map(z=>z.refs),fieldRefs);
    const f=partial('EYE03','PARTIAL_REPORTED_RECOVERY_WITH_COUNTERS',{support:good.map(clean),counter:counter.map(clean)},ev,['UNLABELED_ORDINAL_NOT_INDEPENDENT_CORNER_PROOF']);
+   // Counter-only observations remain visible but cannot be called a positive discovery or create a new route.
    const q=partial('RANK74','EYE03_PARTIAL_RESPONSE_REANALYSIS',{eyeId:f.id,support:good.map(clean),counter:counter.map(clean),currentSuitability:'HELD'},ev,['NO_GRADE_FEEDBACK']);
-   const path={mode:'EYE03_REPORTED_RECOVERY',win:good.filter(z=>z.finish===1).map(clean),place:good.map(clean),counter:counter.map(clean),refs:q.refs,gradeEligible:false,scope:'REPORTED_HISTORICAL_RESPONSE_NOT_CURRENT_PATH'};paths.push(path);feedback.push({eye:'EYE03',target:'RANK74',eyeId:f.id,findingId:q.id,refs:q.refs,gradeEligible:false});
+   if(!typedStage1||good.length){
+   const path={mode:'EYE03_REPORTED_RECOVERY',win:good.filter(z=>z.finish===1).map(clean),place:good.map(clean),counter:counter.map(clean),refs:q.refs,gradeEligible:false,scope:'REPORTED_HISTORICAL_RESPONSE_NOT_CURRENT_PATH'};paths.push(path);feedback.push({eye:'EYE03',target:'RANK74',eyeId:f.id,findingId:q.id,refs:q.refs,gradeEligible:false});}
+   // Partial reanalysis never promotes a held strict path.
   }
  }
  if(wins.length)partial('RANK100','PARTIAL_PRIOR_WIN_RESPONSES_CURRENT_HELD',paths.filter(q=>q.win.length),refs(paths.filter(q=>q.win.length).map(q=>q.refs)));
