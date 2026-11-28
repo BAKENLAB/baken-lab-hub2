@@ -9,6 +9,8 @@ import {projectWork33,digest} from './work33-typed-projection.mjs';
 import {pairedOrdinalRoots,matchingTacticalSources,mergeStatusEntries,checkEyeClaimLink} from './work33-lineage.mjs';
 // Same hash semantics as the pinned adapter, without loading its fixture/runtime dependencies before approval.
 const sha=x=>createHash('sha256').update(typeof x==='string'?x:JSON.stringify(x)).digest('hex');
+// Fixed gate. A future independently reviewed entry must provide a pinned
+// release, not an operator option or caller-provided approval.
 const APPROVED_RELEASE=null;
 const expected=[
  {scope:'佐賀 5R 2026-11-28',circuit:'LOCAL',cutoff:'2026-11-28T14:55:00+09:00',post:'2026-11-28T17:00:00+09:00',subjects:7,history:34,bytes:1668487,packet:'8f09d7d3ee279251c3b733639c8db56cbf8c6fe7a27fb4a88af5e8d53dfd5c95',integration:'4ec4f3788753d2ff744ed06cc5c88b1d01a3275bcaecbdc949d56d33aef0c539',serialized:'7e5cbed1ab289c32c12dfd644ae66261fb077b66afd008af0e3d1ced69cc6215'},
@@ -96,6 +98,7 @@ function toGraph(p,{resolveCornerSources,assertTargetOutcomeIsolation}){
  for(const [key,a] of pending){
   const dest=a.r?a.r.observations:a.e.observations,subject=a.r?.nativeId??null,refs=uniq([...a.entries.flatMap(z=>z.refs),...(block.get(key)??[])]);
   const status=a.k==='status'?mergeStatusEntries(a.entries):null;
+  if(status?.unknownRefs.length&&status.value!=='UNKNOWN')held.push({event:a.e.eventId,horse:subject,field:'status',reason:'UNKNOWN_STATUS_SOURCE_NOT_ASSERTION_OF_KNOWN_STATUS',refs:status.unknownRefs});
   let reason=block.has(key)?'UPSTREAM_SOURCE_CONFLICT':status?status.conflict?'HISTORICAL_STATUS_CONFLICT':null:!a.entries.every(z=>canonicalEqual(z.value,a.entries[0].value))?'OBSERVED_VALUE_CONFLICT':null;
   if(!reason&&a.k==='cornerPositionsLiteral'&&a.entries.length){const c=resolveCornerSources(a.entries.flatMap(z=>z.refs.map(ref=>({ref,labels:z.labels}))),a.entries[0].value.split(',').length);if(c.state==='LABEL_CONFLICT')reason='CORNER_LABEL_CONFLICT';}
   if(reason){const ref=add('UNAVAILABLE_FIELD',{eventId:a.e.eventId,horseId:subject,field:a.k,state:'CONFLICT',value:null,reason},refs);dest[a.k]={state:'CONFLICT',value:null,evidenceId:ref,reason};held.push({event:a.e.eventId,horse:subject,field:a.k,reason});continue;}
@@ -139,7 +142,7 @@ function compareEye(on,off,graph){
  assert.equal(on.sourceGraphDigest,off.sourceGraphDigest,'EYE_GRAPH_CHANGED');
  const changes=[];
  for(const a of on.runners){const b=off.runners.find(q=>q.horse===a.horse);assert(b);const items=[];
-  const value=x=>x===null||typeof x!=='object'?x:Array.isArray(x)?x.map(value):Object.fromEntries(Object.entries(x).filter(([k])=>!['id','eyeId','findingId','refs','directRefs','evidenceId','eyeFeedback'].includes(k)).map(([k,v])=>[k,value(v)]));
+  const value=x=>x===null||typeof x!=='object'?x:Array.isArray(x)?x.map(value):Object.fromEntries(Object.entries(x).filter(([k])=>!['id','eyeId','findingId','commonFindingId','refs','directRefs','evidenceId','eyeFeedback'].includes(k)).map(([k,v])=>[k,value(v)]));
   for(const x of a.items){if(!x.item.startsWith('RANK'))continue;const y=b.items.find(q=>q.item===x.item);assert(y);const f=z=>uniq(z.findings.map(q=>digest(value({type:q.type,state:q.state,value:q.value,limits:q.limits??[]}))));const u=f(x),v=f(y);if(!canonicalEqual(u,v))items.push({item:x.item,added:u.filter(q=>!v.includes(q)),removed:v.filter(q=>!u.includes(q))});}
   const paths=z=>value({win:z.winPaths,place:z.placePaths,counter:z.counterPaths,axes:z.axes,applicability:z.currentAbility?.applicability});
   const strict=z=>value({win:z.winPaths,place:z.placePaths,counter:z.counterPaths});
@@ -157,6 +160,8 @@ export async function runWork33Consumer(actual){
  assert(APPROVED_RELEASE!==null,'SOURCE_RIGHTS_AND_NORMAL_ADMISSION_NOT_APPROVED');
  // A release approval must cover internal computation of this exact scope,
  // no transfer, export, persistence, network or production authority.
+ const {verifyApprovedExecution}=await import('./work-common-contract.mjs');
+ await verifyApprovedExecution(APPROVED_RELEASE);
  const s=verify(actual);
  assert(APPROVED_RELEASE.supplyPins.includes(s.digest),'SCOPE_NOT_APPROVED');
  // A future approved release must add and independently verify a complete
