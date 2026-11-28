@@ -14,9 +14,11 @@ const interval=field=>{
 };
 export function recomputePrimaryAnalysis({horse,field,history,current,claims,items,comparisons,baseline,rosterBound,currentHolds=[],close,refs,emit,pairEvidence=null,eventRegistry=null,raceEvidence=null,historicalReview=[]}){
  const issued=raceEvidence?validateRaceEvidence(raceEvidence,current):null,inventory=issued?.inventory??prepareFieldInventory({field,pairEvidence}),verifiedRegistry=issued?.registry??null;
- const binding=verifiedRegistry?bindHistoryToRegistry({history,horse,current,registry:verifiedRegistry}):{valid:history,held:[]};
+ const binding=verifiedRegistry?bindHistoryToRegistry({history,horse,current,registry:verifiedRegistry,close}):{valid:history,held:[]};
  const byEvent=new Map(history.map(x=>[x.event,x])),validEvents=new Set(binding.valid.map(x=>x.event)),possible=inventory.possible,own=possible.find(x=>x.horse===horse);
  const fieldRange=interval(possible),holds=uniq([...currentHolds,...(issued?.rejected.length?['PAIR_REGISTRY_MISMATCH']:[]),...(inventory.duplicates.length?['DUPLICATE_ROSTER_ID']:[]),...(!rosterBound?['CURRENT_ROSTER_UNVERIFIED']:[]),...(own?.status!=='ACTIVE'?['SUBJECT_STATUS_UNVERIFIED']:[]),...fieldRange.unknown.map(h=>'FIELD_ROLE_OR_STATUS_UNRESOLVED:'+h)]);
+ const priorRANK36=items.has('RANK36')?[...items.get('RANK36').findings]:[];
+ if(issued&&items.has('RANK36')){const item=items.get('RANK36');item.findings=[];item.state='HELD';item.reason='VERIFIED_TWO_EVENT_COMPARISON_REQUIRED';}
  const supportedItems=[];
  for(const c of claims){
   const f=items.get(c.commonItem)?.findings.find(x=>x.id===c.commonFindingId);
@@ -38,14 +40,14 @@ export function recomputePrimaryAnalysis({horse,field,history,current,claims,ite
   const scenario='ORDINAL_'+role,local=claims.filter(c=>c.scenario===scenario);
   const globalField=reconcileFieldTemplates({horse,role,inventory});
   const interaction=reviewFieldInteractions({horse,role,inventory});
-  const hypothesis=reviewCurrentHypothesis({field:possible,horse,role,history,current,comparisons,globalField,eventRegistry,verifiedRegistry});
+  const hypothesis=reviewCurrentHypothesis({field:possible,horse,role,history,current,comparisons,globalField,eventRegistry,verifiedRegistry,closeHistory:close});
   const interactionFindings=[];
   const indirectVerified=hypothesis.rivals.flatMap(r=>r.indirect.map(x=>({...x,rival:r.rival})));
   const indirectFindings=[];
   // Each validated comparison has its own common finding dependency.
   if(items.has('RANK36'))for(const x of indirectVerified){
    const f=emit('RANK36','COMMON_TWO_EVENT_VERIFIED_REANALYSIS',{scenario,comparison:x},x.refs,['NOT_TRANSITIVE_CURRENT_ORDER'],'CONDITIONAL_HYPOTHESIS');
-   if(f&&f.refs.length&&x.refs.every(r=>f.refs.includes(r)))indirectFindings.push({item:'RANK36',findingId:f.id,comparison:x,refs:f.refs});
+   if(f&&f.type==='COMMON_TWO_EVENT_VERIFIED_REANALYSIS'&&f.value?.comparison===x&&typeof f.id==='string'&&f.id.length&&f.refs.length&&x.refs.every(r=>f.refs.includes(r)))indirectFindings.push({item:'RANK36',findingId:f.id,comparison:x,refs:f.refs});
   }
   // Operative common analysis of actual pair relationships. Prior EYE
   // claims remain traceable; these findings are used by the same routes.
@@ -142,5 +144,5 @@ export function recomputePrimaryAnalysis({horse,field,history,current,claims,ite
   const routes=reviewed.filter(p=>p.kind===kind);
   if(routes.some(p=>p.state!=='HELD'))emit(item,'COMMON_REANALYZED_'+kind+'_RESPONSE',{paths,routes},routes.map(p=>p.refs),['CONDITIONAL_RESEARCH_NOT_GRADE'],'CONDITIONAL_HYPOTHESIS');
  }
- return {axes,synthesis,raceEvidence:issued,winPaths,placePaths,counterPaths,routes:reviewed,relative,field:possible,fieldRange,holds,commonReturns:supportedItems,currentAbility:winPaths.length||placePaths.length?'CONDITIONAL_REPORTED_PERFORMANCE_SUPPORT':'HELD',formalGrade:null,scope:'PRIMARY_PRIVATE_RESEARCH_ANALYSIS_NOT_ADOPTED_SABC'};
+ return {axes,synthesis,raceEvidence:issued,priorRANK36,winPaths,placePaths,counterPaths,routes:reviewed,relative,field:possible,fieldRange,holds,commonReturns:supportedItems,currentAbility:winPaths.length||placePaths.length?'CONDITIONAL_REPORTED_PERFORMANCE_SUPPORT':'HELD',formalGrade:null,scope:'PRIMARY_PRIVATE_RESEARCH_ANALYSIS_NOT_ADOPTED_SABC'};
 }
