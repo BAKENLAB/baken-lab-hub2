@@ -5,7 +5,7 @@ const uniq=a=>[...new Set(a)].sort(),finite=Number.isFinite;
 const allKnown=(a,keys)=>keys.every(k=>a[k]!==null&&a[k]!==undefined);
 const contextKeys=['surfaceLiteral','distanceM','goingLiteral','directionLiteral','classLiteral'];
 const same=(a,b,except=[])=>contextKeys.filter(k=>!except.includes(k)).every(k=>a.context[k]!=null&&a.context[k]===b.context[k])&&(except.includes('venue')||a.venue===b.venue);
-const complete=z=>z.count>=4&&z.starterBound&&z.finish>=1&&z.finish<=z.count;
+const complete=z=>Number.isInteger(z.count)&&z.count>=4&&z.starterBound===true&&Number.isInteger(z.finish)&&z.finish>=1&&z.finish<=z.count;
 const top=z=>complete(z)&&z.finish<=3;
 const result=(support,counter,holds=[])=>({support,counter,holds:uniq(holds)});
 const comparePairs=(rows,eligible,measure)=>{
@@ -15,7 +15,7 @@ const comparePairs=(rows,eligible,measure)=>{
 const pair=(a,b,detail,sign)=>({sign,detail});
 const edge=(a,b,detail)=>({events:[a.event,b.event],detail,refs:uniq([...a.refs,...b.refs])});
 const rowEvidence=(z,detail)=>({events:[z.event],detail,refs:z.refs});
-const roleInterval=(profile,role,exclude)=>{const rows=profile?.filter(x=>x.horse!==exclude);if(!rows?.length||rows.some(x=>!Array.isArray(x.roles)))return null;return {min:rows.filter(x=>x.roles.length===1&&x.roles[0]===role).length,max:rows.filter(x=>!x.roles.length||x.roles.includes(role)).length,n:rows.length,unknown:rows.filter(x=>!x.roles.length||x.status!=='ACTIVE').map(x=>x.horse),refs:uniq(rows.flatMap(x=>x.refs??[]))};};
+const roleInterval=(profile,role,exclude)=>{const rows=profile?.filter(x=>x.horse!==exclude&&!['CANCELLED','EXCLUDED'].includes(x.status));if(!rows?.length||rows.some(x=>!Array.isArray(x.roles)))return null;return {min:rows.filter(x=>x.roles.length===1&&x.roles[0]===role).length,max:rows.filter(x=>!x.roles.length||x.roles.includes(role)).length,n:rows.length,unknown:rows.filter(x=>!x.roles.length||x.status!=='ACTIVE').map(x=>x.horse),refs:uniq(rows.flatMap(x=>x.refs??[]))};};
 const less=(a,b)=>a&&b&&a.n>0&&b.n>0&&a.max*b.n<b.min*a.n;
 const sandwich=(profile,horse)=>{const r=profile?.find(x=>x.horse===horse);if(!r||!Number.isInteger(r.no))return null;const l=profile.find(x=>x.no===r.no-1),h=profile.find(x=>x.no===r.no+1);if(!l||!h||[l,h].some(x=>x.status!=='ACTIVE'||x.roles.length!==1))return null;return {value:l.roles[0]==='FORWARD'&&h.roles[0]==='FORWARD',refs:uniq([...r.refs,...l.refs,...h.refs])};};
 // Evidence extension contract: these facts are NOT in Work33. A future
@@ -80,7 +80,7 @@ export function evaluateEyeRules({history,current,field,horse,extra=null}){
  out.EYE09=result([],[],[]);out.EYE10=result([],[],[]);out.EYE11=result([],[],[]);out.EYE12=result([],[],[]);
  for(const role of ['FORWARD','OTHER']){
   const now=roleInterval(field,'FORWARD',null),sameNow=roleInterval(field,role,horse);
-  const own=field.find(x=>x.horse===horse);if(!own?.roles.includes(role))continue;
+  const own=field.find(x=>x.horse===horse);if(own?.status!=='ACTIVE'||!own.roles.includes(role))continue;
   const related=H.filter(z=>same(z,current)&&complete(z)&&z.role===role&&z.profile);
   for(const a of related)for(const b of related){
    if(a.event===b.event)continue;const ap=roleInterval(a.profile,'FORWARD',null),bp=roleInterval(b.profile,'FORWARD',null),as=roleInterval(a.profile,role,horse),bs=roleInterval(b.profile,role,horse);
@@ -122,7 +122,7 @@ export function recalculateEyeClaims({rules,history,current,field,horse,paths,co
    const relevant=paths.filter(p=>scenario?p.scenario===scenario:p.events.some(z=>applicable.some(a=>a.event===z.event)));
    const positive=relevant.filter(p=>p.state==='SUPPORT'&&p.events.some(z=>applicable.some(a=>a.event===z.event)));
    const counter=relevant.filter(p=>p.state==='COUNTER'||p.state==='MIXED');
-   const holds=[...r.holds,...(!rosterBound?['CURRENT_ROSTER_UNVERIFIED']:[]),...(!own?.roles.length?['SUBJECT_ROLE_UNKNOWN']:[]),...(!applicable.length?['CURRENT_CONTEXT_NOT_BOUND']:[]),...(!positive.length?['NO_LINKED_SUPPORTED_CURRENT_ROUTE']:[])];
+   const holds=[...r.holds,...(own?.status!=='ACTIVE'?['SUBJECT_NOT_CONFIRMED_ACTIVE']:[]),...(!rosterBound?['CURRENT_ROSTER_UNVERIFIED']:[]),...(!own?.roles.length?['SUBJECT_ROLE_UNKNOWN']:[]),...(!applicable.length?['CURRENT_CONTEXT_NOT_BOUND']:[]),...(!positive.length?['NO_LINKED_SUPPORTED_CURRENT_ROUTE']:[])];
    // Compare actual same-claim alternatives, not unrelated scenarios.
    const relevantCounters=r.counter.filter(c=>!scenario||!c.detail.scenario||c.detail.scenario===scenario);
    if(relevantCounters.length||counter.length)holds.push('RELEVANT_COUNTER_REQUIRES_ADJUDICATION');
@@ -130,7 +130,7 @@ export function recalculateEyeClaims({rules,history,current,field,horse,paths,co
    // An unknown or losing rival is not a universal place veto. Retain
    // comparison uncertainty, strict route prerequisites decide viability.
    if(rivals.some(c=>c.state==='HELD'))holds.push('RIVAL_RELATION_UNRESOLVED');
-   return {events,detail:q.detail,scenario,applicable:applicable.map(z=>z.event),routes:positive.map(p=>({kind:p.kind,scenario:p.scenario,mode:p.mode,refs:p.refs})),counterRoutes:counter.map(p=>({kind:p.kind,scenario:p.scenario,mode:p.mode,refs:p.refs})),relatedCounters:relevantCounters,rivals,holds:uniq(holds),refs:refs(q.refs,applicable.map(z=>z.refs),relevant.map(p=>p.refs),relevantCounters.map(c=>c.refs),rivals.map(c=>c.refs)),state:holds.length?'CURRENT_EFFECT_HELD':'CONDITIONAL_CANDIDATE_NOT_CERTIFIED'};
+   return {events,detail:q.detail,scenario,applicable:applicable.map(z=>z.event),routes:positive.map(p=>({kind:p.kind,scenario:p.scenario,mode:p.mode,refs:p.refs})),counterRoutes:counter.map(p=>({kind:p.kind,scenario:p.scenario,mode:p.mode,refs:p.refs})),relatedCounters:relevantCounters,rivals,holds:uniq(holds),refs:refs(q.refs,current.refs,applicable.map(z=>z.refs),relevant.map(p=>p.refs),relevantCounters.map(c=>c.refs),rivals.map(c=>c.refs)),state:holds.length?'CURRENT_EFFECT_HELD':'CONDITIONAL_CANDIDATE_NOT_CERTIFIED'};
   });
   return {eye,dimension:dimension[eye]??'COMBINATION',support,counter:r.counter,holds:r.holds};
  }
@@ -158,7 +158,7 @@ export function recalculateEyeClaims({rules,history,current,field,horse,paths,co
   // all new comparisons are held. S items require separate source admission.
   if(!r.support.length&&!r.counter.length){if(!item.findings.length)item.reason=r.holds.join(';');continue;}
   if(!['F','C'].includes(item.category)){item.reason='SCOPED_SOURCE_ADMISSION_REQUIRED';continue;}
-  const evidence=refs(r.support.map(q=>q.refs),r.counter.map(q=>q.refs));
+  const evidence=refs(r.support.map(q=>q.refs),r.counter.map(q=>q.refs),a.eye==='EYE07'||a.eye==='EYE09'||a.eye==='EYE10'||a.eye==='EYE11'||a.eye==='EYE12'||a.eye==='EYE15'?current.refs:[]);
   if(!evidence.length)continue;
   const f=emit(a.eye,'EYE_RULE_'+a.eye,{support:r.support,counter:r.counter,holds:r.holds},evidence,['HISTORICAL_DISCOVERY_NOT_CURRENT_CERTIFICATION']);
   if(!f)continue;
