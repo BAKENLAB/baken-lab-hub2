@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import {readFileSync,writeFileSync,mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {createHash} from 'node:crypto';
+import {spawnSync} from 'node:child_process';
+import {numeric} from './current-layer.mjs';
+const [old,base,dir,inventory]=process.argv.slice(2);
+const sha=s=>createHash('sha256').update(s).digest('hex');
+let src=readFileSync(old,'utf8');assert.equal(sha(src),'d025dbecacd7a836e83999f185e851db0d25f66c6bf443db0736aa731a6c4a8a');
+for(const x of [null,undefined,'','  ','－','NaN',false,[],{},Infinity])assert.equal(numeric(x,-100,100),null);
+for(const x of [0,'0','+0','-0',' 0 '])assert.equal(numeric(x,-100,100),0);
+assert.equal(numeric('0',250,800,true),null);assert.equal(numeric('0',40,80),null);assert.equal(numeric('-8',-100,100,true),-8);assert.equal(numeric('2.5',-100,100,true),null);assert.equal(numeric('56.5',40,80),56.5);
+function replace(a,b){assert.equal(src.split(a).length,2,'pinned patch site');src=src.replace(a,b);}
+const url=new URL('./current-layer.mjs',import.meta.url).href;
+src=`import {numeric,withCurrent} from ${JSON.stringify(url)};\n`+src;
+replace("put(no,'current_distance',+dist,'m',shared)","put(no,'current_distance',numeric(dist,600,5000,true),'m',shared)");
+replace("put(no,'current_weight',+kg,'kg',root);put(no,'current_weight_body',+bw,'kg',root)","put(no,'current_weight',numeric(kg,40,80),'kg',root);put(no,'current_weight_body',numeric(bw,250,800,true),'kg',root)");
+replace("['current_draw_reported',+draw,'ordinal_unverified_origin']","['current_draw_reported',numeric(draw,1,8,true),'ordinal_unverified_origin']");
+replace("['current_body_weight_delta',+delta,'kg']","['current_body_weight_delta',numeric(delta,-100,100,true),'kg']");
+replace("put(no,'current_distance',+dist,'m',root);put(no,'current_weight',+kg,'kg',root)","put(no,'current_distance',numeric(dist,600,5000,true),'m',root);put(no,'current_weight',numeric(kg,40,80),'kg',root)");
+replace("p=>make({...p,local}),index","p=>withCurrent(make({...p,local}),current),index");
+replace("const evidence=current.get(row.no);","const evidence=actual.supply.current.byHorse.find(x=>x.no===row.no).facts;");
+replace("const evidence=current.get(row.currentNo);","const evidence=actual.supply.current.byHorse.find(x=>x.no===row.currentNo).facts;");
+replace("const perHorse=input.roster.map(h=>({","assert.equal(actual.supply.current.byHorse.length,input.roster.length);assert(actual.supply.history.every(h=>Object.keys(h.facts).every(k=>!k.startsWith('current_'))));assert.equal(actual.supply.current.held.length,0);\n const perHorse=input.roster.map(h=>({");
+replace("currentEvidenceCount:[...current.values()].reduce((n,r)=>n+Object.keys(r).length,0)","currentEvidenceCount:actual.supply.current.byHorse.reduce((n,r)=>n+Object.keys(r.facts).length,0),actualZeroDeltaCount:actual.supply.current.byHorse.filter(r=>r.facts.current_body_weight_delta?.value===0).length,currentPackHeld:actual.supply.current.held.length,currentInCommonSupply:true");
+replace("WORK25_LEGACY_FIRST_NATIVE_RECEIPT_1","WORK26_CURRENT_LAYER_NATIVE_RECEIPT_1");
+const tmp=mkdtempSync(join(tmpdir(),'work26-native-'));
+try{const f=join(tmp,'actual.mjs');writeFileSync(f,src);const z=spawnSync(process.execPath,[f,base,dir,inventory],{encoding:'utf8'});if(z.status!==0)throw Error(z.stderr||String(z.status));const receipt=JSON.parse(z.stdout);receipt.numericChecks=20;receipt.patchedSourceSha=sha(src);console.log(JSON.stringify(receipt,null,2));}finally{rmSync(tmp,{recursive:true,force:true});}
