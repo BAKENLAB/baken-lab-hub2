@@ -128,7 +128,7 @@ export function reviewCurrentHypothesis({field,horse,role,history,current,compar
   const c=comparisons.find(q=>q.rival===x.horse);
   const directReviews=(c?.direct??[]).map(d=>reviewDirectComparison({comparison:d,horse,rival:x.horse,current,eventRegistry,globalField,history:byEvent}));
   const direct=directReviews.filter(d=>d.state==='OBSERVED_CONDITIONAL_COMPARISON');
-  const indirectReviews=(c?.common??[]).map(d=>reviewIndirectComparison({comparison:d,horse,rival:x.horse,current,eventRegistry,blockedEvents:[...conflictingEvents],subjectHistory:byEvent}));
+  const indirectReviews=(c?.common??[]).map(d=>reviewIndirectComparison({comparison:d,horse,rival:x.horse,current,eventRegistry,blockedEvents:[...conflictingEvents],subjectHistory:byEvent,verifiedRegistry}));
   const indirect=indirectReviews.filter(v=>v.state==='OBSERVED_CONDITIONAL_COMPARISON');
   const coRace=globalField.canonicalWitnesses.filter(w=>w.horses.includes(horse)&&w.horses.includes(x.horse));
   const known=x.status==='ACTIVE'&&x.roles.length>0;
@@ -152,14 +152,15 @@ export function reviewCurrentHypothesis({field,horse,role,history,current,compar
 // Registry is projected from the already verified graph by NORMAL. The
 // detached interface is not a source authority; both race events and all
 // four row identities must be present and match their independent refs.
-export function reviewIndirectComparison({comparison:d,horse,rival,current,eventRegistry,blockedEvents=[],subjectHistory=null}){
+export function reviewIndirectComparison({comparison:d,horse,rival,current,eventRegistry,blockedEvents=[],subjectHistory=null,verifiedRegistry=null}){
  const reject=reason=>({state:'HELD',reason,diagnostic:d});
  if(!Array.isArray(d?.events)||d.events.length!==2||d.events[0]===d.events[1]||d.events.some(e=>blockedEvents.includes(e)))return reject('INDIRECT_EVENT_ID_OR_CONFLICT');
  if(d.rival!==rival||typeof d.peer!=='string'||!d.peer||new Set([horse,rival,d.peer]).size!==3||!boundRefs(d.refs))return reject('INDIRECT_IDENTITY_OR_REFS');
- const matches=d.events.map(id=>(Array.isArray(eventRegistry)?eventRegistry:[]).filter(e=>e?.event===id));
+ const eligible=registryEvents(verifiedRegistry,current);
+ const matches=d.events.map(id=>eligible.filter(e=>e.event===id));
  if(matches.some(a=>a.length!==1))return reject('INDIRECT_EVENT_UNBOUND');
  const [a,b]=matches.map(x=>x[0]);
- if(subjectHistory){const z=subjectHistory.get(a.event);if(!z||z.finish!==d.ownFinish||z.count!==a.count||z.status!=='FINISHED')return reject('INDIRECT_SUBJECT_HISTORY_MISMATCH');}
+ const z=subjectHistory?.get(a.event);if(!z||z.finish!==d.ownFinish||z.count!==a.count||z.status!=='FINISHED'||z.date!==a.date||z.venue!==a.venue||!ctxShape(z.context)||!contextKeys.every(k=>z.context[k]===a.context[k]))return reject('INDIRECT_SUBJECT_HISTORY_MISMATCH');
  const keys=Object.keys(current.context??{});
  const exact=e=>ctxShape(current.context)&&ctxShape(e.context)&&Array.isArray(e.rows)&&e.event!==current.event&&e.starterBound===true&&e.rankBound===true&&Number.isInteger(e.count)&&e.count>=2&&e.venue===current.venue&&keys.length>0&&keys.every(k=>current.context[k]!=null&&e.context?.[k]===current.context[k])&&boundRefs(e.refs);
  if(!exact(a)||!exact(b))return reject('INDIRECT_EVENT_CONTEXT_OR_COUNT');
@@ -167,6 +168,7 @@ export function reviewIndirectComparison({comparison:d,horse,rival,current,event
  const four=[get(a,horse),get(a,d.peer),get(b,rival),get(b,d.peer)];
  if(four.some((r,i)=>!r||r.status!=='FINISHED'||!validResponseRank({...r,count:i<2?a.count:b.count,starterBound:true})||!boundRefs(r.refs)))return reject('INDIRECT_RUNNER_STATUS_RANK_OR_ID');
  if(four[0].finish===four[1].finish||four[2].finish===four[3].finish)return reject('INDIRECT_FINISH_ORDER_AMBIGUOUS');
+ if(z.role!==four[0].role||z.convention!==four[0].grid||!eq(z.positions,four[0].positions))return reject('INDIRECT_SUBJECT_CHECKPOINT_MISMATCH');
  if([d.ownFinish,d.peerA,d.rivalFinish,d.peerB].some((n,i)=>n!==four[i].finish))return reject('INDIRECT_REPORTED_RANK_MISMATCH');
  const necessary=uniq([...a.refs,...b.refs,...four.flatMap(r=>r.refs)]);
  if(!necessary.every(r=>d.refs.includes(r)))return reject('INDIRECT_DEPENDENCY_UNBOUND');
@@ -201,7 +203,7 @@ export function reviewDirectComparison({comparison:d,horse,rival,current,eventRe
 
 // Race-scoped registry, issued once from NORMAL's graph projection. Detached
 // tests can exercise the contract, not certify a provider or release.
-const registries=new WeakSet();
+const registries=new WeakSet(),raceScopes=new WeakSet();
 const contextKeys=['surfaceLiteral','distanceM','goingLiteral','directionLiteral','classLiteral'];
 const ctxShape=c=>!!c&&typeof c==='object'&&!Array.isArray(c)&&Object.keys(c).sort().join('|')===contextKeys.slice().sort().join('|')&&contextKeys.every(k=>k==='distanceM'?Number.isInteger(c[k])&&c[k]>0:typeof c[k]==='string'&&c[k].length>0);
 const day=d=>typeof d==='string'?epochMicros(d+'T00:00:00+09:00'):null;
@@ -244,8 +246,10 @@ export function registryPairInventory({registry,current,field,pairEvidence}){
  const es=registryEvents(registry,current),valid=[],rejected=[];
  for(const w of Array.isArray(pairEvidence)?pairEvidence:[]){
   const e=es.find(e=>e.event===w?.event);
-  const ok=e&&w.count===e.count&&Array.isArray(w.runners)&&w.runners.every(r=>{const p=e.rows.find(q=>q.horse===r?.horse);return p&&p.status===r.status&&p.finish===r.finish&&p.role===r.role&&p.grid===w.grid&&eq(p.positions,r.positions)&&p.refs.every(x=>r.refs?.includes(x));});
+  const ok=e&&w.count===e.count&&Array.isArray(w.runners)&&w.runners.every(r=>{const p=e.rows.find(q=>q.horse===r?.horse);return p&&p.status===r.status&&p.finish===r.finish&&p.role===r.role&&p.grid===w.grid&&eq(p.positions,r.positions)&&Array.isArray(r.refs)&&p.refs.every(x=>r.refs.includes(x));});
   if(ok)valid.push(w);else rejected.push({event:w?.event??null,reason:'PAIR_REGISTRY_MISMATCH',original:w});
  }
- return freezeDeep({inventory:prepareFieldInventory({field,pairEvidence:Array.isArray(pairEvidence)?valid:pairEvidence}),registry,rejected});
+ const result=freezeDeep({inventory:prepareFieldInventory({field,pairEvidence:Array.isArray(pairEvidence)?valid:pairEvidence}),registry,rejected});raceScopes.add(result);return result;
 }
+
+export function validateRaceEvidence(e,current){if(!raceScopes.has(e)||!registries.has(e.registry)||e.registry.scope.event!==current.event||e.registry.scope.date!==current.date||e.registry.scope.cutoff!==current.cutoff||e.registry.scope.venue!==current.venue||!contextKeys.every(k=>e.registry.scope.context[k]===current.context[k]))throw Error('RACE_EVIDENCE_SCOPE_NOT_ISSUED');return e;}
