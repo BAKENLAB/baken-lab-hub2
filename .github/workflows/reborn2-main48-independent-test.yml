@@ -27,24 +27,9 @@ jobs:
         run: |
           set -e
           test "$(git -C fixed-codex25 rev-parse HEAD)" = 187194b66a032bce788360360551f7d6abc081a9
-          # No actual material or source acquisition. Retain all mismatched observations.
-          set +e
-          node --permission --allow-fs-read="$PWD/research/reborn2-independent-tests" --allow-fs-read="$PWD/fixed-codex25" --allow-fs-read="$(command -v node)" --allow-fs-read=/lib/x86_64-linux-gnu --allow-fs-read=/lib64 research/reborn2-independent-tests/probe-test13-native.mjs "$PWD/fixed-codex25" > "$RUNNER_TEMP/test13-native.log" 2>&1
-          a=$?
-          node --permission --allow-fs-read="$PWD/research/reborn2-independent-tests" --allow-fs-read="$PWD/fixed-codex25" research/reborn2-independent-tests/probe-test12-eye-rules.mjs "$PWD/fixed-codex25" > "$RUNNER_TEMP/test13-eye.log" 2>&1
-          b=$?
-          node --permission --allow-fs-read="$PWD/research/reborn2-independent-tests" --allow-fs-read="$PWD/fixed-codex25" research/reborn2-independent-tests/probe-test13-extra.mjs "$PWD/fixed-codex25" > "$RUNNER_TEMP/test13-extra.log" 2>&1
-          c=$?
-          cat "$RUNNER_TEMP/test13-native.log" "$RUNNER_TEMP/test13-eye.log" "$RUNNER_TEMP/test13-extra.log"
-          echo TEST13_EXIT_NATIVE=$a
-          echo TEST13_EXIT_RULES=$b
-          echo TEST13_EXIT_EXTRA=$c
-          test "$a" = 0 && test "$b" = 0 && test "$c" = 0
+          node --permission --allow-fs-read="$PWD/research/reborn2-independent-tests" --allow-fs-read="$PWD/fixed-codex25" research/reborn2-independent-tests/probe-test13-eye15-followup.mjs "$PWD/fixed-codex25" | tee "$RUNNER_TEMP/test13-followup.log"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: test12-technical-only
-          path: |
-            ${{ runner.temp }}/test13-native.log
-            ${{ runner.temp }}/test13-eye.log
-            ${{ runner.temp }}/test13-extra.log
+          name: test13-eye15-followup
+          path: ${{ runner.temp }}/test13-followup.log
