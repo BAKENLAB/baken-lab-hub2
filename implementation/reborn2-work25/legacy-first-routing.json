@@ -1,0 +1,2360 @@
+{
+  "schema": "REBORN2_STAGE1_LEGACY_FIRST_ROUTING_1",
+  "inventoryBlob": "238c0062b0165d6dc8910844c46f98ff900b8353",
+  "classification": "Exclusive primary acquisition priority (DIRECT > OFFICIAL > NEW > DB > LEGACY), per-key route retained; not observed sufficiency or universal coverage. OFFICIAL means origin/equivalent not direct official site mandatory. Legacy current condition/ref keys conditional, not silently filled.",
+  "routes": {
+    "LEGACY": "LOCAL local-worker-db/nar-official-data/claimed-context; JRA jra-live/asof-detail-handoff; stored source candidate, not proof of each runner's value. Native IDs, source time, semantic applicability and condition coverage mandatory.",
+    "DB": "Existing historical result, snapshot, profile or reference data; query prior-only and exact IDs/time. Full result completeness, margin definition, partial pedigree, earlier races and laps must be independently checked.",
+    "NEW": "Missing fine-grained course geometry or stable person identity/results. Inspect equivalent existing source first; use permission-covered additional data if still missing. Course transfer statistics are not physical geometry.",
+    "OFFICIAL": "Published rating, incident, class rule, training or explicit travel facts require authoritative originating document or retained authorized equivalent with publication/effective time and identity. Not blanket live refetch. Nonpublication remains held.",
+    "DIRECT": "No direct measurement or future causal observation; preserve indirect inputs and explicitly hold exact measurement. No inferred proxy treated as actual."
+  },
+  "counts": {
+    "LEGACY": 57,
+    "DB": 17,
+    "DIRECT": 15,
+    "OFFICIAL": 15,
+    "NEW": 11
+  },
+  "rows": [
+    {
+      "id": "01",
+      "title": "基礎競走能力",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "finish",
+          "route": "LEGACY"
+        },
+        {
+          "key": "clock",
+          "route": "LEGACY"
+        },
+        {
+          "key": "reportedWinnerGap",
+          "route": "LEGACY"
+        },
+        {
+          "key": "final600",
+          "route": "LEGACY"
+        },
+        {
+          "key": "distance",
+          "route": "LEGACY"
+        },
+        {
+          "key": "surface",
+          "route": "LEGACY"
+        },
+        {
+          "key": "going",
+          "route": "LEGACY"
+        },
+        {
+          "key": "classLiteral",
+          "route": "LEGACY"
+        },
+        {
+          "key": "field_identity",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "comparable_repeated_performance",
+      "formal": false
+    },
+    {
+      "id": "02",
+      "title": "近走成績・着順",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "finish",
+          "route": "LEGACY"
+        },
+        {
+          "key": "date",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "historical_finish",
+      "formal": false
+    },
+    {
+      "id": "03",
+      "title": "勝ち馬との着差",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "reportedWinnerGap",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "winner_gap_definition",
+      "formal": false
+    },
+    {
+      "id": "04",
+      "title": "後続馬との着差",
+      "primary": "DB",
+      "inputs": [
+        {
+          "key": "full_prior_result",
+          "route": "DB"
+        },
+        {
+          "key": "margin_semantics",
+          "route": "DB"
+        }
+      ],
+      "limitation": "following_horse_gap",
+      "formal": false
+    },
+    {
+      "id": "05",
+      "title": "走破時計",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "clock",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "clock_units",
+      "formal": false
+    },
+    {
+      "id": "06",
+      "title": "上がりタイム",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "final600",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "final600_units",
+      "formal": false
+    },
+    {
+      "id": "07",
+      "title": "瞬発力",
+      "primary": "DIRECT",
+      "inputs": [
+        {
+          "key": "final600",
+          "route": "LEGACY"
+        },
+        {
+          "key": "clock",
+          "route": "LEGACY"
+        },
+        {
+          "key": "ordinalUnlabeled",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "no_individual_acceleration_measurement",
+      "formal": false
+    },
+    {
+      "id": "08",
+      "title": "持続力",
+      "primary": "DIRECT",
+      "inputs": [
+        {
+          "key": "clock",
+          "route": "LEGACY"
+        },
+        {
+          "key": "final600",
+          "route": "LEGACY"
+        },
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        },
+        {
+          "key": "lap",
+          "route": "DB"
+        }
+      ],
+      "limitation": "no_individual_sustained_speed_measurement",
+      "formal": false
+    },
+    {
+      "id": "09",
+      "title": "スタートの安定性",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        },
+        {
+          "key": "field_identity",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "no_start_clock",
+      "formal": false
+    },
+    {
+      "id": "10",
+      "title": "二の脚・加速力",
+      "primary": "DIRECT",
+      "inputs": [
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        },
+        {
+          "key": "lap",
+          "route": "DB"
+        }
+      ],
+      "limitation": "no_acceleration_measurement",
+      "formal": false
+    },
+    {
+      "id": "11",
+      "title": "距離別の消耗傾向",
+      "primary": "DIRECT",
+      "inputs": [
+        {
+          "key": "distance",
+          "route": "LEGACY"
+        },
+        {
+          "key": "clock",
+          "route": "LEGACY"
+        },
+        {
+          "key": "final600",
+          "route": "LEGACY"
+        },
+        {
+          "key": "lap",
+          "route": "DB"
+        }
+      ],
+      "limitation": "no_individual_fatigue_measurement",
+      "formal": false
+    },
+    {
+      "id": "12",
+      "title": "勝ち切る能力",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "finish",
+          "route": "LEGACY"
+        },
+        {
+          "key": "clock",
+          "route": "LEGACY"
+        },
+        {
+          "key": "classLiteral",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "repeated_win_evidence",
+      "formal": false
+    },
+    {
+      "id": "13",
+      "title": "成績の安定性",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "finish",
+          "route": "LEGACY"
+        },
+        {
+          "key": "date",
+          "route": "LEGACY"
+        },
+        {
+          "key": "classLiteral",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "repeated_comparable_history",
+      "formal": false
+    },
+    {
+      "id": "14",
+      "title": "成長・衰え",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "date",
+          "route": "LEGACY"
+        },
+        {
+          "key": "finish",
+          "route": "LEGACY"
+        },
+        {
+          "key": "clock",
+          "route": "LEGACY"
+        },
+        {
+          "key": "classLiteral",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "time_series_context",
+      "formal": false
+    },
+    {
+      "id": "15",
+      "title": "潜在能力",
+      "primary": "DIRECT",
+      "inputs": [
+        {
+          "key": "finish",
+          "route": "LEGACY"
+        },
+        {
+          "key": "clock",
+          "route": "LEGACY"
+        },
+        {
+          "key": "final600",
+          "route": "LEGACY"
+        },
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "latent_capacity_not_observed",
+      "formal": false
+    },
+    {
+      "id": "16",
+      "title": "公式レーティング",
+      "primary": "OFFICIAL",
+      "inputs": [
+        {
+          "key": "official_rating",
+          "route": "OFFICIAL"
+        },
+        {
+          "key": "published_time",
+          "route": "OFFICIAL"
+        }
+      ],
+      "limitation": "rating",
+      "formal": false
+    },
+    {
+      "id": "17",
+      "title": "各コーナーの通過順位",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        },
+        {
+          "key": "labels",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "labelled_ordinal",
+      "formal": false
+    },
+    {
+      "id": "18",
+      "title": "道中の位置取り変化",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        },
+        {
+          "key": "labels",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "ordinal_change",
+      "formal": false
+    },
+    {
+      "id": "19",
+      "title": "実ラップ・ペース",
+      "primary": "DB",
+      "inputs": [
+        {
+          "key": "lap",
+          "route": "DB"
+        }
+      ],
+      "limitation": "race_level_only",
+      "formal": false
+    },
+    {
+      "id": "20",
+      "title": "過去走の展開有利・不利",
+      "primary": "DB",
+      "inputs": [
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        },
+        {
+          "key": "lap",
+          "route": "DB"
+        },
+        {
+          "key": "full_prior_result",
+          "route": "DB"
+        }
+      ],
+      "limitation": "context_not_causality",
+      "formal": false
+    },
+    {
+      "id": "21",
+      "title": "道中での後退からの巻き返し",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        },
+        {
+          "key": "labels",
+          "route": "LEGACY"
+        },
+        {
+          "key": "finish",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "recovery",
+      "formal": false
+    },
+    {
+      "id": "22",
+      "title": "コーナーでの進出",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        },
+        {
+          "key": "labels",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "corner_change",
+      "formal": false
+    },
+    {
+      "id": "23",
+      "title": "先行争いによる消耗",
+      "primary": "DIRECT",
+      "inputs": [
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        },
+        {
+          "key": "lap",
+          "route": "DB"
+        },
+        {
+          "key": "full_prior_result",
+          "route": "DB"
+        }
+      ],
+      "limitation": "cause_of_fatigue_not_observed",
+      "formal": false
+    },
+    {
+      "id": "24",
+      "title": "終盤の失速原因",
+      "primary": "DIRECT",
+      "inputs": [
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        },
+        {
+          "key": "final600",
+          "route": "LEGACY"
+        },
+        {
+          "key": "lap",
+          "route": "DB"
+        },
+        {
+          "key": "official_incident",
+          "route": "OFFICIAL"
+        }
+      ],
+      "limitation": "cause_of_deceleration_not_observed",
+      "formal": false
+    },
+    {
+      "id": "25",
+      "title": "差し損ね・脚の余力",
+      "primary": "DIRECT",
+      "inputs": [
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        },
+        {
+          "key": "finish",
+          "route": "LEGACY"
+        },
+        {
+          "key": "final600",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "reserve_not_observed",
+      "formal": false
+    },
+    {
+      "id": "26",
+      "title": "出遅れ・進路などの不利",
+      "primary": "OFFICIAL",
+      "inputs": [
+        {
+          "key": "official_incident",
+          "route": "OFFICIAL"
+        },
+        {
+          "key": "published_time",
+          "route": "OFFICIAL"
+        }
+      ],
+      "limitation": "incident",
+      "formal": false
+    },
+    {
+      "id": "27",
+      "title": "不利を克服した好走",
+      "primary": "OFFICIAL",
+      "inputs": [
+        {
+          "key": "official_incident",
+          "route": "OFFICIAL"
+        },
+        {
+          "key": "finish",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "incident_and_outcome",
+      "formal": false
+    },
+    {
+      "id": "28",
+      "title": "僅差の凡走",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "finish",
+          "route": "LEGACY"
+        },
+        {
+          "key": "reportedWinnerGap",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "definition_and_context",
+      "formal": false
+    },
+    {
+      "id": "29",
+      "title": "負けて強し",
+      "primary": "OFFICIAL",
+      "inputs": [
+        {
+          "key": "official_incident",
+          "route": "OFFICIAL"
+        },
+        {
+          "key": "finish",
+          "route": "LEGACY"
+        },
+        {
+          "key": "reportedWinnerGap",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "supported_not_assumed",
+      "formal": false
+    },
+    {
+      "id": "30",
+      "title": "勝利内容の価値",
+      "primary": "DB",
+      "inputs": [
+        {
+          "key": "finish",
+          "route": "LEGACY"
+        },
+        {
+          "key": "full_prior_result",
+          "route": "DB"
+        },
+        {
+          "key": "peers",
+          "route": "DB"
+        }
+      ],
+      "limitation": "win_context",
+      "formal": false
+    },
+    {
+      "id": "31",
+      "title": "特殊条件による凡走",
+      "primary": "OFFICIAL",
+      "inputs": [
+        {
+          "key": "official_incident",
+          "route": "OFFICIAL"
+        },
+        {
+          "key": "going",
+          "route": "LEGACY"
+        },
+        {
+          "key": "classLiteral",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "specific_context",
+      "formal": false
+    },
+    {
+      "id": "32",
+      "title": "前走からの内容改善",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "date",
+          "route": "LEGACY"
+        },
+        {
+          "key": "finish",
+          "route": "LEGACY"
+        },
+        {
+          "key": "clock",
+          "route": "LEGACY"
+        },
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "chronological_change",
+      "formal": false
+    },
+    {
+      "id": "33",
+      "title": "過去走のクラス水準",
+      "primary": "OFFICIAL",
+      "inputs": [
+        {
+          "key": "classLiteral",
+          "route": "LEGACY"
+        },
+        {
+          "key": "class_rule",
+          "route": "OFFICIAL"
+        }
+      ],
+      "limitation": "effective_rules",
+      "formal": false
+    },
+    {
+      "id": "34",
+      "title": "過去の対戦相手の能力",
+      "primary": "DB",
+      "inputs": [
+        {
+          "key": "full_prior_result",
+          "route": "DB"
+        },
+        {
+          "key": "peers",
+          "route": "DB"
+        }
+      ],
+      "limitation": "opponent_context",
+      "formal": false
+    },
+    {
+      "id": "35",
+      "title": "今回の出走馬同士の直接対戦",
+      "primary": "DB",
+      "inputs": [
+        {
+          "key": "full_prior_result",
+          "route": "DB"
+        },
+        {
+          "key": "field_identity",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "same_event_identity",
+      "formal": false
+    },
+    {
+      "id": "36",
+      "title": "共通対戦馬による間接比較",
+      "primary": "DB",
+      "inputs": [
+        {
+          "key": "full_prior_result",
+          "route": "DB"
+        },
+        {
+          "key": "peers",
+          "route": "DB"
+        },
+        {
+          "key": "field_identity",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "common_opponent",
+      "formal": false
+    },
+    {
+      "id": "37",
+      "title": "過去の対戦相手の後続実績",
+      "primary": "DB",
+      "inputs": [
+        {
+          "key": "peers",
+          "route": "DB"
+        }
+      ],
+      "limitation": "followup",
+      "formal": false
+    },
+    {
+      "id": "38",
+      "title": "対戦相手の公式レーティング",
+      "primary": "OFFICIAL",
+      "inputs": [
+        {
+          "key": "official_rating",
+          "route": "OFFICIAL"
+        },
+        {
+          "key": "peers",
+          "route": "DB"
+        }
+      ],
+      "limitation": "peer_rating",
+      "formal": false
+    },
+    {
+      "id": "39",
+      "title": "昇級・降級",
+      "primary": "OFFICIAL",
+      "inputs": [
+        {
+          "key": "classLiteral",
+          "route": "LEGACY"
+        },
+        {
+          "key": "class_rule",
+          "route": "OFFICIAL"
+        },
+        {
+          "key": "current_class",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "class_transition",
+      "formal": false
+    },
+    {
+      "id": "40",
+      "title": "今回の相手強化・弱化",
+      "primary": "OFFICIAL",
+      "inputs": [
+        {
+          "key": "full_prior_result",
+          "route": "DB"
+        },
+        {
+          "key": "field_identity",
+          "route": "LEGACY"
+        },
+        {
+          "key": "class_rule",
+          "route": "OFFICIAL"
+        }
+      ],
+      "limitation": "field_strength",
+      "formal": false
+    },
+    {
+      "id": "41",
+      "title": "上位クラスでの通用可能性",
+      "primary": "OFFICIAL",
+      "inputs": [
+        {
+          "key": "classLiteral",
+          "route": "LEGACY"
+        },
+        {
+          "key": "class_rule",
+          "route": "OFFICIAL"
+        },
+        {
+          "key": "finish",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "class_response",
+      "formal": false
+    },
+    {
+      "id": "42",
+      "title": "中央・地方転入による水準変化",
+      "primary": "OFFICIAL",
+      "inputs": [
+        {
+          "key": "track",
+          "route": "LEGACY"
+        },
+        {
+          "key": "class_rule",
+          "route": "OFFICIAL"
+        },
+        {
+          "key": "field_identity",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "transfer",
+      "formal": false
+    },
+    {
+      "id": "43",
+      "title": "距離適性",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "distance",
+          "route": "LEGACY"
+        },
+        {
+          "key": "finish",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "distance_response",
+      "formal": false
+    },
+    {
+      "id": "44",
+      "title": "距離延長・短縮への適性",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "distance",
+          "route": "LEGACY"
+        },
+        {
+          "key": "finish",
+          "route": "LEGACY"
+        },
+        {
+          "key": "current_distance",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "distance_change",
+      "formal": false
+    },
+    {
+      "id": "45",
+      "title": "競馬場適性",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "track",
+          "route": "LEGACY"
+        },
+        {
+          "key": "finish",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "venue_response",
+      "formal": false
+    },
+    {
+      "id": "46",
+      "title": "コース間相関",
+      "primary": "NEW",
+      "inputs": [
+        {
+          "key": "course_geometry",
+          "route": "NEW"
+        },
+        {
+          "key": "track",
+          "route": "LEGACY"
+        },
+        {
+          "key": "finish",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "course_comparison",
+      "formal": false
+    },
+    {
+      "id": "47",
+      "title": "芝・ダート適性",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "surface",
+          "route": "LEGACY"
+        },
+        {
+          "key": "finish",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "surface_response",
+      "formal": false
+    },
+    {
+      "id": "48",
+      "title": "馬場状態別適性",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "going",
+          "route": "LEGACY"
+        },
+        {
+          "key": "finish",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "going_response",
+      "formal": false
+    },
+    {
+      "id": "49",
+      "title": "左回り・右回り適性",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "direction",
+          "route": "LEGACY"
+        },
+        {
+          "key": "finish",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "direction_response",
+      "formal": false
+    },
+    {
+      "id": "50",
+      "title": "直線の長さへの適性",
+      "primary": "NEW",
+      "inputs": [
+        {
+          "key": "course_geometry",
+          "route": "NEW"
+        },
+        {
+          "key": "finish",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "straight_length",
+      "formal": false
+    },
+    {
+      "id": "51",
+      "title": "坂・高低差への適性",
+      "primary": "NEW",
+      "inputs": [
+        {
+          "key": "course_geometry",
+          "route": "NEW"
+        },
+        {
+          "key": "finish",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "elevation",
+      "formal": false
+    },
+    {
+      "id": "52",
+      "title": "コーナー形状への適性",
+      "primary": "NEW",
+      "inputs": [
+        {
+          "key": "course_geometry",
+          "route": "NEW"
+        },
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "corner_geometry",
+      "formal": false
+    },
+    {
+      "id": "53",
+      "title": "枠順と脚質の相性",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "draw",
+          "route": "LEGACY"
+        },
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        },
+        {
+          "key": "field_identity",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "draw_role",
+      "formal": false
+    },
+    {
+      "id": "54",
+      "title": "斤量・斤量増減への適性",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "weight",
+          "route": "LEGACY"
+        },
+        {
+          "key": "finish",
+          "route": "LEGACY"
+        },
+        {
+          "key": "current_weight",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "weight_change",
+      "formal": false
+    },
+    {
+      "id": "55",
+      "title": "砂被り耐性",
+      "primary": "DIRECT",
+      "inputs": [
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        },
+        {
+          "key": "draw",
+          "route": "LEGACY"
+        },
+        {
+          "key": "official_incident",
+          "route": "OFFICIAL"
+        }
+      ],
+      "limitation": "sand_exposure_not_measured",
+      "formal": false
+    },
+    {
+      "id": "56",
+      "title": "馬群・揉まれ耐性",
+      "primary": "DIRECT",
+      "inputs": [
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        },
+        {
+          "key": "draw",
+          "route": "LEGACY"
+        },
+        {
+          "key": "official_incident",
+          "route": "OFFICIAL"
+        }
+      ],
+      "limitation": "crowding_not_measured",
+      "formal": false
+    },
+    {
+      "id": "57",
+      "title": "季節適性",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "date",
+          "route": "LEGACY"
+        },
+        {
+          "key": "finish",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "season_response",
+      "formal": false
+    },
+    {
+      "id": "58",
+      "title": "各馬の脚質",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        },
+        {
+          "key": "labels",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "historical_role",
+      "formal": false
+    },
+    {
+      "id": "59",
+      "title": "前走の先行判定",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        },
+        {
+          "key": "labels",
+          "route": "LEGACY"
+        },
+        {
+          "key": "date",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "last_run_role",
+      "formal": false
+    },
+    {
+      "id": "60",
+      "title": "先行力の再現性",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        },
+        {
+          "key": "labels",
+          "route": "LEGACY"
+        },
+        {
+          "key": "date",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "repeated_role",
+      "formal": false
+    },
+    {
+      "id": "61",
+      "title": "逃げ候補の特定",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        },
+        {
+          "key": "labels",
+          "route": "LEGACY"
+        },
+        {
+          "key": "field_identity",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "leader_candidates",
+      "formal": false
+    },
+    {
+      "id": "62",
+      "title": "逃げへの依存度",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        },
+        {
+          "key": "labels",
+          "route": "LEGACY"
+        },
+        {
+          "key": "finish",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "lead_dependence",
+      "formal": false
+    },
+    {
+      "id": "63",
+      "title": "先行馬占有率",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        },
+        {
+          "key": "labels",
+          "route": "LEGACY"
+        },
+        {
+          "key": "field_identity",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "forward_share",
+      "formal": false
+    },
+    {
+      "id": "64",
+      "title": "先行馬の内外配置",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        },
+        {
+          "key": "labels",
+          "route": "LEGACY"
+        },
+        {
+          "key": "field_identity",
+          "route": "LEGACY"
+        },
+        {
+          "key": "draw",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "forward_layout",
+      "formal": false
+    },
+    {
+      "id": "65",
+      "title": "同型馬の競合",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        },
+        {
+          "key": "labels",
+          "route": "LEGACY"
+        },
+        {
+          "key": "field_identity",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "competition",
+      "formal": false
+    },
+    {
+      "id": "66",
+      "title": "逃げハサミ",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        },
+        {
+          "key": "labels",
+          "route": "LEGACY"
+        },
+        {
+          "key": "field_identity",
+          "route": "LEGACY"
+        },
+        {
+          "key": "draw",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "adjacent_forward",
+      "formal": false
+    },
+    {
+      "id": "67",
+      "title": "最初のコーナーまでの距離",
+      "primary": "NEW",
+      "inputs": [
+        {
+          "key": "course_geometry",
+          "route": "NEW"
+        }
+      ],
+      "limitation": "first_corner_distance",
+      "formal": false
+    },
+    {
+      "id": "68",
+      "title": "序盤の位置取り争い",
+      "primary": "DIRECT",
+      "inputs": [
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        },
+        {
+          "key": "labels",
+          "route": "LEGACY"
+        },
+        {
+          "key": "field_identity",
+          "route": "LEGACY"
+        },
+        {
+          "key": "draw",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "actual_start_contest_not_observed",
+      "formal": false
+    },
+    {
+      "id": "69",
+      "title": "想定ペース",
+      "primary": "DB",
+      "inputs": [
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        },
+        {
+          "key": "lap",
+          "route": "DB"
+        },
+        {
+          "key": "field_identity",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "conditional_pace",
+      "formal": false
+    },
+    {
+      "id": "70",
+      "title": "想定隊列",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        },
+        {
+          "key": "labels",
+          "route": "LEGACY"
+        },
+        {
+          "key": "field_identity",
+          "route": "LEGACY"
+        },
+        {
+          "key": "draw",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "conditional_order",
+      "formal": false
+    },
+    {
+      "id": "71",
+      "title": "想定される距離ロス",
+      "primary": "DIRECT",
+      "inputs": [
+        {
+          "key": "draw",
+          "route": "LEGACY"
+        },
+        {
+          "key": "course_geometry",
+          "route": "NEW"
+        },
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "physical_path_loss_not_measured",
+      "formal": false
+    },
+    {
+      "id": "72",
+      "title": "今回の先行争いによる消耗",
+      "primary": "DIRECT",
+      "inputs": [
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        },
+        {
+          "key": "lap",
+          "route": "DB"
+        },
+        {
+          "key": "field_identity",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "future_fatigue_not_measured",
+      "formal": false
+    },
+    {
+      "id": "73",
+      "title": "各馬の展開有利・不利",
+      "primary": "DIRECT",
+      "inputs": [
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        },
+        {
+          "key": "finish",
+          "route": "LEGACY"
+        },
+        {
+          "key": "field_identity",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "future_causal_advantage_not_measured",
+      "formal": false
+    },
+    {
+      "id": "74",
+      "title": "展開対応力",
+      "primary": "DB",
+      "inputs": [
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        },
+        {
+          "key": "finish",
+          "route": "LEGACY"
+        },
+        {
+          "key": "lap",
+          "route": "DB"
+        }
+      ],
+      "limitation": "role_response",
+      "formal": false
+    },
+    {
+      "id": "75",
+      "title": "展開依存度",
+      "primary": "DB",
+      "inputs": [
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        },
+        {
+          "key": "finish",
+          "route": "LEGACY"
+        },
+        {
+          "key": "lap",
+          "route": "DB"
+        }
+      ],
+      "limitation": "role_dependence",
+      "formal": false
+    },
+    {
+      "id": "76",
+      "title": "当日の内外馬場傾向",
+      "primary": "NEW",
+      "inputs": [
+        {
+          "key": "earlier_results",
+          "route": "DB"
+        },
+        {
+          "key": "draw",
+          "route": "LEGACY"
+        },
+        {
+          "key": "course_geometry",
+          "route": "NEW"
+        }
+      ],
+      "limitation": "day_lane_bias",
+      "formal": false
+    },
+    {
+      "id": "77",
+      "title": "当日の前残り・差し傾向",
+      "primary": "DB",
+      "inputs": [
+        {
+          "key": "earlier_results",
+          "route": "DB"
+        },
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "day_role_bias",
+      "formal": false
+    },
+    {
+      "id": "78",
+      "title": "休養期間",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "date",
+          "route": "LEGACY"
+        },
+        {
+          "key": "current_date",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "interval",
+      "formal": false
+    },
+    {
+      "id": "79",
+      "title": "出走間隔・連闘",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "date",
+          "route": "LEGACY"
+        },
+        {
+          "key": "current_date",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "interval",
+      "formal": false
+    },
+    {
+      "id": "80",
+      "title": "休養明けからの出走回数",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "date",
+          "route": "LEGACY"
+        },
+        {
+          "key": "current_date",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "return_sequence",
+      "formal": false
+    },
+    {
+      "id": "81",
+      "title": "馬体重・増減",
+      "primary": "DB",
+      "inputs": [
+        {
+          "key": "bodyWeight",
+          "route": "DB"
+        },
+        {
+          "key": "bodyWeightDelta",
+          "route": "DB"
+        },
+        {
+          "key": "current_weight_body",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "body_weight",
+      "formal": false
+    },
+    {
+      "id": "82",
+      "title": "過去の好走時馬体重",
+      "primary": "DB",
+      "inputs": [
+        {
+          "key": "bodyWeight",
+          "route": "DB"
+        },
+        {
+          "key": "finish",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "body_weight_response",
+      "formal": false
+    },
+    {
+      "id": "83",
+      "title": "調教内容",
+      "primary": "OFFICIAL",
+      "inputs": [
+        {
+          "key": "official_training",
+          "route": "OFFICIAL"
+        },
+        {
+          "key": "published_time",
+          "route": "OFFICIAL"
+        }
+      ],
+      "limitation": "training",
+      "formal": false
+    },
+    {
+      "id": "84",
+      "title": "馬具変更",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "equipment",
+          "route": "LEGACY"
+        },
+        {
+          "key": "current_equipment",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "equipment_change",
+      "formal": false
+    },
+    {
+      "id": "85",
+      "title": "騎手の能力・実績",
+      "primary": "NEW",
+      "inputs": [
+        {
+          "key": "jockeyRef",
+          "route": "LEGACY"
+        },
+        {
+          "key": "person_registration",
+          "route": "NEW"
+        },
+        {
+          "key": "person_results",
+          "route": "NEW"
+        }
+      ],
+      "limitation": "jockey_record",
+      "formal": false
+    },
+    {
+      "id": "86",
+      "title": "騎手のコース別適性",
+      "primary": "NEW",
+      "inputs": [
+        {
+          "key": "jockeyRef",
+          "route": "LEGACY"
+        },
+        {
+          "key": "person_registration",
+          "route": "NEW"
+        },
+        {
+          "key": "person_results",
+          "route": "NEW"
+        },
+        {
+          "key": "course_geometry",
+          "route": "NEW"
+        }
+      ],
+      "limitation": "jockey_course",
+      "formal": false
+    },
+    {
+      "id": "87",
+      "title": "馬と騎手の相性",
+      "primary": "NEW",
+      "inputs": [
+        {
+          "key": "jockeyRef",
+          "route": "LEGACY"
+        },
+        {
+          "key": "person_registration",
+          "route": "NEW"
+        },
+        {
+          "key": "person_results",
+          "route": "NEW"
+        },
+        {
+          "key": "field_identity",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "horse_jockey",
+      "formal": false
+    },
+    {
+      "id": "88",
+      "title": "乗り替わり",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "jockeyRef",
+          "route": "LEGACY"
+        },
+        {
+          "key": "current_jockey",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "jockey_change",
+      "formal": false
+    },
+    {
+      "id": "89",
+      "title": "調教師・厩舎の傾向",
+      "primary": "NEW",
+      "inputs": [
+        {
+          "key": "trainerRef",
+          "route": "LEGACY"
+        },
+        {
+          "key": "person_registration",
+          "route": "NEW"
+        },
+        {
+          "key": "person_results",
+          "route": "NEW"
+        }
+      ],
+      "limitation": "trainer_record",
+      "formal": false
+    },
+    {
+      "id": "90",
+      "title": "血統",
+      "primary": "DB",
+      "inputs": [
+        {
+          "key": "official_pedigree",
+          "route": "DB"
+        },
+        {
+          "key": "field_identity",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "pedigree",
+      "formal": false
+    },
+    {
+      "id": "91",
+      "title": "年齢・性別・成長段階",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "sex_age",
+          "route": "LEGACY"
+        },
+        {
+          "key": "date",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "age_sex",
+      "formal": false
+    },
+    {
+      "id": "92",
+      "title": "輸送・遠征",
+      "primary": "OFFICIAL",
+      "inputs": [
+        {
+          "key": "official_travel",
+          "route": "OFFICIAL"
+        },
+        {
+          "key": "person_registration",
+          "route": "NEW"
+        }
+      ],
+      "limitation": "explicit_travel_only",
+      "formal": false
+    },
+    {
+      "id": "93",
+      "title": "前走からの条件好転",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "finish",
+          "route": "LEGACY"
+        },
+        {
+          "key": "clock",
+          "route": "LEGACY"
+        },
+        {
+          "key": "going",
+          "route": "LEGACY"
+        },
+        {
+          "key": "current_class",
+          "route": "LEGACY"
+        },
+        {
+          "key": "current_distance",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "conditional_improvement",
+      "formal": false
+    },
+    {
+      "id": "94",
+      "title": "前走からの条件悪化",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "finish",
+          "route": "LEGACY"
+        },
+        {
+          "key": "clock",
+          "route": "LEGACY"
+        },
+        {
+          "key": "going",
+          "route": "LEGACY"
+        },
+        {
+          "key": "current_class",
+          "route": "LEGACY"
+        },
+        {
+          "key": "current_distance",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "conditional_deterioration",
+      "formal": false
+    },
+    {
+      "id": "95",
+      "title": "過去の好走条件への復帰",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "finish",
+          "route": "LEGACY"
+        },
+        {
+          "key": "distance",
+          "route": "LEGACY"
+        },
+        {
+          "key": "going",
+          "route": "LEGACY"
+        },
+        {
+          "key": "current_distance",
+          "route": "LEGACY"
+        },
+        {
+          "key": "current_class",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "return_condition",
+      "formal": false
+    },
+    {
+      "id": "96",
+      "title": "前走の敗因解消",
+      "primary": "OFFICIAL",
+      "inputs": [
+        {
+          "key": "official_incident",
+          "route": "OFFICIAL"
+        },
+        {
+          "key": "current_condition",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "resolved_cause",
+      "formal": false
+    },
+    {
+      "id": "97",
+      "title": "複数の好転材料の重なり",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "current_condition",
+          "route": "LEGACY"
+        },
+        {
+          "key": "finish",
+          "route": "LEGACY"
+        },
+        {
+          "key": "clock",
+          "route": "LEGACY"
+        },
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "independent_factors",
+      "formal": false
+    },
+    {
+      "id": "98",
+      "title": "潜在能力を発揮できる可能性",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "finish",
+          "route": "LEGACY"
+        },
+        {
+          "key": "clock",
+          "route": "LEGACY"
+        },
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        },
+        {
+          "key": "current_condition",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "conditional_capacity",
+      "formal": false
+    },
+    {
+      "id": "99",
+      "title": "過去の好走の再現性",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "finish",
+          "route": "LEGACY"
+        },
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        },
+        {
+          "key": "current_condition",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "repeatability",
+      "formal": false
+    },
+    {
+      "id": "100",
+      "title": "今回の勝ち切り可能性",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "finish",
+          "route": "LEGACY"
+        },
+        {
+          "key": "clock",
+          "route": "LEGACY"
+        },
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        },
+        {
+          "key": "field_identity",
+          "route": "LEGACY"
+        },
+        {
+          "key": "current_condition",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "conditional_win",
+      "formal": false
+    },
+    {
+      "id": "EYE-01",
+      "title": "着順と着差のギャップ",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "finish",
+          "route": "LEGACY"
+        },
+        {
+          "key": "reportedWinnerGap",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "gap",
+      "formal": false
+    },
+    {
+      "id": "EYE-02",
+      "title": "着順と過去走内容のギャップ",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "finish",
+          "route": "LEGACY"
+        },
+        {
+          "key": "clock",
+          "route": "LEGACY"
+        },
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "content",
+      "formal": false
+    },
+    {
+      "id": "EYE-03",
+      "title": "道中後退からの巻き返し",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        },
+        {
+          "key": "labels",
+          "route": "LEGACY"
+        },
+        {
+          "key": "finish",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "recovery",
+      "formal": false
+    },
+    {
+      "id": "EYE-04",
+      "title": "強い相手との僅差敗戦",
+      "primary": "DB",
+      "inputs": [
+        {
+          "key": "reportedWinnerGap",
+          "route": "LEGACY"
+        },
+        {
+          "key": "peers",
+          "route": "DB"
+        },
+        {
+          "key": "full_prior_result",
+          "route": "DB"
+        }
+      ],
+      "limitation": "strong_opponent",
+      "formal": false
+    },
+    {
+      "id": "EYE-05",
+      "title": "対戦相手の後続実績",
+      "primary": "DB",
+      "inputs": [
+        {
+          "key": "peers",
+          "route": "DB"
+        }
+      ],
+      "limitation": "followup",
+      "formal": false
+    },
+    {
+      "id": "EYE-06",
+      "title": "前走の展開不利の解消",
+      "primary": "DIRECT",
+      "inputs": [
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        },
+        {
+          "key": "official_incident",
+          "route": "OFFICIAL"
+        },
+        {
+          "key": "current_condition",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "cause_not_observed",
+      "formal": false
+    },
+    {
+      "id": "EYE-07",
+      "title": "得意距離・条件への復帰",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "finish",
+          "route": "LEGACY"
+        },
+        {
+          "key": "distance",
+          "route": "LEGACY"
+        },
+        {
+          "key": "going",
+          "route": "LEGACY"
+        },
+        {
+          "key": "current_condition",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "return_condition",
+      "formal": false
+    },
+    {
+      "id": "EYE-08",
+      "title": "コース変更による適性向上",
+      "primary": "NEW",
+      "inputs": [
+        {
+          "key": "course_geometry",
+          "route": "NEW"
+        },
+        {
+          "key": "finish",
+          "route": "LEGACY"
+        },
+        {
+          "key": "current_condition",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "course_change",
+      "formal": false
+    },
+    {
+      "id": "EYE-09",
+      "title": "先行馬占有率による恩恵",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        },
+        {
+          "key": "labels",
+          "route": "LEGACY"
+        },
+        {
+          "key": "field_identity",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "forward_share",
+      "formal": false
+    },
+    {
+      "id": "EYE-10",
+      "title": "逃げハサミによる恩恵",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        },
+        {
+          "key": "labels",
+          "route": "LEGACY"
+        },
+        {
+          "key": "field_identity",
+          "route": "LEGACY"
+        },
+        {
+          "key": "draw",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "adjacent_forward",
+      "formal": false
+    },
+    {
+      "id": "EYE-11",
+      "title": "同型馬の減少",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        },
+        {
+          "key": "labels",
+          "route": "LEGACY"
+        },
+        {
+          "key": "field_identity",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "competition_change",
+      "formal": false
+    },
+    {
+      "id": "EYE-12",
+      "title": "想定隊列による位置取り改善",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        },
+        {
+          "key": "labels",
+          "route": "LEGACY"
+        },
+        {
+          "key": "field_identity",
+          "route": "LEGACY"
+        },
+        {
+          "key": "draw",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "conditional_order",
+      "formal": false
+    },
+    {
+      "id": "EYE-13",
+      "title": "着順に表れていない能力上昇",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "date",
+          "route": "LEGACY"
+        },
+        {
+          "key": "finish",
+          "route": "LEGACY"
+        },
+        {
+          "key": "clock",
+          "route": "LEGACY"
+        },
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "content_change",
+      "formal": false
+    },
+    {
+      "id": "EYE-14",
+      "title": "転入・クラス変更による相手弱化",
+      "primary": "OFFICIAL",
+      "inputs": [
+        {
+          "key": "classLiteral",
+          "route": "LEGACY"
+        },
+        {
+          "key": "class_rule",
+          "route": "OFFICIAL"
+        },
+        {
+          "key": "current_class",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "class_transfer",
+      "formal": false
+    },
+    {
+      "id": "EYE-15",
+      "title": "複数の条件好転の組み合わせ",
+      "primary": "LEGACY",
+      "inputs": [
+        {
+          "key": "current_condition",
+          "route": "LEGACY"
+        },
+        {
+          "key": "finish",
+          "route": "LEGACY"
+        },
+        {
+          "key": "clock",
+          "route": "LEGACY"
+        },
+        {
+          "key": "positions",
+          "route": "LEGACY"
+        }
+      ],
+      "limitation": "independent_factors",
+      "formal": false
+    }
+  ]
+}
