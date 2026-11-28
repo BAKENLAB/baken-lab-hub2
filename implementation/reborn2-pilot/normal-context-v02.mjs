@@ -344,7 +344,7 @@ export function analyzeNormalContext(packet,roster,base,{fixture=false,diagnosti
     conditionalResponse=eyeRuleReview.response;
    }else conditionalResponse=recomputeConditionalRoutes({field:fieldInput,horse,claims:[],baseline:paths,rosterBound,comparisons,currentHolds:keys.filter(k=>current.context[k]==null).map(k=>'CURRENT_MISSING_'+k)});
    baselineSnapshot={axes:integratedDecision?.axes??axes,winPaths,placePaths,counterPaths,routeItems:['RANK99','RANK100'].map(id=>({id,...items.get(id),findings:[...items.get(id).findings]}))};
-   primary=recomputePrimaryAnalysis({horse,field:fieldInput,history:rows,current,claims:eyeRuleReview?.claims??[],items,comparisons,baseline:paths,rosterBound,currentHolds:integratedDecision?.currentHolds??keys.filter(k=>current.context[k]==null).map(k=>'CURRENT_MISSING_'+k),close,refs,emit,pairEvidence});
+   primary=recomputePrimaryAnalysis({horse,field:fieldInput,history:rows,current,claims:eyeRuleReview?.claims??[],items,comparisons,baseline:paths,rosterBound,currentHolds:integratedDecision?.currentHolds??keys.filter(k=>current.context[k]==null).map(k=>'CURRENT_MISSING_'+k),close,refs,emit,pairEvidence,historicalReview:eyeRuleReview?.review.find(x=>x.eye==='EYE07')?.historical??[]});
    if(integratedDecision){
     integratedDecision.primaryResearch=primary;
     integratedDecision.conditionalResponse=conditionalResponse;
