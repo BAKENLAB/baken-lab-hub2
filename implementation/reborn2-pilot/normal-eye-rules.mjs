@@ -78,9 +78,10 @@ export function evaluateEyeRules({history,current,field,horse,extra=null}){
  out.EYE03=result([],[],[]);for(const z of H){if(!checkpointGrid(z)||!z.positions.some((n,i)=>i>0&&n>z.positions[0]))continue;const recovered=z.finish<Math.max(...z.positions);(recovered?out.EYE03.support:out.EYE03.counter).push(rowEvidence(z,{positions:z.positions,finish:z.finish,convention:z.convention,role:z.role}));}
  out.EYE04={...result([],[],[]),historical:[]};out.EYE05=result([],[],[]);
  const peerWitnesses=new Map();
+ const peerRefs=x=>Array.isArray(x)&&x.length>0&&x.every(r=>typeof r==='string'&&r.length>0)&&new Set(x).size===x.length;
  for(const z of H)for(const p of z.opponents??[]){
   if(!p.later?.length)continue;
-  for(const l of p.later){if(!l.comparable||!l.complete||!validResponseRank(l)||!validResponseRank({finish:p.finish,count:z.count,status:p.status,starterBound:z.starterBound})||typeof p.horse!=='string'||!p.horse||typeof l.event!=='string'||!l.event||l.event===z.event)continue;
+  for(const l of p.later){if(!l.comparable||!l.complete||!peerRefs(z.refs)||!peerRefs(p.refs)||!peerRefs(l.refs)||!validResponseRank(l)||!validResponseRank({finish:p.finish,count:z.count,status:p.status,starterBound:z.starterBound})||typeof p.horse!=='string'||!p.horse||typeof l.event!=='string'||!l.event||l.event===z.event)continue;
    const q={events:[z.event,l.event],detail:{peer:p.horse,ownFinish:z.finish,peerFinish:p.finish,laterFinish:l.finish},refs:uniq([...z.refs,...p.refs,...l.refs])};
    // Later success is an opponent result, not a proof of today's superiority.
    const key=JSON.stringify([horse,z.event,p.horse,l.event]);
