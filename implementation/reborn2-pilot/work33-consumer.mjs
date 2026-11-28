@@ -101,6 +101,16 @@ function toGraph(p,{resolveCornerSources,assertTargetOutcomeIsolation}){
   if(reason){const ref=add('UNAVAILABLE_FIELD',{eventId:a.e.eventId,horseId:subject,field:a.k,state:'CONFLICT',value:null,reason},refs);dest[a.k]={state:'CONFLICT',value:null,evidenceId:ref,reason};held.push({event:a.e.eventId,horse:subject,field:a.k,reason});continue;}
   assert(a.entries.length);const value=status?status.value:a.entries[0].value,ref=add('OBSERVATION',{eventId:a.e.eventId,horseId:subject,field:a.k,state:'REPORTED',value},status?status.refs:refs);dest[a.k]={state:observed,value,evidenceId:ref};
  }
+ // A conflicting or explicit non-finish status may not coexist with an
+ // admitted historical finish/clock or ordinal performance claim.
+ for(const e of events.values())if(e.role==='HISTORICAL_RESULT')for(const r of e.rows){
+  const st=r.observations.status;if(!st||st.state!== 'CONFLICT'&&!['CANCELLED','EXCLUDED','DID_NOT_FINISH','DISQUALIFIED'].includes(st.value))continue;
+  for(const k of ['finish','finishClockLiteral','final600Ms','cornerPositionsLiteral']){
+   const f=r.observations[k];if(!f||f.state!==observed)continue;
+   const reason='HISTORICAL_STATUS_PERFORMANCE_CONFLICT',ref=add('UNAVAILABLE_FIELD',{eventId:e.eventId,horseId:r.nativeId,field:k,state:'CONFLICT',value:null,reason},[f.evidenceId,st.evidenceId]);
+   r.observations[k]={state:'CONFLICT',value:null,evidenceId:ref,reason};held.push({event:e.eventId,horse:r.nativeId,field:k,reason});
+  }
+ }
  const lid=z=>'NAR-'+codes[z.track]+'-'+z.raceDate.replaceAll('-','')+'-'+String(z.raceNo).padStart(2,'0');
  for(const z of p.local.peers){
   const a=events.get(lid(z.priorRace)),b=events.get(lid(z.followupRace)),h=roster.find(x=>x.horseNo===z.currentNo),r=a?.rows.find(x=>x.nativeId===h?.horseId),f=r?.observations.finish;
