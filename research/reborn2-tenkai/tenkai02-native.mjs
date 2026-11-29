@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {auditDetached,createTransferReviewer} from './tenkai02.mjs';
+import {field,horse,current,hist,witnesses,registry,d,inconsistent,dd} from './tenkai02-fixed-operands.mjs';
+const input={field,horse,current,history:hist,pairEvidence:witnesses};
+const normal=auditDetached({...input,eventRegistry:registry,comparison:d});
+const conflict=auditDetached({...input,eventRegistry:inconsistent,comparison:dd});
+assert.equal(normal.conflicts.length,0);
+assert(normal.events.every(e=>e.declaredStarterCount===8&&e.classifiedRows===4&&e.profileRows===4));
+assert(conflict.conflicts.some(c=>c.event==='A'&&c.horse===horse&&c.kind==='HISTORY_REGISTRY_CONFLICT'));
+assert.equal(conflict.indirect.state,'HELD_CONFLICT');
+assert.equal(conflict.affirmativeRefs.length,0);
+assert.equal(createTransferReviewer(()=>null)(Object.freeze({}),horse,'NONE').state,'HELD');
+console.log(JSON.stringify({source:'exact extracted Test18 operands',normal,conflict,issuer:'HELD',actualRaceInvocations:0,positiveTransferInvocations:0,node:process.version}));
