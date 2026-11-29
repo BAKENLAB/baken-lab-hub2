@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {compareBounds,rankUpperBound,inspectShifts,classifyExperience,createConditionReviewer} from './tenkai03.mjs';
 import {auditDetached} from './tenkai02.mjs';
 import {field,horse,current,hist,witnesses,registry,inconsistent,dd,d} from './tenkai02-fixed-operands.mjs';
-// Pure scalar interval identities only; not horses, a race, or a prediction fixture.
+// Scalar interval identities only; no new racing fixture. Both detached audits include the fixed pair witnesses.
 assert.equal(compareBounds([1,2],[3,4]),'BEHIND');
 assert.equal(compareBounds([1,2],[2,4]),'MAY_BE_AHEAD_OR_TIED');
 assert.equal(compareBounds([1,2],null),'UNKNOWN');
@@ -14,7 +14,7 @@ assert.equal(shifts.find(x=>x.dimension==='distanceM').state,'UNCHANGED');
 assert.equal(shifts.find(x=>x.dimension==='weightG').state,'UNKNOWN');
 assert.equal(classifyExperience([]).overcame,'UNKNOWN');
 const normal=auditDetached({field,horse,current,history:hist,eventRegistry:registry,pairEvidence:witnesses,comparison:d});
-const conflict=auditDetached({field,horse,current,history:hist,eventRegistry:inconsistent,comparison:dd});
+const conflict=auditDetached({field,horse,current,history:hist,eventRegistry:inconsistent,pairEvidence:witnesses,comparison:dd});
 assert.equal(conflict.indirect.state,'HELD_CONFLICT');
 assert(normal.events.every(e=>e.classifiedRows===4&&e.declaredStarterCount===8));
 const refused=createConditionReviewer(()=>null)(Object.freeze({}),horse,'NONE');
