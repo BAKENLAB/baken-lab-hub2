@@ -1,0 +1,23 @@
+{
+  "schema": "WORK46_CODE_ONLY_RUNTIME_PINS_1",
+  "nodeVersion": "v22.16.0",
+  "nodeExecutableSHA256": "8142d37c6f2f372ef040419e7a111a6baf17df89f8078d02447d6c639ae20c1d",
+  "codeFiles": {
+    "check46.mjs": "9f58cd821e94e04c12b0764d84a74aed39a337f417281d29adbd369ea6e30351",
+    "consumer/exact-time.mjs": "0626fe50ff8e397494ed0ac68a0fab33a7b3ca0d41fc9e871f91e4c8572e1cc9",
+    "consumer/normal-eye-scoped.mjs": "e378011cd5c25a70decccec0b28613ee6244ffb4104c165fd8af49432114a97a",
+    "consumer/normal-value-contract.mjs": "3a2f0e046da4a0a6b24df55612c5e7b861a272ce09788c1cfb281d9ad6ef1781",
+    "consumer/verify-normal-runtime-codex20.mjs": "334700d3347be9e5710ae0f04b1600d26615f564c4289c86ab366b16b4e00cb9",
+    "consumer/work-common-contract.mjs": "12d879eae7d77010b5c1cd45a3b52a7cc0d0ea87af15e8c68d5eea705cd229ed",
+    "consumer/work23-attestation.mjs": "774441310a34d0498e7801de74a47a91f65e88ed967bacfc4090e45361a4d458",
+    "consumer/work33-graph-guard.mjs": "45393ee5e0af08bd65e3745191fea6b881aee1d67978b7d5b37639fc7cd5c138",
+    "consumer/work39-common-v2.mjs": "c81c31a497a7036e92de1b3f6bb95129d12a600808e515724f3e93c6d14f99b4",
+    "producer/exact-measure.mjs": "4f14e67b04b85b289a317dc17ae6689ebfa51681e62bb273509b1aaf8c3936bf",
+    "producer/scoped-candidate.mjs": "a113ac91ce7d6a5f8d24a6ff8eb47de2b316dd376d476e7396b00f8257244ce7",
+    "producer/strict-original.mjs": "2a12fab77e89b60fb9703f42e4e519578cf801dbca1c9f1af166e1ed5e9c1adf",
+    "relation-boundary.mjs": "f63e6cf9bd81426a0b50192592ffa90cd8e7a44e84ab915462a5fb263ff54ea9",
+    "source-ledger.mjs": "4a96a49c2eafc7fffc2dc77d779d9a7f5bc6a0d792acb1bbbf349d35c2493bd8",
+    "source-types.mjs": "7210cc50bc2405cc21a9c257fb20c7f3f513ba19b61f2f45545c70775bd2a927"
+  },
+  "runtimeCustodyVerified": false
+}
