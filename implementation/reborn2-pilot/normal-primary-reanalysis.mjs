@@ -15,7 +15,7 @@ const interval=field=>{
  const f=field.filter(active);
  return {min:f.filter(x=>x.status==='ACTIVE'&&x.roles.length===1&&x.roles[0]==='FORWARD').length,max:f.filter(x=>x.status!=='ACTIVE'||!x.roles.length||x.roles.includes('FORWARD')).length,n:f.length,unknown:f.filter(x=>x.status!=='ACTIVE'||!x.roles.length).map(x=>x.horse),refs:uniq(f.flatMap(x=>x.refs??[]))};
 };
-export function recomputePrimaryAnalysis({horse,field,history,current,claims,items,comparisons,baseline,rosterBound,currentHolds=[],close,refs,emit,pairEvidence=null,eventRegistry=null,raceEvidence=null,historicalReview=[]}){
+export function recomputePrimaryAnalysis({horse,field,history,current,claims,items,comparisons,baseline,rosterBound,currentHolds=[],close,refs,emit,pairEvidence=null,eventRegistry=null,raceEvidence=null,historicalReview=[],declaredField=null}){
  const issued=raceEvidence?validateRaceEvidence(raceEvidence,current):null,inventory=issued?.inventory??prepareFieldInventory({field,pairEvidence}),verifiedRegistry=issued?.registry??null;
  const binding=verifiedRegistry?bindHistoryToRegistry({history,horse,current,registry:verifiedRegistry,close}):{valid:history,held:[]};
  const byEvent=new Map(history.map(x=>[x.event,x])),validEvents=new Set(binding.valid.map(x=>x.event)),possible=inventory.possible,own=possible.find(x=>x.horse===horse);
@@ -103,7 +103,7 @@ export function recomputePrimaryAnalysis({horse,field,history,current,claims,ite
   // entire field. This does not claim a forecast of pace from ordinal ranks.
   const independentReview=reviewIndependentTransfer({horse,role,history:binding.valid,field:possible,fieldRange,hypothesis,eventReview,relative,indirectFindings,historicalAdverse,counters,verifiedRegistry,issued,current,close,refs});
   const tenkai=reviewTenkaiIntegration({issued,current,horse,role,history:binding.valid,indirectFindings,field:possible});
-  const conditionTransfer=reviewConditionTransfer({issued,current,horse,role,history:binding.valid,indirectFindings});
+  const conditionTransfer=reviewConditionTransfer({issued,current,horse,role,history:binding.valid,indirectFindings,close,declaredField});
 
   for(const kind of ['WIN','PLACE']){
    const qualifies=z=>validResponseRank(z)&&(kind==='WIN'?z.finish===1:z.finish<=3);
