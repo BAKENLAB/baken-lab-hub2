@@ -7,7 +7,7 @@ import {reviewFieldInteractions} from './normal-field-interactions.mjs';
 import {prepareFieldInventory,reconcileFieldTemplates,reviewCurrentHypothesis,validateRaceEvidence,bindHistoryToRegistry} from './normal-global-field.mjs';
 import {reviewTenkaiIntegration} from './normal-transfer-bridge.mjs';
 import {reviewConditionTransfer} from './normal-condition-transfer.mjs';
-import {buildRouteDependencyReview} from './normal-route-dependencies.mjs';
+import {buildRouteDependencyReview,inspectRequiredFieldLinks} from './normal-route-dependencies.mjs';
 const arr=x=>Array.isArray(x)?x:[];
 const active=x=>!['CANCELLED','EXCLUDED'].includes(x.status);
 const state=(s,c)=>s&&c?'MIXED':s?'SUPPORT':c?'COUNTER':'HELD';
@@ -118,7 +118,7 @@ export function recomputePrimaryAnalysis({horse,field,history,current,claims,ite
    const ahead=relative.filter(r=>['COUNTER','MIXED'].includes(r.state));
    const adverse=negative.length>0||relevantCounters.length>0||inherited.length>0||(kind==='WIN'&&ahead.length>0);
    const unresolved=relative.filter(r=>r.state==='HELD');
-   const routeHolds=uniq([...holds,...interaction.holds,...globalField.holds,...hypothesis.holds,...(!globalField.coherentEvents.length?[...independentReview.byKind.find(r=>r.kind===kind).holds,...conditionTransfer.routes.find(r=>r.kind===kind).holds]:[]),...(interactionFindings.length!==4?['COMMON_FIELD_REANALYSIS_NOT_BOUND']:[]),...historicalAdverse.map(z=>'HISTORICAL_COUNTER_APPLICABILITY_UNRESOLVED:'+z.responseEvent),...missingEvents.map(id=>'RESPONSE_EVENT_UNBOUND:'+id),...(!own?.roles.includes(role)?['SUBJECT_ROLE_NOT_SUPPORTED']:[]),...unresolved.map(r=>'RIVAL_COMPARISON_UNRESOLVED:'+r.rival),...unresolvedCounters.map(()=> 'EYE_COUNTER_RELEVANCE_UNRESOLVED'),...eventReview.filter(z=>z.holds.length&&(!validResponseRank(z)||!qualifies(z))).map(z=>'ADVERSE_RESPONSE_APPLICABILITY_UNRESOLVED:'+z.event),...(!repeated&&!adverse?['REPEATED_COMPARABLE_RESPONSE_NOT_ESTABLISHED']:[])]);
+   const routeHolds=uniq([...holds,...interaction.holds,...globalField.holds,...hypothesis.holds,...(!globalField.coherentEvents.length?[...independentReview.byKind.find(r=>r.kind===kind).holds,...conditionTransfer.routes.find(r=>r.kind===kind).holds]:[]),...(inspectRequiredFieldLinks({links:interactionFindings,items,scenario,close}).state!=='BOUND'?['COMMON_FIELD_REANALYSIS_NOT_BOUND']:[]),...historicalAdverse.map(z=>'HISTORICAL_COUNTER_APPLICABILITY_UNRESOLVED:'+z.responseEvent),...missingEvents.map(id=>'RESPONSE_EVENT_UNBOUND:'+id),...(!own?.roles.includes(role)?['SUBJECT_ROLE_NOT_SUPPORTED']:[]),...unresolved.map(r=>'RIVAL_COMPARISON_UNRESOLVED:'+r.rival),...unresolvedCounters.map(()=> 'EYE_COUNTER_RELEVANCE_UNRESOLVED'),...eventReview.filter(z=>z.holds.length&&(!validResponseRank(z)||!qualifies(z))).map(z=>'ADVERSE_RESPONSE_APPLICABILITY_UNRESOLVED:'+z.event),...(!repeated&&!adverse?['REPEATED_COMPARABLE_RESPONSE_NOT_ESTABLISHED']:[])]);
    const routeState=routeHolds.length?'HELD':state(repeated,adverse);
    // Decision dependencies can include adverse and held facts; never use
    // their union as an affirmative dependency set for current ability.
