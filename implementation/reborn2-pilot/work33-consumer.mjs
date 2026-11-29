@@ -201,3 +201,19 @@ export async function runWork33Consumer(actual){
  // serialize or export it under the current false flags.
  return {scope:'PRIVATE_RETROSPECTIVE_DIAGNOSTIC_ONLY',on,off,eye,eye15,coverage,sourceClosure,held:g.held,sourceLinks:g.sourceLinks,formalAdmission:false,publicationAllowed:false,persistenceAllowed:false};
 }
+
+// Work47 migration entry. Same disabled release as original; never calls NORMAL.
+import {projectWork47EventSources} from './work33-typed-projection.mjs';
+import {verifyWork47SourceClosure} from './work33-source-closure.mjs';
+import {prepareHeldRaceLedger} from '../reborn2-work47/support/source-ledger.mjs';
+export async function prepareWork47HeldSupply(actual,originals){
+ assert(APPROVED_RELEASE!==null,'WORK47_SOURCE_RIGHTS_AND_NORMAL_ADMISSION_NOT_APPROVED');
+ const {verifyApprovedExecution}=await import('./work-common-contract.mjs');await verifyApprovedExecution(APPROVED_RELEASE);
+ const s=verify(actual);assert(APPROVED_RELEASE.supplyPins.includes(s.digest),'SCOPE_NOT_APPROVED');
+ const projection=projectWork33(s);const {resolveCornerSources}=await import('./stage1-input-guard.mjs');const {assertTargetOutcomeIsolation}=await import('./normal-target-isolation.mjs');
+ const g=toGraph(projection,{resolveCornerSources,assertTargetOutcomeIsolation});
+ const proposed=projectWork47EventSources(originals,g.packet.cutoff);
+ const closure=verifyWork47SourceClosure(g.packet,projection,s,g.held,originals,proposed);
+ const ledger=prepareHeldRaceLedger(g.packet,originals);
+ return Object.freeze({schema:'WORK47_HELD_MATERIAL_SUPPLY_1',closure,ledger,analysisAllowed:false,formalAdmission:false,publicationAllowed:false,persistenceAllowed:false});
+}
