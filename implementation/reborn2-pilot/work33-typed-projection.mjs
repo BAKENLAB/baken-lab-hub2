@@ -205,3 +205,15 @@ export function projectWork33(s){
  // Every exclusion has an immutable path/digest in the private ledger.
  return {schema:'WORK33_TYPED_PROJECTION_DRAFT_1',sourceDigest:inputDigest,target:{circuit:t.circuit,raceDate:t.raceDate,track:t.track,raceNo:t.raceNo,cutoff:t.cutoff,post:t.post,expectedCount:t.expectedCount},roster:[...roster.values()],history,archive,local,cancelled,conflicts,current:{byHorse},held,sourceLinks,formal:false};
 }
+
+// Work47 versioned held event projection; never a Work33 admitted fact.
+import {prepareEventMaterial as work47Prepare} from '../reborn2-work47/support/source-ledger.mjs';
+import {validateWork47EventValue} from './normal-value-contract.mjs';
+import {createHash as work47Hash} from 'node:crypto';
+export function projectWork47EventSources(originals,cutoff){
+ if(!Array.isArray(originals)||!originals.length||originals.length>256)throw Error('WORK47_ORIGINALS_REQUIRED');
+ const rows=originals.map(x=>{const r=work47Prepare(x,cutoff),m=r.source.material;if(!validateWork47EventValue(m.field,m.unit,m.semantic,m.value))throw Error('WORK47_EVENT_TYPE');return r;});
+ if(new Set(rows.map(r=>r.id)).size!==rows.length)throw Error('WORK47_DUPLICATE_SOURCE');
+ const body={schema:'WORK47_HELD_EVENT_PROJECTION_1',cutoff,rows,analysisAllowed:false,formalAdmission:false,publicationAllowed:false,persistenceAllowed:false};
+ return Object.freeze({...body,rows:Object.freeze(rows),digest:work47Hash('sha256').update(JSON.stringify(body)).digest('hex')});
+}
