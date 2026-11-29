@@ -242,14 +242,40 @@ export function bindHistoryToRegistry({history,horse,current,registry,close=null
  }
  return {valid,held};
 }
-export function registryPairInventory({registry,current,field,pairEvidence}){
- const es=registryEvents(registry,current),valid=[],rejected=[];
+// Compare alternative reported observations, never choose the more
+// favourable value. Source-field literals may have different representations;
+// this check compares already projected same-owner/same-field observations.
+export function collectReportedObservationConflicts(roots){
+ const groups=new Map();
+ for(const n of roots){
+  if(n?.kind!=='DIAGNOSTIC_OBSERVATION'||n.payload?.state!=='REPORTED')continue;
+  const p=n.payload;if(typeof p.eventId!=='string'||!p.eventId||!Object.hasOwn(p,'horseId')||typeof p.field!=='string'||!Object.hasOwn(p,'value'))continue;
+  const key=JSON.stringify([p.eventId,p.horseId,p.field]),g=groups.get(key)??{event:p.eventId,owner:p.horseId,field:p.field,alternatives:[]};
+  g.alternatives.push({id:n.id,value:structuredClone(p.value),depends:structuredClone(n.depends)});groups.set(key,g);
+ }
+ return freezeDeep([...groups.values()].filter(g=>new Set(g.alternatives.map(x=>JSON.stringify(x.value))).size>1).map(g=>({...g,reason:'SAME_EVENT_OWNER_FIELD_OBSERVATION_CONFLICT',refs:uniq(g.alternatives.flatMap(x=>[x.id,...x.depends]))})));
+}
+export function registryPairInventory({registry,current,field,pairEvidence,observationConflicts=[]}){
+ const es=registryEvents(registry,current),valid=[],rejected=[],conflicts=structuredClone(observationConflicts);
  for(const w of Array.isArray(pairEvidence)?pairEvidence:[]){
   const e=es.find(e=>e.event===w?.event);
   const ok=e&&w.count===e.count&&Array.isArray(w.runners)&&w.runners.every(r=>{const p=e.rows.find(q=>q.horse===r?.horse);return p&&p.status===r.status&&p.finish===r.finish&&p.role===r.role&&p.grid===w.grid&&eq(p.positions,r.positions)&&Array.isArray(r.refs)&&p.refs.every(x=>r.refs.includes(x));});
-  if(ok)valid.push(w);else rejected.push({event:w?.event??null,reason:'PAIR_REGISTRY_MISMATCH',original:w});
+  if(ok)valid.push(w);else{
+   rejected.push({event:w?.event??null,reason:'PAIR_REGISTRY_MISMATCH',original:structuredClone(w)});
+   if(e)conflicts.push({event:e.event,reason:'PAIR_REGISTRY_CONFLICT_OR_UNBOUND',registryAlternative:e,pairAlternative:structuredClone(w),refs:uniq([...e.refs,...(Array.isArray(w?.refs)?w.refs.filter(r=>typeof r==='string'):[])])});
+  }
  }
- const result=freezeDeep({inventory:prepareFieldInventory({field,pairEvidence:Array.isArray(pairEvidence)?valid:pairEvidence}),registry,rejected});raceScopes.add(result);return result;
+ // Same-ID duplicate registry entries are already rejected; keep each
+ // alternative in the race-wide conflict ledger as well.
+ for(const event of uniq(registry.diagnostics.filter(d=>d.reason==='REGISTRY_EVENT_ID_OR_SCOPE'&&typeof d.event==='string').map(d=>d.event))){
+  const alternatives=registry.diagnostics.filter(d=>d.event===event).map(d=>d.original);
+  if(alternatives.length>1)conflicts.push({event,reason:'DUPLICATE_REGISTRY_EVENT_ALTERNATIVES',alternatives,refs:uniq(alternatives.flatMap(e=>Array.isArray(e?.refs)?e.refs.filter(r=>typeof r==='string'):[]))});
+ }
+ const blocked=uniq(conflicts.map(c=>c.event).filter(e=>typeof e==='string'));
+ const usable=prepareHistoricalRegistry({current,events:es.filter(e=>!blocked.includes(e.event))});
+ const inventory=prepareFieldInventory({field,pairEvidence:Array.isArray(pairEvidence)?valid.filter(w=>!blocked.includes(w.event)):pairEvidence});
+ const result=freezeDeep({inventory,registry:usable,originalRegistry:registry,rejected,conflicts,blockedEvents:blocked,diagnosticRefs:uniq([...registry.diagnosticRefs,...conflicts.flatMap(c=>c.refs??[]),...rejected.flatMap(d=>Array.isArray(d.original?.refs)?d.original.refs.filter(r=>typeof r==='string'):[])])});
+ raceScopes.add(result);return result;
 }
 
 export function validateRaceEvidence(e,current){if(!raceScopes.has(e)||!registries.has(e.registry)||e.registry.scope.event!==current.event||e.registry.scope.date!==current.date||e.registry.scope.cutoff!==current.cutoff||e.registry.scope.venue!==current.venue||!contextKeys.every(k=>e.registry.scope.context[k]===current.context[k]))throw Error('RACE_EVIDENCE_SCOPE_NOT_ISSUED');return e;}
