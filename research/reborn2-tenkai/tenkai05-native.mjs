@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {directReported,calibrateChronological,feasibleDifferences,reviewJointTiming,createDirectReviewer} from '../../implementation/reborn2-pilot/tenkai05.mjs';
 import {reviewTenkai05Projection} from '../../implementation/reborn2-pilot/normal-tenkai05-bridge.mjs';
-import {auditDetached} from './tenkai02.mjs';
+import {auditDetached} from '../../implementation/reborn2-pilot/tenkai02-fixed.mjs';
 import {field,horse,current,hist,witnesses,registry,inconsistent,dd} from './tenkai02-fixed-operands.mjs';
 // Fixed Test18 data, no new racing fixture. Detached reports are not source authorization.
 const direct=directReported({horse,current,events:registry});
