@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import {difference,envelope,translate,observedContrast,createAbilityDeriver} from './tenkai04.mjs';
+import {auditDetached} from './tenkai02.mjs';
+import {field,horse,current,hist,witnesses,registry,inconsistent,dd,d} from './tenkai02-fixed-operands.mjs';
+// Mathematical scalar identities only; no invented race, observed contrast or racing input.
+assert.deepEqual(difference([10,12],[14,16]),[2,6]);
+assert.deepEqual(difference([14,16],[10,12]),[-6,-2]);
+assert.deepEqual(translate([20,21],[2,6],[-1,1]),[21,28]);
+assert.equal(translate([1,2],[-5,-4],[0,0]),null);
+assert.deepEqual(envelope([[10,11],[15,19]]),[10,19]);
+assert.equal(envelope([]),null);
+assert.equal(difference([1,0],[2,3]),null);
+const incomplete=observedContrast(hist[0],hist[1]);
+assert.equal(incomplete,null);
+const normal=auditDetached({field,horse,current,history:hist,eventRegistry:registry,pairEvidence:witnesses,comparison:d});
+const conflict=auditDetached({field,horse,current,history:hist,eventRegistry:inconsistent,pairEvidence:witnesses,comparison:dd});
+assert(normal.events.every(e=>e.classifiedRows===4&&e.declaredStarterCount===8));
+assert.equal(conflict.indirect.state,'HELD_CONFLICT');
+const refused=createAbilityDeriver(()=>null)(Object.freeze({}),'NONE');
+assert.equal(refused.state,'HELD');
+assert.deepEqual(refused.affirmativeRefs,[]);
+console.log(JSON.stringify({node:process.version,scalar:{delta:difference([10,12],[14,16]),translated:translate([20,21],[2,6],[-1,1]),envelope:envelope([[10,11],[15,19]])},fixedTest18:{observedContrast:incomplete,events:normal.events,conflict:conflict.indirect.state},unissued:refused,assertions:12,actualRaceInvocations:0,positiveTransferInvocations:0,formalGrade:null}));
