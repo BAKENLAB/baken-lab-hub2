@@ -6,7 +6,7 @@ import {calculateReportedEvidence} from './normal-reported-evidence.mjs';
 import {evaluateEyeRules,recalculateEyeClaims} from './normal-eye-rules.mjs';
 import {classifyHistoricalField,recomputeConditionalRoutes} from './normal-eye-response.mjs';
 import {recomputePrimaryAnalysis} from './normal-primary-reanalysis.mjs';
-import {prepareHistoricalRegistry,registryPairInventory} from './normal-global-field.mjs';
+import {prepareHistoricalRegistry,registryPairInventory,collectReportedObservationConflicts} from './normal-global-field.mjs';
 import {scopedInputForNormal,isVerifiedScopedEye} from './normal-eye-scoped.mjs';
 export const VERSION='REBORN2_NORMAL_CANDIDATE_0.2';
 const unique=a=>[...new Set(a)].sort(),finite=Number.isFinite;
@@ -127,7 +127,7 @@ export function analyzeNormalContext(packet,roster,base,{fixture=false,diagnosti
    }):null;
 
  const verifiedRegistry=diagnostic?prepareHistoricalRegistry({current:raceCurrent,events:eventRegistry}):null;
- const raceEvidence=diagnostic?registryPairInventory({registry:verifiedRegistry,current:raceCurrent,field:fieldInput,pairEvidence}):null;
+ const raceEvidence=diagnostic?registryPairInventory({registry:verifiedRegistry,current:raceCurrent,field:fieldInput,pairEvidence,observationConflicts:collectReportedObservationConflicts(packet.roots)}):null;
  const result=base.runners.map(old=>{
   const horse=old.horse,h=roster.find(q=>q.horseId===horse),own=field.find(q=>q.horse===horse),runs=profiles.get(horse)??[];
   const items=new Map(old.items.map(i=>[i.item,{...i,findings:[...i.findings]}]));
