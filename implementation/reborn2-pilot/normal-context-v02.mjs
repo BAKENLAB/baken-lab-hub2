@@ -107,11 +107,11 @@ export function analyzeNormalContext(packet,roster,base,{fixture=false,diagnosti
   const overlap=min*possible.length<=forwardMax*count&&forwardMin*count<=max*possible.length;
   return {state:unknown.length?'HISTORICAL_FIELD_PROFILE_UNVERIFIED':overlap?'REPORTED_ROLE_PROFILE_OVERLAP':'REPORTED_ROLE_PROFILE_NONOVERLAP',range:[min,max],fieldSize:count,unknown,refs:refs(z.refs,options.map(q=>q.refs))};
  }
- const raceCurrent={event:card.eventId,date:card.nativeRaceIdentity.dateJst,cutoff:packet.cutoff,venue:card.nativeRaceIdentity.venueId,context:context(card),refs:refs(card.eventRoot,keys.map(k=>o(card,k)),o(card,'declaredCount'),fieldRefs)};
-  const eventRegistry=diagnostic?hist.map(e=>{const cl=classified(e);return {event:e.eventId,date:e.nativeRaceIdentity.dateJst,declaredCount:v(e,'declaredCount'),starterCount:v(e,'starterCount'),venue:e.nativeRaceIdentity.venueId,context:context(e),count:cl.count,starterBound:cl.starterBound,rankBound:cl.rankBound,refs:close(refs(e.eventRoot,keys.map(k=>o(e,k)),o(e,'declaredCount'),o(e,'starterCount'),e.rows.map(r=>[o(r,'no'),o(r,'status'),o(r,'finish')]))),rows:e.rows.map(r=>{const p=position(e,r);return {horse:r.nativeId,status:v(r,'status'),finish:v(r,'finish'),role:p?.role??null,grid:p?.convention??null,positions:p?.positions??null,refs:close(refs(o(r,'no'),o(r,'status'),o(r,'finish'),p?.refs))};})};}):null;
+ const raceCurrent={event:card.eventId,date:card.nativeRaceIdentity.dateJst,cutoff:packet.cutoff,venue:card.nativeRaceIdentity.venueId,context:context(card),declaredCount:v(card,'declaredCount'),declaredCountRefs:close(refs(o(card,'declaredCount'))),refs:refs(card.eventRoot,keys.map(k=>o(card,k)),o(card,'declaredCount'),card.rows.map(r=>[o(r,'no'),o(r,'status')]))};
+  const eventRegistry=diagnostic?hist.map(e=>{const cl=classified(e);return {event:e.eventId,date:e.nativeRaceIdentity.dateJst,declaredCount:v(e,'declaredCount'),starterCount:v(e,'starterCount'),starterCountRefs:close(refs(o(e,'starterCount'))),venue:e.nativeRaceIdentity.venueId,context:context(e),count:cl.count,starterBound:cl.starterBound,rankBound:cl.rankBound,refs:close(refs(e.eventRoot,keys.map(k=>o(e,k)),o(e,'declaredCount'),o(e,'starterCount'),e.rows.map(r=>[o(r,'no'),o(r,'status'),o(r,'finish')]))),rows:e.rows.map(r=>{const p=position(e,r);return {horse:r.nativeId,status:v(r,'status'),finish:v(r,'finish'),role:p?.role??null,grid:p?.convention??null,positions:p?.positions??null,refs:close(refs(o(r,'no'),o(r,'status'),o(r,'finish'),p?.refs))};})};}):null;
   const eventRefs=(e,hs)=>{const q=eventRegistry?.find(x=>x.event===e.eventId);return q?refs(q.refs,q.rows.filter(r=>hs.includes(r.horse)).map(r=>r.refs)):[];};
 
-   const fieldInput=field.map(q=>({...q,no:v(row(card,q.horse),'no')}));
+   let fieldInput=field.map(q=>({...q,no:v(row(card,q.horse),'no')}));
    // Real historical co-racing pairs only, extracted from the same graph.
    // No target outcomes or new source acquisition. The role profile is a
    // candidate set; a pair witness is not proof of today's actual pace.
@@ -127,7 +127,17 @@ export function analyzeNormalContext(packet,roster,base,{fixture=false,diagnosti
    }):null;
 
  const verifiedRegistry=diagnostic?prepareHistoricalRegistry({current:raceCurrent,events:eventRegistry}):null;
- const raceEvidence=diagnostic?registryPairInventory({registry:verifiedRegistry,current:raceCurrent,field:fieldInput,pairEvidence,observationConflicts:collectReportedObservationConflicts(packet.roots)}):null;
+ const observationConflicts=diagnostic?collectReportedObservationConflicts(packet.roots):[];
+ if(diagnostic){
+  const conflicted=new Set(observationConflicts.map(c=>c.event));
+  // Derived current role candidates only from registered and nonconflicted
+  // historical observations; unknown roles remain possible, not deficient.
+  fieldInput=fieldInput.map(q=>{
+   const observed=verifiedRegistry.events.filter(e=>!conflicted.has(e.event)&&q.events.includes(e.event)).flatMap(e=>e.rows.filter(r=>r.horse===q.horse&&r.status==='FINISHED'&&r.role).map(r=>({event:e.event,role:r.role,convention:r.grid,refs:refs(e.refs,r.refs)})));
+   return {...q,roles:unique(observed.map(r=>r.role)),conventions:unique(observed.map(r=>r.convention)),events:unique(observed.map(r=>r.event)),refs:close(refs(o(row(card,q.horse),'status'),o(row(card,q.horse),'no'),observed.map(r=>r.refs)))};
+  });
+ }
+ const raceEvidence=diagnostic?registryPairInventory({registry:verifiedRegistry,current:raceCurrent,field:fieldInput,pairEvidence,observationConflicts}):null;
  const result=base.runners.map(old=>{
   const horse=old.horse,h=roster.find(q=>q.horseId===horse),own=field.find(q=>q.horse===horse),runs=profiles.get(horse)??[];
   const items=new Map(old.items.map(i=>[i.item,{...i,findings:[...i.findings]}]));
@@ -341,16 +351,18 @@ export function analyzeNormalContext(packet,roster,base,{fixture=false,diagnosti
     return [{event:e.eventId,date:e.nativeRaceIdentity.dateJst,venue:e.nativeRaceIdentity.venueId,context:context(e),contextRefs:refs(e.eventRoot,keys.map(k=>o(e,k))),responseRefs:refs(o(r,'no'),o(r,'status'),o(r,'finish'),o(e,'declaredCount'),o(e,'starterCount'),e.rows.map(q=>o(q,'status')),p?.refs),finish,count,starterBound,status:v(r,'status'),gap,final,sectionRank,positions:p?.positions??null,convention:p?.convention??null,role:p?.role??null,profile,opponents,refs:refs(e.eventRoot,keys.map(k=>o(e,k)),o(e,'declaredCount'),o(r,'no'),o(r,'finish'),o(r,'finishClockLiteral'),o(r,'final600Ms'),winners.map(q=>[o(q,'no'),o(q,'finish'),o(q,'finishClockLiteral')]),e.rows.map(q=>[o(q,'status'),o(q,'no'),o(q,'finish'),o(q,'final600Ms')]),p?.refs,profile?.map(q=>q.refs))}];
    });
    const sourceGroups=ids=>unique(close(ids).map(id=>nodes.get(id)).filter(n=>n.payload.eventId!==card.eventId&&['DIAGNOSTIC_SOURCE_FIELD','DIAGNOSTIC_SCOPED_SOURCE'].includes(n.kind)).flatMap(n=>{if(n.kind==='DIAGNOSTIC_SCOPED_SOURCE')return ['document:'+n.payload.sourceDigest,'event:'+n.payload.eventId];const r=n.payload.root.original,b=r.binding;return b?.sourcePin&&b?.sourceRef&&b?.sourceRow!=null?['document:'+b.sourcePin,'event:'+n.payload.eventId]:[];}));
-   const extra=scopedInputForNormal({packet,horse,history:rows,current,comparisons});
+   const usableEvents=new Set(raceEvidence.registry.events.map(e=>e.event));
+   const eyeRows=rows.filter(z=>usableEvents.has(z.event)).map(z=>({...z,opponents:z.opponents.map(p=>({...p,later:p.later.filter(l=>usableEvents.has(l.event))}))}));
+   const extra=scopedInputForNormal({packet,horse,history:eyeRows,current,comparisons});
    if(eyeEnabled){
-    const rules=evaluateEyeRules({history:rows,current,field:fieldInput,horse,extra});
+    const rules=evaluateEyeRules({history:eyeRows,current,field:raceEvidence.inventory.possible,horse,extra});
     const scopedEmit=(id,type,value,rs,limits,state)=>{
      const item=items.get(id);if(item?.category!=='S')return emit(id,type,value,rs,limits,state);
      assert(isVerifiedScopedEye(extra?.[id]),'SCOPED_EYE_EMISSION_NOT_ADMITTED');
      const direct=refs(rs);assert(direct.length,'SCOPED_EYE_REFS');
      const f={id:sha([VERSION,horse,id,type,value,direct]),item:id,type,value,directRefs:direct,refs:close(direct),limits,state:state??'DERIVED_COMPARISON',formal:false};item.findings.push(f);item.state=f.state;item.reason=null;return f;
     };
-    eyeRuleReview=recalculateEyeClaims({rules,history:rows,current,field:fieldInput,horse,paths,comparisons,sourceGroups,rosterBound,refs,emit:scopedEmit,items,extra});
+    eyeRuleReview=recalculateEyeClaims({rules,history:eyeRows,current,field:raceEvidence.inventory.possible,horse,paths,comparisons,sourceGroups,rosterBound,refs,emit:scopedEmit,items,extra});
     conditionalResponse=eyeRuleReview.response;
    }else conditionalResponse=recomputeConditionalRoutes({field:fieldInput,horse,claims:[],baseline:paths,rosterBound,comparisons,currentHolds:keys.filter(k=>current.context[k]==null).map(k=>'CURRENT_MISSING_'+k)});
    baselineSnapshot={axes:integratedDecision?.axes??axes,winPaths,placePaths,counterPaths,routeItems:['RANK99','RANK100'].map(id=>({id,...items.get(id),findings:[...items.get(id).findings]}))};
@@ -385,7 +397,7 @@ export function analyzeNormalContext(packet,roster,base,{fixture=false,diagnosti
   // both reviewed role modes and no unresolved rival. None is formal.
 
   if(primary&&integratedDecision){integratedDecision.baselineAxes=integratedDecision.axes;integratedDecision.baselineRoutes=integratedDecision.routes;integratedDecision.baselineRelative=integratedDecision.relative;integratedDecision.axes=primary.axes;integratedDecision.routes=primary.routes;integratedDecision.relative=primary.relative;integratedDecision.refs=close(refs(integratedDecision.refs,primary.routes.map(p=>p.refs),primary.axes.map(a=>a.refs)));}
-  return {...old,candidateGrade:primary?'UNASSESSED':grade,decisionReason:primary?'RESEARCH_PRIMARY_RECOMPUTED_STAGE2_NOT_APPROVED':reason,baselineDiagnosticGrade:primary?{grade,reason,formal:false}:null,baselineSnapshot,formalGrade:null,axes:primary?.axes??integratedDecision?.axes??axes,items:[...items.values()],winPaths:primary?.winPaths??winPaths,placePaths:primary?.placePaths??placePaths,counterPaths:primary?.counterPaths??counterPaths,feedback,eyeRuleReview,reportedEvidence,baselineComparisons:primary?comparisons:null,comparisons:primary?primary.relative:comparisons,currentAbility:{synthesis:primary?.synthesis??null,state:primary?.currentAbility??(winPaths.length||placePaths.length?'CONDITIONAL_REPORTED_PERFORMANCE_SUPPORT':'HELD'),applicability:integratedDecision?{state:integratedDecision.routes.some(q=>q.gradeEligible)?'STRICT_PATH_LINKED':'HELD',currentHolds:primary?.holds??integratedDecision.currentHolds,routes:integratedDecision.routes,field:integratedDecision.field,relative:integratedDecision.relative}:null,scope:'NOT_OBSERVED_CURRENT_ABILITY',eyeReanalysis:eyeRuleReview?.returned??[],conditionalResponse,supportedScenarios:unique([...(primary?.winPaths??winPaths),...(primary?.placePaths??placePaths)].map(p=>p.scenario)),unresolvedRivals:unresolved,unknownComparisons,matchedHistory:usable.map(report)},decisionEvidence:{refs:close(refs(fieldRefs,axes.map(a=>a.refs),paths.map(p=>p.refs),integratedDecision?.refs)),integratedDecision,allCompared,allAhead,sameRaceThreeAhead,exactAnchor,unresolved,unknownComparisons,winPeerSupport,placePeerSupport,peerSupport:peerSupports,peerCounter:peerCounters,eyeEnabled,formal:false}};
+  return {...old,candidateGrade:primary?'UNASSESSED':grade,decisionReason:primary?'RESEARCH_PRIMARY_RECOMPUTED_STAGE2_NOT_APPROVED':reason,baselineDiagnosticGrade:primary?{grade,reason,formal:false}:null,baselineSnapshot,baselineRANK36:primary?.priorRANK36??null,sabcResearchHandoff:primary?.dependencyReview??null,formalGrade:null,axes:primary?.axes??integratedDecision?.axes??axes,items:[...items.values()],winPaths:primary?.winPaths??winPaths,placePaths:primary?.placePaths??placePaths,counterPaths:primary?.counterPaths??counterPaths,feedback,eyeRuleReview,reportedEvidence,baselineComparisons:primary?comparisons:null,comparisons:primary?primary.relative:comparisons,currentAbility:{synthesis:primary?.synthesis??null,state:primary?.currentAbility??(winPaths.length||placePaths.length?'CONDITIONAL_REPORTED_PERFORMANCE_SUPPORT':'HELD'),applicability:integratedDecision?{state:integratedDecision.routes.some(q=>q.gradeEligible)?'STRICT_PATH_LINKED':'HELD',currentHolds:primary?.holds??integratedDecision.currentHolds,routes:integratedDecision.routes,field:integratedDecision.field,relative:integratedDecision.relative}:null,scope:'NOT_OBSERVED_CURRENT_ABILITY',eyeReanalysis:eyeRuleReview?.returned??[],conditionalResponse,supportedScenarios:unique([...(primary?.winPaths??winPaths),...(primary?.placePaths??placePaths)].map(p=>p.scenario)),unresolvedRivals:unresolved,unknownComparisons,matchedHistory:usable.map(report)},decisionEvidence:{refs:close(refs(fieldRefs,axes.map(a=>a.refs),paths.map(p=>p.refs),integratedDecision?.refs)),integratedDecision,allCompared,allAhead,sameRaceThreeAhead,exactAnchor,unresolved,unknownComparisons,winPeerSupport,placePeerSupport,peerSupport:peerSupports,peerCounter:peerCounters,eyeEnabled,formal:false}};
  });
  return {...base,schema:VERSION,field:{...base.field,rosterBound,roleOptions:field,forwardCandidateRange:[forwardMin,forwardMax],actualRolePossibilityRange,unresolved,reviewedRoleScenarios:scenarios,scenarioCoverage:'TWO_CONDITIONAL_SUBJECT_MODES_NOT_EXHAUSTIVE'},runners:result,eyeEnabled,formal:false};
 }
