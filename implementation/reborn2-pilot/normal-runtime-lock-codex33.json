@@ -305,6 +305,95 @@
       "gitBlob": "b78a67991ebaa42c5045e02dec8c56043327de9e",
       "sha256": "b39e79d1c7157c8f0d3854efda9637cff41b3846b0f4c9b92ec338c953f98a83",
       "imports": []
+    },
+    {
+      "path": "implementation/reborn2-pilot/sabc02-fixed.mjs",
+      "gitBlob": "9cee378ed829033230a20f7bed71006d5c1c2461",
+      "sha256": "e1bc7c178551545dc088c7a01db4bab432b945e9a8ebfd1b50b21af644323f1f",
+      "imports": [
+        "node:util"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/normal-condition-transfer.mjs",
+      "gitBlob": "a29abd5093cf69da283eab544ac4d48c4f7187b7",
+      "sha256": "23327a0eed2dc7cc7dfd0f8b57af7741c97b3d01ed7d56f32f16de785a122d7e",
+      "imports": [
+        "./tenkai03-fixed.mjs",
+        "./tenkai04-fixed.mjs",
+        "./normal-global-field.mjs"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/normal-whole-field-output.mjs",
+      "gitBlob": "122de5149107f80ad701e0ee956f7ceb1dcb26de",
+      "sha256": "75668e5dd438d4a6572cc90afdbe13562ae21d3f47897d321ebc43d232c72519",
+      "imports": [
+        "./sabc02-fixed.mjs",
+        "./normal-global-field.mjs"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-work47/patch-fragments.json",
+      "gitBlob": "0cc73a807bec2c7b445ba83292eae925a445c640",
+      "sha256": "dcd73b6b0cea65ede1ee6696535c343cf0f94314e6faab474a529219c1c8659b",
+      "imports": []
+    },
+    {
+      "path": "implementation/reborn2-work47/support/source-types.mjs",
+      "gitBlob": "c8939999c8a57c7e18bcd5e59a4018a267c47e0b",
+      "sha256": "7210cc50bc2405cc21a9c257fb20c7f3f513ba19b61f2f45545c70775bd2a927",
+      "imports": [
+        "node:assert/strict",
+        "./consumer/normal-value-contract.mjs"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-work47/support/source-ledger.mjs",
+      "gitBlob": "5a6e1fea5a84a021fbc5c6aa0db9b952c57b6d20",
+      "sha256": "4a96a49c2eafc7fffc2dc77d779d9a7f5bc6a0d792acb1bbbf349d35c2493bd8",
+      "imports": [
+        "node:assert/strict",
+        "node:crypto",
+        "./consumer/work33-graph-guard.mjs",
+        "./consumer/exact-time.mjs",
+        "./relation-boundary.mjs",
+        "./source-types.mjs"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-work47/support/relation-boundary.mjs",
+      "gitBlob": "1d210234dbfea28eb26a1d5375ee1f9cae9094cd",
+      "sha256": "f63e6cf9bd81426a0b50192592ffa90cd8e7a44e84ab915462a5fb263ff54ea9",
+      "imports": [
+        "node:assert/strict",
+        "node:crypto",
+        "./consumer/exact-time.mjs",
+        "./consumer/work33-graph-guard.mjs"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-work47/support/consumer/normal-value-contract.mjs",
+      "gitBlob": "a9b0b3b718078d8b506812bc7daa0035938ac082",
+      "sha256": "3a2f0e046da4a0a6b24df55612c5e7b861a272ce09788c1cfb281d9ad6ef1781",
+      "imports": []
+    },
+    {
+      "path": "implementation/reborn2-work47/support/consumer/work33-graph-guard.mjs",
+      "gitBlob": "847381fcd754cedf839b398879523fe474aa38a8",
+      "sha256": "45393ee5e0af08bd65e3745191fea6b881aee1d67978b7d5b37639fc7cd5c138",
+      "imports": [
+        "node:assert/strict",
+        "node:crypto",
+        "./normal-value-contract.mjs",
+        "./exact-time.mjs"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-work47/support/consumer/exact-time.mjs",
+      "gitBlob": "199be40f602f41c063fb2a352be06a76fda22c2a",
+      "sha256": "0626fe50ff8e397494ed0ac68a0fab33a7b3ca0d41fc9e871f91e4c8572e1cc9",
+      "imports": []
     }
   ],
   "builtins": [
