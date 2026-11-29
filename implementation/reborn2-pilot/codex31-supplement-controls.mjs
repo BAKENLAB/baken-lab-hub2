@@ -170,7 +170,7 @@ console.log('CODEX31_SHARED_REGISTRY_PRIMARY '+JSON.stringify({allSubjects:4,imm
 
 // Supplemental same-ID conflict regression, mechanically alter the already
 // fixed registry operand while keeping the original pair/history intact.
-const changed=records.map(e=>e.event==='A'?{...e,rows:e.rows.map(r=>({...r,finish:r.horse===horse?2:r.horse==='L'?1:r.finish}))}:e);
+const changed=records.map(e=>e.event==='A'?{...e,rows:e.rows.map(r=>({...r,finish:r.horse===horse?2:r.horse==='L'?3:r.horse==='R'?1:r.finish}))}:e);
 const conflictingRegistry=makeRegistry(changed);
 assert.equal(conflictingRegistry.events.length,2);
 const quarantine=registryPairInventory({registry:conflictingRegistry,current:newCurrent,field:newField,pairEvidence:newPairs});
@@ -179,7 +179,9 @@ assert(quarantine.originalRegistry.events.some(e=>e.event==='A'&&e.rows.find(r=>
 assert(quarantine.conflicts.some(c=>c.pairAlternative.runners.some(r=>r.horse===horse&&r.finish===1)));
 assert(!quarantine.registry.events.some(e=>e.event==='A'));
 assert(!quarantine.inventory.canonicalWitnesses.some(w=>w.event==='A'));
-const conflictComparison={...d,ownFinish:2,peerA:1,order:'NEUTRAL'};
+const conflictComparison={...d,ownFinish:2,peerA:3,order:'SUPPORT'};
+assert.equal(check(conflictComparison,conflictingRegistry,hst.map(z=>z.event==='A'?{...z,finish:2}:z)).order,'SUPPORT');
+assert.equal(check(conflictComparison,conflictingRegistry,hst).state,'HELD');
 const contested=issuedPrimary(horse,quarantine,hst,conflictComparison);
 assert.equal(contested.out.winPaths.length,0);assert.equal(contested.out.placePaths.length,0);
 assert.equal(contested.out.routes.find(p=>p.scenario==='ORDINAL_OTHER').relative.find(r=>r.rival==='R').state,'HELD');
