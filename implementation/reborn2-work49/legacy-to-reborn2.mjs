@@ -29,7 +29,7 @@ export function adaptLegacyFacts(input){
  const shell={schema:'REBORN2_STAGE1_STORED_FACT_SUPPLY_1',scope:'PRIVATE_PARTIAL_CANDIDATE_NOT_NATIVE',target,roster,history:[],archive:[],local:{peers:[],laps:[]},cancelled:[],conflicts:[],held:[],formalAdmission:false,publicationAllowed:false,persistenceAllowed:false,current:{schema:'STAGE1_CURRENT_CONTEXT_CANDIDATE_1',byHorse:roster.map(h=>({no:h.no,horseId:h.horseId,facts:{}})),held:[],formal:false},reference:{schema:'STAGE1_REFERENCE_CANDIDATE_1',rows:[],relations:[],classAudit:[],archiveAudit:null,formal:false},sourceContextSupplement:{schema:'WORK30_SCOPED_REFERENCE_1',references:[],byHorse:roster.map(h=>({no:h.no,horseId:h.horseId,referenceIds:[]})),formal:false},individualSupplement:supplementary(),work32IndividualSupplement:supplementary(),work33IndividualSupplement:{...supplementary(),heldEvents:[]}};
  // Identity/target boundary is structural. Never invent a roster or count.
  projectWork33(seal(shell));
- const held=[], checks=[], conflictKeys=new Set(), conflictValues=new Map(), accepted=[];
+ const held=[], conflictKeys=new Set(), conflictValues=new Map(), accepted=[];
  const hold=(path,reason)=>held.push({path,reason});
  const validate=(path,mutate)=>{try{const b=clone(shell);mutate(b);projectWork33(seal(b));return true;}catch{hold(path,'FIXED_CODEX34_VALIDATION_HELD');return false;}};
  const rowKey=h=>[h.event,h.horseId,h.pastNo].join('|');
@@ -98,6 +98,7 @@ export function adaptLegacyFacts(input){
  for(const [key,group] of candidates){
   const statuses=new Set(group.map(g=>g.base.status).filter(s=>s!=='UNKNOWN'));
   if(statuses.size>1){for(const g of group){g.blocked=true;hold(g.path,'STATUS_CONFLICT');}continue;}
+  const known=[...statuses][0];if(['CANCELLED','EXCLUDED','DID_NOT_FINISH','DISQUALIFIED'].includes(known)){for(const g of group)if(g.base.status!==known){g.blocked=true;hold(g.path,'NONPERFORMANCE_STATUS_ELSEWHERE');}}
   const combined={};for(const g of group)for(const k of ['positions','ordinalUnlabeled'])if(g.base.facts[k])combined[k]=g.base.facts[k].value;
   if(combined.positions&&combined.ordinalUnlabeled&&!same(combined.positions,combined.ordinalUnlabeled))for(const k of ['positions','labels','ordinalUnlabeled'])conflictKeys.add(key+'|'+k);
  }
@@ -123,5 +124,6 @@ export function adaptLegacyFacts(input){
  for(const [kind,source] of [['peers',input.local?.peers],['laps',input.local?.laps]])for(const [i,z] of arr(source).entries()){if(validate('local.'+kind+'.'+i,b=>{b.local[kind]=[z];}))shell.local[kind].push(clone(z));}
  // Never expose scores, odds, picks, target results or arbitrary raw payloads.
  const supply=seal(shell),projection=projectWork33(supply);
- return {schema:'WORK49_LEGACY_TO_REBORN2_CANDIDATE_1',supply,projection,held,summary:{roster:roster.length,history:supply.history.length,cancelled:supply.cancelled.length,archive:supply.archive.length,projectedFacts:projection.sourceLinks.length,holds:held.length},formalAdmission:false,analysisAllowed:false,persistenceAllowed:false,publicationAllowed:false};
+ const mappedFacts=projection.history.reduce((n,h)=>n+Object.keys(h.facts).length,0)+projection.archive.reduce((n,a)=>n+Object.keys(a.context).length+a.rows.reduce((m,r)=>m+Object.keys(r.facts).length,0),0)+projection.current.byHorse.reduce((n,h)=>n+Object.keys(h.facts).length,0);
+ return {schema:'WORK49_LEGACY_TO_REBORN2_CANDIDATE_1',supply,projection,held,summary:{roster:roster.length,history:supply.history.length,cancelled:supply.cancelled.length,archive:supply.archive.length,validatedFactLinks:projection.sourceLinks.length,mappedFacts,holds:held.length},formalAdmission:false,analysisAllowed:false,persistenceAllowed:false,publicationAllowed:false};
 }
