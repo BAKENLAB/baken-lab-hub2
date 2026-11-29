@@ -272,7 +272,7 @@ export function registryPairInventory({registry,current,field,pairEvidence,obser
   if(alternatives.length>1)conflicts.push({event,reason:'DUPLICATE_REGISTRY_EVENT_ALTERNATIVES',alternatives,refs:uniq(alternatives.flatMap(e=>Array.isArray(e?.refs)?e.refs.filter(r=>typeof r==='string'):[]))});
  }
  const blocked=uniq(conflicts.map(c=>c.event).filter(e=>typeof e==='string'));
- const usable=prepareHistoricalRegistry({current,events:es.filter(e=>!blocked.includes(e.event))});
+ const usable=blocked.length?prepareHistoricalRegistry({current,events:es.filter(e=>!blocked.includes(e.event))}):registry;
  const inventory=prepareFieldInventory({field,pairEvidence:Array.isArray(pairEvidence)?valid.filter(w=>!blocked.includes(w.event)):pairEvidence});
  const result=freezeDeep({inventory,registry:usable,originalRegistry:registry,rejected,conflicts,blockedEvents:blocked,diagnosticRefs:uniq([...registry.diagnosticRefs,...conflicts.flatMap(c=>c.refs??[]),...rejected.flatMap(d=>Array.isArray(d.original?.refs)?d.original.refs.filter(r=>typeof r==='string'):[])])});
  raceScopes.add(result);return result;
