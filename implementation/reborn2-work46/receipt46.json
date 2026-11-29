@@ -1,0 +1,26 @@
+{
+  "schema": "WORK46_CODE_ONLY_1",
+  "checks": [
+    "three_proposed_types_available_without_fixed_guard_change",
+    "count_exact_lexical_conversion",
+    "semantic_mismatch_not_remapped",
+    "class_literal_issuer_retained",
+    "count_not_fraction_exponent_or_unit_guess",
+    "counts_never_inferred",
+    "count_partition_only_when_independent_values_supplied",
+    "physical_and_ranked_finisher_distinct",
+    "generic_utf8_span_literal_binding",
+    "generic_conflicting_sources_kept",
+    "wrong_scope_refused",
+    "forged_ledger_refused",
+    "held_schema_not_normal_input",
+    "fixed_release_closed"
+  ],
+  "passed": 14,
+  "actualOriginals": 0,
+  "actualLedgerEvents": 0,
+  "actualRelations": 0,
+  "actualRaceInvocations": 0,
+  "formalAdmission": false,
+  "sourceRights": false
+}
