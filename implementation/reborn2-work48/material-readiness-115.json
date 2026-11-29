@@ -1,0 +1,2810 @@
+{
+  "schema": "WORK48_STATIC_MATERIAL_READINESS_1",
+  "scope": "RESEARCH_STATIC_AUDIT_NOT_SOURCE_ADMISSION",
+  "base": "50a9d32de3574bd1b5c4db1598a32f4eb679b64e",
+  "fixedV48": "f565e88af3404c84328a6cd035d2f21df3ea49dc",
+  "mapBlob": "4a98a25b8ac6772ee78480a65d4aca22de4b1a20",
+  "work47": "cfa852c16147d6bde78cdaab2f7d2c7093dd27b1",
+  "tenkai06": "ebb48b3eeaa7a3fe3567b1c8e3b21758ea53b7ac",
+  "logBlob": "3769067e703b56b500c4a5b5074e563ca646dd49",
+  "actualSourceReads": 0,
+  "formalAdmission": false,
+  "counts": {
+    "slots": 115,
+    "rank": 100,
+    "eye": 15,
+    "reportedExplicitLink": 9,
+    "actualVerifiedSourceCoverage": 0,
+    "unverified": 115,
+    "category": {
+      "F": 11,
+      "C": 69,
+      "S": 26,
+      "M": 9
+    }
+  },
+  "observedControl": {
+    "sourceReads": 0,
+    "conditionState": "HELD",
+    "abilityState": "HELD",
+    "unknownDimensions": [
+      "classRuleId",
+      "courseVersion",
+      "firstCornerM",
+      "straightM",
+      "geometryId",
+      "gate",
+      "weightG",
+      "competition"
+    ],
+    "historicalSourceBound": false,
+    "currentTransfer": "HELD"
+  },
+  "rows": [
+    {
+      "item": "RANK01",
+      "name": "基礎競走能力",
+      "group": "history_compare",
+      "category": "C",
+      "material": "近走着順・時計・着差・上がり・相手・条件",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "相手水準と今回発揮は別",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK02",
+      "name": "近走成績・着順",
+      "group": "history",
+      "category": "F",
+      "material": "公式着順・出走分類・競走日",
+      "originalMapSources": [
+        "JRA:jra_live_runners.past_runs",
+        "JRA:jra_lab_runs+jra_lab_races via strict stable ID",
+        "LOCAL:verified identity-bound history+private preclaim evidence"
+      ],
+      "limitations": "取消・中止・同着の分類",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK03",
+      "name": "勝ち馬との着差",
+      "group": "history",
+      "category": "F",
+      "material": "勝馬・本人の公式着差または同単位走破時計",
+      "originalMapSources": [
+        "JRA:jra_live_runners.past_runs",
+        "JRA:jra_lab_runs+jra_lab_races via strict stable ID",
+        "LOCAL:verified identity-bound history+private preclaim evidence"
+      ],
+      "limitations": "着差文字を秒へ推定しない",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK04",
+      "name": "後続馬との着差",
+      "group": "peer",
+      "category": "C",
+      "material": "同競走全頭着順・時計・着差",
+      "originalMapSources": [
+        "JRA:full_runner archive with official race identity",
+        "LOCAL:preclaim opponentFollowups where bound"
+      ],
+      "limitations": "公式着差の基準馬を確認",
+      "minimumReviewCategories": [
+        "identity",
+        "fullHistoricalRows",
+        "independentStarterCount",
+        "classificationRules",
+        "asOfPublication"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK05",
+      "name": "走破時計",
+      "group": "history",
+      "category": "F",
+      "material": "走破時計・単位・距離",
+      "originalMapSources": [
+        "JRA:jra_live_runners.past_runs",
+        "JRA:jra_lab_runs+jra_lab_races via strict stable ID",
+        "LOCAL:verified identity-bound history+private preclaim evidence"
+      ],
+      "limitations": "時計形式未確定なら保留",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK06",
+      "name": "上がりタイム",
+      "group": "history",
+      "category": "F",
+      "material": "個馬上がり3F・単位",
+      "originalMapSources": [
+        "JRA:jra_live_runners.past_runs",
+        "JRA:jra_lab_runs+jra_lab_races via strict stable ID",
+        "LOCAL:verified identity-bound history+private preclaim evidence"
+      ],
+      "limitations": "途中地点時計ではない",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK07",
+      "name": "瞬発力",
+      "group": "split_or_context",
+      "category": "M",
+      "material": "上がり3F・通過順",
+      "originalMapSources": [
+        "history",
+        "race-level laps",
+        "individual crossing clock not confirmed"
+      ],
+      "limitations": "瞬間加速度・瞬発力は実測なしに確定不可",
+      "minimumReviewCategories": [
+        "identity",
+        "individualMeasurement",
+        "measurementPrecision",
+        "physicalCheckpoint",
+        "clockOrigin",
+        "workloadApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK08",
+      "name": "持続力",
+      "group": "split_or_context",
+      "category": "C",
+      "material": "距離・通過順・時計・上がり・レースラップ",
+      "originalMapSources": [
+        "history",
+        "race-level laps",
+        "individual crossing clock not confirmed"
+      ],
+      "limitations": "物理的持続力と区別",
+      "minimumReviewCategories": [
+        "identity",
+        "individualMeasurement",
+        "measurementPrecision",
+        "physicalCheckpoint",
+        "clockOrigin",
+        "workloadApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK09",
+      "name": "スタートの安定性",
+      "group": "split_or_context",
+      "category": "M",
+      "material": "出遅れ公式記録・初角通過順",
+      "originalMapSources": [
+        "history",
+        "race-level laps",
+        "individual crossing clock not confirmed"
+      ],
+      "limitations": "発馬反応時間を初角から推定しない",
+      "minimumReviewCategories": [
+        "identity",
+        "individualMeasurement",
+        "measurementPrecision",
+        "physicalCheckpoint",
+        "clockOrigin",
+        "workloadApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK10",
+      "name": "二の脚・加速力",
+      "group": "split_or_context",
+      "category": "M",
+      "material": "初角位置・序盤レースラップ",
+      "originalMapSources": [
+        "history",
+        "race-level laps",
+        "individual crossing clock not confirmed"
+      ],
+      "limitations": "個馬加速度を確定不可",
+      "minimumReviewCategories": [
+        "identity",
+        "individualMeasurement",
+        "measurementPrecision",
+        "physicalCheckpoint",
+        "clockOrigin",
+        "workloadApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK11",
+      "name": "距離別の消耗傾向",
+      "group": "split_or_context",
+      "category": "C",
+      "material": "距離・着差・時計・通過順・上がり",
+      "originalMapSources": [
+        "history",
+        "race-level laps",
+        "individual crossing clock not confirmed"
+      ],
+      "limitations": "消耗の原因・生理負荷は未確定",
+      "minimumReviewCategories": [
+        "identity",
+        "individualMeasurement",
+        "measurementPrecision",
+        "physicalCheckpoint",
+        "clockOrigin",
+        "workloadApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK12",
+      "name": "勝ち切る能力",
+      "group": "history_compare",
+      "category": "C",
+      "material": "複数過去走・着順・着差・相手",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "今回勝率と同一視しない",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK13",
+      "name": "成績の安定性",
+      "group": "history_compare",
+      "category": "C",
+      "material": "複数過去走・着順・着差・条件",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "少数標本と取消を区別",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK14",
+      "name": "成長・衰え",
+      "group": "history_compare",
+      "category": "C",
+      "material": "年月日・年齢・条件・着差・上がり",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "成長・衰えの原因は断定しない",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK15",
+      "name": "潜在能力",
+      "group": "split_or_context",
+      "category": "C",
+      "material": "複数過去走・条件・不利記録・相手",
+      "originalMapSources": [
+        "history",
+        "race-level laps",
+        "individual crossing clock not confirmed"
+      ],
+      "limitations": "潜在能力の直接測定ではない",
+      "minimumReviewCategories": [
+        "identity",
+        "individualMeasurement",
+        "measurementPrecision",
+        "physicalCheckpoint",
+        "clockOrigin",
+        "workloadApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK16",
+      "name": "公式レーティング",
+      "group": "rating",
+      "category": "S",
+      "material": "公表日付き公式レーティング",
+      "originalMapSources": [
+        "official dated ratings"
+      ],
+      "limitations": "未公表馬は欠損",
+      "minimumReviewCategories": [
+        "officialRating",
+        "identity",
+        "effectiveVersion",
+        "asOfPublication"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK17",
+      "name": "各コーナーの通過順位",
+      "group": "history",
+      "category": "F",
+      "material": "公式コーナー順・地点名・馬番",
+      "originalMapSources": [
+        "JRA:jra_live_runners.past_runs",
+        "JRA:jra_lab_runs+jra_lab_races via strict stable ID",
+        "LOCAL:verified identity-bound history+private preclaim evidence"
+      ],
+      "limitations": "距離別順位へ変換しない",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK18",
+      "name": "道中の位置取り変化",
+      "group": "history_compare",
+      "category": "C",
+      "material": "複数コーナー順位・同競走頭数",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "距離・速度差を推定しない",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK19",
+      "name": "実ラップ・ペース",
+      "group": "history",
+      "category": "F",
+      "material": "公式レースラップ・距離・区間境界・単位",
+      "originalMapSources": [
+        "JRA:jra_live_runners.past_runs",
+        "JRA:jra_lab_runs+jra_lab_races via strict stable ID",
+        "LOCAL:verified identity-bound history+private preclaim evidence"
+      ],
+      "limitations": "個馬ラップではない",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK20",
+      "name": "過去走の展開有利・不利",
+      "group": "split_or_context",
+      "category": "C",
+      "material": "レースラップ・全頭通過順・結果・馬場",
+      "originalMapSources": [
+        "history",
+        "race-level laps",
+        "individual crossing clock not confirmed"
+      ],
+      "limitations": "因果的有利不利は保留",
+      "minimumReviewCategories": [
+        "identity",
+        "individualMeasurement",
+        "measurementPrecision",
+        "physicalCheckpoint",
+        "clockOrigin",
+        "workloadApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK21",
+      "name": "道中での後退からの巻き返し",
+      "group": "history_compare",
+      "category": "C",
+      "material": "時系列コーナー順位・着順・上がり",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "物理的逆転量は不可",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK22",
+      "name": "コーナーでの進出",
+      "group": "history_compare",
+      "category": "C",
+      "material": "地点別通過順・同競走頭数",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "実距離の進出量とは別",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK23",
+      "name": "先行争いによる消耗",
+      "group": "split_or_context",
+      "category": "M",
+      "material": "先行馬配置・序盤ラップ・終盤結果",
+      "originalMapSources": [
+        "history",
+        "race-level laps",
+        "individual crossing clock not confirmed"
+      ],
+      "limitations": "個馬負荷・消耗量は測定なしに不可",
+      "minimumReviewCategories": [
+        "identity",
+        "individualMeasurement",
+        "measurementPrecision",
+        "physicalCheckpoint",
+        "clockOrigin",
+        "workloadApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK24",
+      "name": "終盤の失速原因",
+      "group": "split_or_context",
+      "category": "M",
+      "material": "終盤着順変化・上がり・ラップ・不利記録",
+      "originalMapSources": [
+        "history",
+        "race-level laps",
+        "individual crossing clock not confirmed"
+      ],
+      "limitations": "原因・余力の断定不可",
+      "minimumReviewCategories": [
+        "identity",
+        "individualMeasurement",
+        "measurementPrecision",
+        "physicalCheckpoint",
+        "clockOrigin",
+        "workloadApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK25",
+      "name": "差し損ね・脚の余力",
+      "group": "split_or_context",
+      "category": "C",
+      "material": "全出走分類・個馬上がり・着順",
+      "originalMapSources": [
+        "history",
+        "race-level laps",
+        "individual crossing clock not confirmed"
+      ],
+      "limitations": "余力の直接測定ではない",
+      "minimumReviewCategories": [
+        "identity",
+        "individualMeasurement",
+        "measurementPrecision",
+        "physicalCheckpoint",
+        "clockOrigin",
+        "workloadApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK26",
+      "name": "出遅れ・進路などの不利",
+      "group": "incident",
+      "category": "S",
+      "material": "裁決・競走中の出来事・馬ID",
+      "originalMapSources": [
+        "official steward evidence"
+      ],
+      "limitations": "記録なしを不利なしとしない",
+      "minimumReviewCategories": [
+        "officialIncidentRecord",
+        "identity",
+        "asOfPublication"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK27",
+      "name": "不利を克服した好走",
+      "group": "incident",
+      "category": "S",
+      "material": "裁決と同一走成績・相手",
+      "originalMapSources": [
+        "official steward evidence"
+      ],
+      "limitations": "不利克服の因果量は不可",
+      "minimumReviewCategories": [
+        "officialIncidentRecord",
+        "identity",
+        "asOfPublication"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK28",
+      "name": "僅差の凡走",
+      "group": "history",
+      "category": "C",
+      "material": "着差原文・着順・相手",
+      "originalMapSources": [
+        "JRA:jra_live_runners.past_runs",
+        "JRA:jra_lab_runs+jra_lab_races via strict stable ID",
+        "LOCAL:verified identity-bound history+private preclaim evidence"
+      ],
+      "limitations": "着差の尺度を揃える",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK29",
+      "name": "負けて強し",
+      "group": "incident",
+      "category": "C",
+      "material": "相手・着差・時計・位置・不利記録",
+      "originalMapSources": [
+        "official steward evidence"
+      ],
+      "limitations": "物理的負荷・原因は保留",
+      "minimumReviewCategories": [
+        "officialIncidentRecord",
+        "identity",
+        "asOfPublication"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK30",
+      "name": "勝利内容の価値",
+      "group": "peer",
+      "category": "C",
+      "material": "勝利時の全頭成績・相手後続実績",
+      "originalMapSources": [
+        "JRA:full_runner archive with official race identity",
+        "LOCAL:preclaim opponentFollowups where bound"
+      ],
+      "limitations": "クラス名だけで強さ確定不可",
+      "minimumReviewCategories": [
+        "identity",
+        "fullHistoricalRows",
+        "independentStarterCount",
+        "classificationRules",
+        "asOfPublication"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK31",
+      "name": "特殊条件による凡走",
+      "group": "incident",
+      "category": "S",
+      "material": "公式不利・馬場・距離・競走条件",
+      "originalMapSources": [
+        "official steward evidence"
+      ],
+      "limitations": "凡走原因の断定不可",
+      "minimumReviewCategories": [
+        "officialIncidentRecord",
+        "identity",
+        "asOfPublication"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK32",
+      "name": "前走からの内容改善",
+      "group": "history_compare",
+      "category": "C",
+      "material": "近走の同条件・着差・時計・上がり",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "条件差の混同を避ける",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK33",
+      "name": "過去走のクラス水準",
+      "group": "class_rules",
+      "category": "S",
+      "material": "有効日付きクラス規則・全頭成績",
+      "originalMapSources": [
+        "effective official class rules"
+      ],
+      "limitations": "異制度同等性は別",
+      "minimumReviewCategories": [
+        "issuerClassRule",
+        "effectiveVersion",
+        "asOfPublication",
+        "fullHistoricalRows"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK34",
+      "name": "過去の対戦相手の能力",
+      "group": "peer",
+      "category": "C",
+      "material": "対戦相手固有ID・過去成績",
+      "originalMapSources": [
+        "JRA:full_runner archive with official race identity",
+        "LOCAL:preclaim opponentFollowups where bound"
+      ],
+      "limitations": "独立強度指標とは別",
+      "minimumReviewCategories": [
+        "identity",
+        "fullHistoricalRows",
+        "independentStarterCount",
+        "classificationRules",
+        "asOfPublication"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK35",
+      "name": "今回の出走馬同士の直接対戦",
+      "group": "peer",
+      "category": "F",
+      "material": "同一競走・両馬固有ID・着順・上がり",
+      "originalMapSources": [
+        "JRA:full_runner archive with official race identity",
+        "LOCAL:preclaim opponentFollowups where bound"
+      ],
+      "limitations": "今回順位の確定ではない",
+      "minimumReviewCategories": [
+        "identity",
+        "fullHistoricalRows",
+        "independentStarterCount",
+        "classificationRules",
+        "asOfPublication"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK36",
+      "name": "共通対戦馬による間接比較",
+      "group": "peer",
+      "category": "C",
+      "material": "共通対戦馬固有ID・競走条件・時系列",
+      "originalMapSources": [
+        "JRA:full_runner archive with official race identity",
+        "LOCAL:preclaim opponentFollowups where bound"
+      ],
+      "limitations": "推移律で順位確定しない",
+      "minimumReviewCategories": [
+        "identity",
+        "fullHistoricalRows",
+        "independentStarterCount",
+        "classificationRules",
+        "asOfPublication"
+      ],
+      "codex33ReportedExplicitLink": true,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK37",
+      "name": "過去の対戦相手の後続実績",
+      "group": "peer",
+      "category": "C",
+      "material": "相手固有ID・後続走・基準時点",
+      "originalMapSources": [
+        "JRA:full_runner archive with official race identity",
+        "LOCAL:preclaim opponentFollowups where bound"
+      ],
+      "limitations": "対象発走後を除外",
+      "minimumReviewCategories": [
+        "identity",
+        "fullHistoricalRows",
+        "independentStarterCount",
+        "classificationRules",
+        "asOfPublication"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK38",
+      "name": "対戦相手の公式レーティング",
+      "group": "rating",
+      "category": "S",
+      "material": "相手の公表レーティング・有効日",
+      "originalMapSources": [
+        "official dated ratings"
+      ],
+      "limitations": "欠損馬補完しない",
+      "minimumReviewCategories": [
+        "officialRating",
+        "identity",
+        "effectiveVersion",
+        "asOfPublication"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK39",
+      "name": "昇級・降級",
+      "group": "class_rules",
+      "category": "S",
+      "material": "有効クラス規則・過去今回所属",
+      "originalMapSources": [
+        "effective official class rules"
+      ],
+      "limitations": "制度変更時は保留",
+      "minimumReviewCategories": [
+        "issuerClassRule",
+        "effectiveVersion",
+        "asOfPublication",
+        "fullHistoricalRows"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK40",
+      "name": "今回の相手強化・弱化",
+      "group": "class_rules",
+      "category": "C",
+      "material": "今回全頭と過去相手の成績・クラス",
+      "originalMapSources": [
+        "effective official class rules"
+      ],
+      "limitations": "クラス名のみで断定不可",
+      "minimumReviewCategories": [
+        "issuerClassRule",
+        "effectiveVersion",
+        "asOfPublication",
+        "fullHistoricalRows"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK41",
+      "name": "上位クラスでの通用可能性",
+      "group": "class_rules",
+      "category": "C",
+      "material": "上位クラスでの直接/間接実績",
+      "originalMapSources": [
+        "effective official class rules"
+      ],
+      "limitations": "初挑戦は未確認",
+      "minimumReviewCategories": [
+        "issuerClassRule",
+        "effectiveVersion",
+        "asOfPublication",
+        "fullHistoricalRows"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK42",
+      "name": "中央・地方転入による水準変化",
+      "group": "class_rules",
+      "category": "S",
+      "material": "転入履歴・中央地方クラス規則・実績",
+      "originalMapSources": [
+        "effective official class rules"
+      ],
+      "limitations": "単一換算式で比較不可",
+      "minimumReviewCategories": [
+        "issuerClassRule",
+        "effectiveVersion",
+        "asOfPublication",
+        "fullHistoricalRows"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK43",
+      "name": "距離適性",
+      "group": "history_compare",
+      "category": "C",
+      "material": "距離別成績・着差・上がり",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "距離一致だけでは適性確定不可",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK44",
+      "name": "距離延長・短縮への適性",
+      "group": "history_compare",
+      "category": "C",
+      "material": "距離変化・条件・成績",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "交絡と初条件を保持",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK45",
+      "name": "競馬場適性",
+      "group": "history_compare",
+      "category": "C",
+      "material": "競馬場ID・成績・条件",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "コース形状同等ではない",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK46",
+      "name": "コース間相関",
+      "group": "course",
+      "category": "S",
+      "material": "公式コース形状・条件別成績・有効日",
+      "originalMapSources": [
+        "effective course geometry"
+      ],
+      "limitations": "旧人気オッズ混入相関を使わない",
+      "minimumReviewCategories": [
+        "courseVariant",
+        "geometryVersion",
+        "physicalCheckpoint",
+        "asOfPublication"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK47",
+      "name": "芝・ダート適性",
+      "group": "history_compare",
+      "category": "C",
+      "material": "芝ダート別成績・条件",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "未経験は保留",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK48",
+      "name": "馬場状態別適性",
+      "group": "history_compare",
+      "category": "C",
+      "material": "馬場状態・条件別成績",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "異場の同表記を同一物理状態としない",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK49",
+      "name": "左回り・右回り適性",
+      "group": "history_compare",
+      "category": "C",
+      "material": "回り・コース形状・成績",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "回りだけで形状適性確定不可",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK50",
+      "name": "直線の長さへの適性",
+      "group": "course",
+      "category": "S",
+      "material": "有効直線距離・コース別成績",
+      "originalMapSources": [
+        "effective course geometry"
+      ],
+      "limitations": "時点とコース区分必須",
+      "minimumReviewCategories": [
+        "courseVariant",
+        "geometryVersion",
+        "physicalCheckpoint",
+        "asOfPublication"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK51",
+      "name": "坂・高低差への適性",
+      "group": "course",
+      "category": "S",
+      "material": "有効高低差・坂位置・成績",
+      "originalMapSources": [
+        "effective course geometry"
+      ],
+      "limitations": "坂耐性の因果は不可",
+      "minimumReviewCategories": [
+        "courseVariant",
+        "geometryVersion",
+        "physicalCheckpoint",
+        "asOfPublication"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK52",
+      "name": "コーナー形状への適性",
+      "group": "course",
+      "category": "S",
+      "material": "有効コーナー形状・成績",
+      "originalMapSources": [
+        "effective course geometry"
+      ],
+      "limitations": "物理負荷量は不可",
+      "minimumReviewCategories": [
+        "courseVariant",
+        "geometryVersion",
+        "physicalCheckpoint",
+        "asOfPublication"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK53",
+      "name": "枠順と脚質の相性",
+      "group": "history_compare",
+      "category": "C",
+      "material": "枠・通過順・コース・成績",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "相互作用は条件付き",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK54",
+      "name": "斤量・斤量増減への適性",
+      "group": "history_compare",
+      "category": "C",
+      "material": "今回過去斤量・成績・条件",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "単純なkg→秒換算不可",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK55",
+      "name": "砂被り耐性",
+      "group": "split_or_context",
+      "category": "M",
+      "material": "映像・公式記録・位置・ダート成績",
+      "originalMapSources": [
+        "history",
+        "race-level laps",
+        "individual crossing clock not confirmed"
+      ],
+      "limitations": "順位だけで耐性断定不可",
+      "minimumReviewCategories": [
+        "identity",
+        "individualMeasurement",
+        "measurementPrecision",
+        "physicalCheckpoint",
+        "clockOrigin",
+        "workloadApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK56",
+      "name": "馬群・揉まれ耐性",
+      "group": "split_or_context",
+      "category": "M",
+      "material": "映像・公式記録・位置・成績",
+      "originalMapSources": [
+        "history",
+        "race-level laps",
+        "individual crossing clock not confirmed"
+      ],
+      "limitations": "順位から揉まれ負荷を断定不可",
+      "minimumReviewCategories": [
+        "identity",
+        "individualMeasurement",
+        "measurementPrecision",
+        "physicalCheckpoint",
+        "clockOrigin",
+        "workloadApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK57",
+      "name": "季節適性",
+      "group": "history_compare",
+      "category": "C",
+      "material": "季節・場・距離・馬場・成績",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "気象・条件の交絡",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK58",
+      "name": "各馬の脚質",
+      "group": "history_compare",
+      "category": "C",
+      "material": "複数過去走の公式コーナー順位・頭数",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "現在の位置取りは仮説",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK59",
+      "name": "前走の先行判定",
+      "group": "history_compare",
+      "category": "C",
+      "material": "前走の各通過地点順位・頭数",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "判定閾値はMain承認",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK60",
+      "name": "先行力の再現性",
+      "group": "history_compare",
+      "category": "C",
+      "material": "複数走の序盤順位・条件",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "初角までの距離差",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK61",
+      "name": "逃げ候補の特定",
+      "group": "history_compare",
+      "category": "C",
+      "material": "全頭序盤位置・枠・条件",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "逃げ確定としない",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK62",
+      "name": "逃げへの依存度",
+      "group": "history_compare",
+      "category": "C",
+      "material": "先頭/非先頭時の成績・条件",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "条件差を保持",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK63",
+      "name": "先行馬占有率",
+      "group": "history_compare",
+      "category": "C",
+      "material": "全頭正式状態・先行定義・履歴",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "欠損馬を非先行扱いしない",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK64",
+      "name": "先行馬の内外配置",
+      "group": "history_compare",
+      "category": "C",
+      "material": "枠馬番・先行候補・取消",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "枠確定・取消更新必須",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK65",
+      "name": "同型馬の競合",
+      "group": "history_compare",
+      "category": "C",
+      "material": "全頭脚質・枠・条件",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "序盤の実測競合量は不可",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": true,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK66",
+      "name": "逃げハサミ",
+      "group": "history_compare",
+      "category": "C",
+      "material": "隣接馬番・脚質・取消",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "恩恵は別途検証",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": true,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK67",
+      "name": "最初のコーナーまでの距離",
+      "group": "course",
+      "category": "S",
+      "material": "公式コース・距離・発走地点・初角",
+      "originalMapSources": [
+        "effective course geometry"
+      ],
+      "limitations": "コース名から推測不可",
+      "minimumReviewCategories": [
+        "courseVariant",
+        "geometryVersion",
+        "physicalCheckpoint",
+        "asOfPublication"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK68",
+      "name": "序盤の位置取り争い",
+      "group": "split_or_context",
+      "category": "C",
+      "material": "全頭先行傾向・枠・初角情報",
+      "originalMapSources": [
+        "history",
+        "race-level laps",
+        "individual crossing clock not confirmed"
+      ],
+      "limitations": "順位は仮説、時計は不可",
+      "minimumReviewCategories": [
+        "identity",
+        "individualMeasurement",
+        "measurementPrecision",
+        "physicalCheckpoint",
+        "clockOrigin",
+        "workloadApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK69",
+      "name": "想定ペース",
+      "group": "history_compare",
+      "category": "C",
+      "material": "全頭脚質・同条件過去ラップ",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "具体秒数の断定不可",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": true,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK70",
+      "name": "想定隊列",
+      "group": "history_compare",
+      "category": "C",
+      "material": "全頭脚質・枠・位置再現性",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "未評価馬も含める",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": true,
+      "codex34ObservedHistoricalMechanism": true,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK71",
+      "name": "想定される距離ロス",
+      "group": "split_or_context",
+      "category": "M",
+      "material": "枠・コース形状・実走軌跡",
+      "originalMapSources": [
+        "history",
+        "race-level laps",
+        "individual crossing clock not confirmed"
+      ],
+      "limitations": "実走距離・損失秒数は不可",
+      "minimumReviewCategories": [
+        "identity",
+        "individualMeasurement",
+        "measurementPrecision",
+        "physicalCheckpoint",
+        "clockOrigin",
+        "workloadApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK72",
+      "name": "今回の先行争いによる消耗",
+      "group": "split_or_context",
+      "category": "M",
+      "material": "先行競合・レースラップ・終盤成績",
+      "originalMapSources": [
+        "history",
+        "race-level laps",
+        "individual crossing clock not confirmed"
+      ],
+      "limitations": "今回消耗量は不可",
+      "minimumReviewCategories": [
+        "identity",
+        "individualMeasurement",
+        "measurementPrecision",
+        "physicalCheckpoint",
+        "clockOrigin",
+        "workloadApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK73",
+      "name": "各馬の展開有利・不利",
+      "group": "split_or_context",
+      "category": "C",
+      "material": "全頭隊列仮説・各馬条件反応",
+      "originalMapSources": [
+        "history",
+        "race-level laps",
+        "individual crossing clock not confirmed"
+      ],
+      "limitations": "有利不利の断定不可",
+      "minimumReviewCategories": [
+        "identity",
+        "individualMeasurement",
+        "measurementPrecision",
+        "physicalCheckpoint",
+        "clockOrigin",
+        "workloadApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK74",
+      "name": "展開対応力",
+      "group": "history_compare",
+      "category": "C",
+      "material": "異なるペース・位置での成績",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "条件差を保持",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": true,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK75",
+      "name": "展開依存度",
+      "group": "history_compare",
+      "category": "C",
+      "material": "展開別成績・相手",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "不足シナリオを明示",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK76",
+      "name": "当日の内外馬場傾向",
+      "group": "day",
+      "category": "S",
+      "material": "同日先行競走・馬場・走路・基準時",
+      "originalMapSources": [
+        "earlier verified same-day historical result"
+      ],
+      "limitations": "対象競走結果・後発結果禁止",
+      "minimumReviewCategories": [
+        "priorRaceOnly",
+        "asOfPublication",
+        "courseVariant"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK77",
+      "name": "当日の前残り・差し傾向",
+      "group": "day",
+      "category": "S",
+      "material": "同日先行競走の通過順・成績・基準時",
+      "originalMapSources": [
+        "earlier verified same-day historical result"
+      ],
+      "limitations": "少標本・条件差",
+      "minimumReviewCategories": [
+        "priorRaceOnly",
+        "asOfPublication",
+        "courseVariant"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK78",
+      "name": "休養期間",
+      "group": "history",
+      "category": "F",
+      "material": "直近の正式出走日・今回日",
+      "originalMapSources": [
+        "JRA:jra_live_runners.past_runs",
+        "JRA:jra_lab_runs+jra_lab_races via strict stable ID",
+        "LOCAL:verified identity-bound history+private preclaim evidence"
+      ],
+      "limitations": "欠損走歴なら下限のみ",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK79",
+      "name": "出走間隔・連闘",
+      "group": "history",
+      "category": "F",
+      "material": "公式出走日列",
+      "originalMapSources": [
+        "JRA:jra_live_runners.past_runs",
+        "JRA:jra_lab_runs+jra_lab_races via strict stable ID",
+        "LOCAL:verified identity-bound history+private preclaim evidence"
+      ],
+      "limitations": "取消を出走扱いしない",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK80",
+      "name": "休養明けからの出走回数",
+      "group": "history_compare",
+      "category": "C",
+      "material": "完全な出走日列・休養定義",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "休養定義は別途承認",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK81",
+      "name": "馬体重・増減",
+      "group": "history",
+      "category": "F",
+      "material": "今回公式馬体重・増減",
+      "originalMapSources": [
+        "JRA:jra_live_runners.past_runs",
+        "JRA:jra_lab_runs+jra_lab_races via strict stable ID",
+        "LOCAL:verified identity-bound history+private preclaim evidence"
+      ],
+      "limitations": "調子を断定しない",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK82",
+      "name": "過去の好走時馬体重",
+      "group": "history",
+      "category": "C",
+      "material": "好走時馬体重・成績・条件",
+      "originalMapSources": [
+        "JRA:jra_live_runners.past_runs",
+        "JRA:jra_lab_runs+jra_lab_races via strict stable ID",
+        "LOCAL:verified identity-bound history+private preclaim evidence"
+      ],
+      "limitations": "相関を因果としない",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK83",
+      "name": "調教内容",
+      "group": "training",
+      "category": "S",
+      "material": "公開調教時計・日付・コース・条件",
+      "originalMapSources": [
+        "official training"
+      ],
+      "limitations": "非公開・欠損は保留",
+      "minimumReviewCategories": [
+        "officialTrainingRecord",
+        "identity",
+        "asOfPublication"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK84",
+      "name": "馬具変更",
+      "group": "history_compare",
+      "category": "C",
+      "material": "今回過去公式馬具・変更時点・成績",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "効果は断定不可",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK85",
+      "name": "騎手の能力・実績",
+      "group": "people",
+      "category": "S",
+      "material": "騎手固有ID・基準時以前成績",
+      "originalMapSources": [
+        "official rider/trainer identities and records"
+      ],
+      "limitations": "人気依存指標を使わない",
+      "minimumReviewCategories": [
+        "identity",
+        "personIdentity",
+        "versionedHistory",
+        "asOfPublication"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK86",
+      "name": "騎手のコース別適性",
+      "group": "people",
+      "category": "S",
+      "material": "騎手ID・コース別成績",
+      "originalMapSources": [
+        "official rider/trainer identities and records"
+      ],
+      "limitations": "少標本を保持",
+      "minimumReviewCategories": [
+        "identity",
+        "personIdentity",
+        "versionedHistory",
+        "asOfPublication"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK87",
+      "name": "馬と騎手の相性",
+      "group": "people",
+      "category": "S",
+      "material": "馬騎手固有ID・組合せ成績",
+      "originalMapSources": [
+        "official rider/trainer identities and records"
+      ],
+      "limitations": "因果効果は不可",
+      "minimumReviewCategories": [
+        "identity",
+        "personIdentity",
+        "versionedHistory",
+        "asOfPublication"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK88",
+      "name": "乗り替わり",
+      "group": "history_compare",
+      "category": "C",
+      "material": "今回過去騎手固有ID",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "名前だけでID結合しない",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK89",
+      "name": "調教師・厩舎の傾向",
+      "group": "people",
+      "category": "S",
+      "material": "調教師ID・基準時以前実績",
+      "originalMapSources": [
+        "official rider/trainer identities and records"
+      ],
+      "limitations": "現在性と標本を保持",
+      "minimumReviewCategories": [
+        "identity",
+        "personIdentity",
+        "versionedHistory",
+        "asOfPublication"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK90",
+      "name": "血統",
+      "group": "pedigree",
+      "category": "S",
+      "material": "馬固有ID・公式血統",
+      "originalMapSources": [
+        "official horse profile"
+      ],
+      "limitations": "血統名だけで適性断定不可",
+      "minimumReviewCategories": [
+        "identity",
+        "officialPedigree"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK91",
+      "name": "年齢・性別・成長段階",
+      "group": "history",
+      "category": "F",
+      "material": "公式性齢・日付・成績",
+      "originalMapSources": [
+        "JRA:jra_live_runners.past_runs",
+        "JRA:jra_lab_runs+jra_lab_races via strict stable ID",
+        "LOCAL:verified identity-bound history+private preclaim evidence"
+      ],
+      "limitations": "成長段階の断定不可",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK92",
+      "name": "輸送・遠征",
+      "group": "travel",
+      "category": "S",
+      "material": "所属・輸送記録・開催場・日程",
+      "originalMapSources": [
+        "documented transport"
+      ],
+      "limitations": "輸送負荷は推定しない",
+      "minimumReviewCategories": [
+        "identity",
+        "verifiedTravelRecord",
+        "asOfPublication"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK93",
+      "name": "前走からの条件好転",
+      "group": "history_compare",
+      "category": "C",
+      "material": "前走今回条件・各条件実績",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "単なる条件変更は好転としない",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK94",
+      "name": "前走からの条件悪化",
+      "group": "history_compare",
+      "category": "C",
+      "material": "前走今回条件・各条件実績",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "条件差の符号を自動付与しない",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK95",
+      "name": "過去の好走条件への復帰",
+      "group": "history_compare",
+      "category": "C",
+      "material": "好走時条件・今回条件",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "形状/クラス等未確認は保持",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK96",
+      "name": "前走の敗因解消",
+      "group": "incident",
+      "category": "S",
+      "material": "前走公式不利・今回条件・原因証拠",
+      "originalMapSources": [
+        "official steward evidence"
+      ],
+      "limitations": "原因未確認なら保留",
+      "minimumReviewCategories": [
+        "officialIncidentRecord",
+        "identity",
+        "asOfPublication"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK97",
+      "name": "複数の好転材料の重なり",
+      "group": "history_compare",
+      "category": "C",
+      "material": "複数独立した条件改善証拠",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "同じ原本を二重計上しない",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK98",
+      "name": "潜在能力を発揮できる可能性",
+      "group": "history_compare",
+      "category": "C",
+      "material": "過去能力支持・今回条件・全頭仮説",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "実測能力・勝率を断定しない",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK99",
+      "name": "過去の好走の再現性",
+      "group": "history_compare",
+      "category": "C",
+      "material": "反復好走・今回条件・全頭比較",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "異条件に無条件外挿しない",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": true,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "RANK100",
+      "name": "今回の勝ち切り可能性",
+      "group": "history_compare",
+      "category": "C",
+      "material": "全頭比較・能力・展開・反証・欠損",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "SABC/勝率は別承認",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": true,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "EYE01",
+      "name": "着順と着差のギャップ",
+      "group": "history_compare",
+      "category": "C",
+      "material": "着順・着差・同条件相手",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "現在の恩恵と別",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "EYE02",
+      "name": "着順と過去走内容のギャップ",
+      "group": "history_compare",
+      "category": "C",
+      "material": "着順・上がり・全頭正式出走分類",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "余力・肯定EYEは別",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "EYE03",
+      "name": "道中後退からの巻き返し",
+      "group": "history_compare",
+      "category": "C",
+      "material": "複数通過地点順位・着順・上がり",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "距離時計を復元しない",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": true,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "EYE04",
+      "name": "強い相手との僅差敗戦",
+      "group": "peer",
+      "category": "C",
+      "material": "相手固有ID・相手後続実績・着差",
+      "originalMapSources": [
+        "JRA:full_runner archive with official race identity",
+        "LOCAL:preclaim opponentFollowups where bound"
+      ],
+      "limitations": "独立強度と今回適合が必要",
+      "minimumReviewCategories": [
+        "identity",
+        "fullHistoricalRows",
+        "independentStarterCount",
+        "classificationRules",
+        "asOfPublication"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "EYE05",
+      "name": "対戦相手の後続実績",
+      "group": "peer",
+      "category": "C",
+      "material": "相手後続成績・基準時・条件",
+      "originalMapSources": [
+        "JRA:full_runner archive with official race identity",
+        "LOCAL:preclaim opponentFollowups where bound"
+      ],
+      "limitations": "対象発走後禁止",
+      "minimumReviewCategories": [
+        "identity",
+        "fullHistoricalRows",
+        "independentStarterCount",
+        "classificationRules",
+        "asOfPublication"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "EYE06",
+      "name": "前走の展開不利の解消",
+      "group": "split_or_context",
+      "category": "S",
+      "material": "公式不利・過去展開・今回全頭仮説",
+      "originalMapSources": [
+        "history",
+        "race-level laps",
+        "individual crossing clock not confirmed"
+      ],
+      "limitations": "原因と恩恵を断定しない",
+      "minimumReviewCategories": [
+        "identity",
+        "individualMeasurement",
+        "measurementPrecision",
+        "physicalCheckpoint",
+        "clockOrigin",
+        "workloadApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "EYE07",
+      "name": "得意距離・条件への復帰",
+      "group": "history_compare",
+      "category": "C",
+      "material": "過去好走条件・今回条件",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "反復と反証必須",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "EYE08",
+      "name": "コース変更による適性向上",
+      "group": "course",
+      "category": "S",
+      "material": "有効コース形状・成績",
+      "originalMapSources": [
+        "effective course geometry"
+      ],
+      "limitations": "形状と能力の因果は別",
+      "minimumReviewCategories": [
+        "courseVariant",
+        "geometryVersion",
+        "physicalCheckpoint",
+        "asOfPublication"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "EYE09",
+      "name": "先行馬占有率による恩恵",
+      "group": "history_compare",
+      "category": "C",
+      "material": "全頭先行候補・状態・過去対応",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "閾値と検証はMain承認",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "EYE10",
+      "name": "逃げハサミによる恩恵",
+      "group": "history_compare",
+      "category": "C",
+      "material": "隣接馬・脚質・状態・過去対応",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "配置だけで加点しない",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "EYE11",
+      "name": "同型馬の減少",
+      "group": "history_compare",
+      "category": "C",
+      "material": "同型馬候補・過去今回条件",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "未知馬は無視しない",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "EYE12",
+      "name": "想定隊列による位置取り改善",
+      "group": "history_compare",
+      "category": "C",
+      "material": "全頭隊列仮説・位置再現性",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "実際の隊列ではない",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "EYE13",
+      "name": "着順に表れていない能力上昇",
+      "group": "history_compare",
+      "category": "C",
+      "material": "着差・時計・上がり・相手・条件",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "反証と条件差",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "EYE14",
+      "name": "転入・クラス変更による相手弱化",
+      "group": "class_rules",
+      "category": "S",
+      "material": "転入・クラス規則・相手実績",
+      "originalMapSources": [
+        "effective official class rules"
+      ],
+      "limitations": "制度変換は別検証",
+      "minimumReviewCategories": [
+        "issuerClassRule",
+        "effectiveVersion",
+        "asOfPublication",
+        "fullHistoricalRows"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    },
+    {
+      "item": "EYE15",
+      "name": "複数の条件好転の組み合わせ",
+      "group": "history_compare",
+      "category": "C",
+      "material": "独立好転証拠・反証・同一シナリオ",
+      "originalMapSources": [
+        "history",
+        "target verified roster",
+        "course/conditions where needed"
+      ],
+      "limitations": "重複根拠・単純加算禁止",
+      "minimumReviewCategories": [
+        "identity",
+        "versionedHistory",
+        "asOfPublication",
+        "currentCard",
+        "conditionApplicability"
+      ],
+      "codex33ReportedExplicitLink": false,
+      "codex34ObservedHistoricalMechanism": false,
+      "actualSourceCoverage": "NOT_VERIFIED_NO_AUTHORIZED_READ",
+      "formalCoverage": "HELD",
+      "admittedEvidenceRefs": []
+    }
+  ]
+}
