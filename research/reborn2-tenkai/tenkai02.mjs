@@ -64,15 +64,18 @@ export function createTransferReviewer(readIssued){
   const forwardCount=assigned.filter(r=>r.role==='FORWARD').length;
   const conditions=(e,r,c)=>ctx(current.context,e.context)&&current.venue===e.venue&&['courseVersion','firstCornerM','straightM','courseGeometryId'].every(k=>current[k]!=null&&current[k]===e[k])&&int(c.gate)&&c.gate>0&&int(c.weightG)&&c.weightG>0&&r.gate===c.gate&&r.weightG===c.weightG;
   const event=e=>events.find(q=>q.event===e);
-  const validEvent=e=>e&&e.event!==current.event&&before(e.startAt,current.cutoffAt)&&id(e.revisionId)&&refs(e.refs)&&refs(e.starterCountRefs)&&int(e.count)&&e.count>=4&&Array.isArray(e.rows)&&uniq(e.rows.map(r=>r.horse)).length===e.rows.length&&e.rows.every(r=>id(r.rowId)&&refs(r.refs)&&pastStatus.has(r.status)&& (r.status!=='FINISHED'||int(r.finish)&&r.finish>=1&&r.finish<=e.count))&&e.rows.length===e.count&&uniq(e.rows.filter(r=>r.status==='FINISHED').map(r=>r.finish)).length===e.rows.filter(r=>r.status==='FINISHED').length&&Array.isArray(e.priorProfiles)&&e.priorProfiles.length===e.count&&uniq(e.priorProfiles.map(p=>p.horse)).length===e.count&&e.priorProfiles.every(p=>at(e.rows,p.horse).length===1&&refs(p.refs)&&list(p.sourceEvents).length>0&&p.sourceEvents.every(x=>before(event(x)?.startAt,e.startAt)));
+  const validEvent=e=>e&&e.event!==current.event&&before(e.startAt,current.cutoffAt)&&id(e.revisionId)&&refs(e.refs)&&refs(e.starterCountRefs)&&int(e.count)&&e.count>=4&&Array.isArray(e.rows)&&uniq(e.rows.map(r=>r.horse)).length===e.rows.length&&e.rows.every(r=>id(r.rowId)&&refs(r.refs)&&pastStatus.has(r.status)&& (r.status!=='FINISHED'||int(r.finish)&&r.finish>=1&&r.finish<=e.count))&&e.rows.length===e.count&&uniq(e.rows.filter(r=>r.status==='FINISHED').map(r=>r.finish)).length===e.rows.filter(r=>r.status==='FINISHED').length&&Array.isArray(e.priorProfiles)&&e.priorProfiles.length===e.count&&uniq(e.priorProfiles.map(p=>p.horse)).length===e.count&&e.priorProfiles.every(p=>at(e.rows,p.horse).length===1&&refs(p.refs)&&list(p.sourceEvents).length>0&&p.sourceEvents.every(x=>{const q=event(x),a=at(q?.rows,p.horse);return before(q?.startAt,e.startAt)&&a.length===1&&refs(a[0].refs)&&a[0].refs.every(v=>p.refs.includes(v));}));
   const row=(e,h)=>at(e?.rows,h)[0];
   const composition=e=>e.rows.every(r=>knownRole(r.role))&&e.rows.filter(r=>r.role==='FORWARD').length===forwardCount&&e.count===possible.length&&e.priorProfiles.every(p=>list(p.roles).length>0&&p.roles.every(knownRole))&&e.priorProfiles.filter(p=>p.roles.length===1&&p.roles[0]==='FORWARD').length<=forwardCount&&e.priorProfiles.filter(p=>p.roles.includes('FORWARD')).length>=forwardCount;
   const measured=e=>eq(e.sectionDistancesM,sectionGrid)&&eq(e.leaderSectionMs,pace)&&eq(e.leaderGapMm,gaps)&&refs(e.sectionRefs)&&refs(e.gapRefs)&&composition(e);
   const observedLead=r=>Array.isArray(r.positions)&&r.positions.length>=2&&r.positions.every(p=>int(p)&&p>0)?r.positions.every(p=>p===1)?'LEAD_PERSISTS':r.positions.some(p=>p===1)?'LEAD_CHANGES':'NOT_LEADING':null;
-  const matched=[],excluded=[];
+  const matched=[],excluded=[],unrelated=[];
   // All supplied histories of this horse are checked, not only selected winners.
   for(const e of events.filter(q=>at(q.rows,horse).length)){
    const r=row(e,horse);
+   // A separately issued, evidence-bound relevance finding may exclude a proven non-comparable event. Missing material is never such a finding.
+   const irrelevant=findings.find(f=>f.item==='RANK70'&&f.horse===horse&&f.scenarioId===scenarioId&&f.event===e.event&&f.relevance==='PROVEN_NONCOMPARABLE'&&id(f.id)&&refs(f.refs)&&refs(e.refs)&&refs(r.refs)&&[...e.refs,...r.refs].every(v=>f.refs.includes(v)));
+   if(irrelevant){unrelated.push({event:e.event,findingId:irrelevant.id,refs:irrelevant.refs});continue;}
    if(!validEvent(e)||!conditions(e,r,own)||r.status!=='FINISHED'||!measured(e)||!eq(r.sectionMs,load)||!refs(r.sectionRefs)||!refs(r.positionRefs)||observedLead(r)!==lead||r.role!==at(assigned,horse)[0].role){excluded.push({event:e.event,reason:'RESPONSE_LOAD_OR_CONTEXT_NOT_BOUND'});continue;}
    const relations=[];
    for(const rival of rivalIds){
@@ -89,7 +92,7 @@ export function createTransferReviewer(readIssued){
       const a=Math.sign(p.finish-r.finish),b=Math.sign(q.finish-rr.finish);direction=a>0&&b<0?1:a<0&&b>0?-1:0;
      }else continue;
      if(![e,other,r,rr].every(x=>x.refs.every(v=>f.refs.includes(v))))continue;
-     const order=direction>0?'SUPPORT':direction<0?'COUNTER':'NEUTRAL';if(order===f.order)good.push({id:f.id,order,refs:f.refs});
+     const order=direction>0?'SUPPORT':direction<0?'COUNTER':'NEUTRAL';if(order===f.order)good.push({id:f.id,order,refs:uniq([...f.refs,...other.starterCountRefs,...other.sectionRefs,...other.gapRefs,...rr.sectionRefs,...rr.positionRefs,...other.priorProfiles.flatMap(p=>p.refs)])});
     }
     relations.push({rival,state:!good.length?'UNKNOWN':good.some(q=>q.order==='COUNTER')?'COUNTER_OR_MIXED':good.some(q=>q.order==='SUPPORT')?'SUPPORT':'NEUTRAL',findings:good});
    }
@@ -99,8 +102,8 @@ export function createTransferReviewer(readIssued){
    const qualifies=z=>kind==='WIN'?z.finish===1:z.finish<=3;
    const support=matched.filter(qualifies),counter=matched.filter(z=>!qualifies(z));
    const blockers=[...(support.length<2?['REPEATED_MATCHED_RESPONSE_NOT_ESTABLISHED']:[]),...(counter.length?['MATCHED_RESPONSE_COUNTER']:[]),...(excluded.length?['EXCLUDED_RESPONSE_RELEVANCE_UNRESOLVED']:[]),...(support.some(z=>z.relations.some(r=>r.state!=='SUPPORT'))?['RESPONSE_SPECIFIC_RIVAL_NOT_SUPPORTED']:[])];
-   return {kind,state:blockers.length?'HELD':'CONDITIONAL_RESEARCH_SUPPORT',support,counter,holds:blockers,findingIds:uniq(support.flatMap(z=>z.relations.flatMap(r=>r.findings.map(f=>f.id)))),affirmativeRefs:blockers.length?[]:uniq([...current.refs,...current.declaredCountRefs,...sc.refs,...assigned.flatMap(r=>r.refs),...field.flatMap(r=>r.refs??[]),...support.flatMap(z=>z.refs)]),formalGrade:null};
+   return {kind,state:blockers.length?'HELD':'CONDITIONAL_RESEARCH_SUPPORT',support,counter,holds:blockers,findingIds:uniq(support.flatMap(z=>z.relations.flatMap(r=>r.findings.map(f=>f.id)))),affirmativeRefs:blockers.length?[]:uniq([...current.refs,...current.declaredCountRefs,...sc.refs,...assigned.flatMap(r=>r.refs),...field.flatMap(r=>r.refs??[]),...support.flatMap(z=>z.refs),...unrelated.flatMap(z=>z.refs)]),formalGrade:null};
   });
-  return freeze({state:'RESEARCH_REVIEW',horse,scenarioId,assumption:sc.assumption,excluded,routes,formalGrade:null,scope:'NOT_A_FORECAST_OR_ADMISSION'});
+  return freeze({state:'RESEARCH_REVIEW',horse,scenarioId,assumption:sc.assumption,excluded,unrelated,routes,formalGrade:null,scope:'NOT_A_FORECAST_OR_ADMISSION'});
  };
 }
