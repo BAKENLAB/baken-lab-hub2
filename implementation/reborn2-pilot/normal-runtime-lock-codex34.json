@@ -1,0 +1,460 @@
+{
+  "schema": "REBORN2_NORMAL_PRIVATE_RUNTIME_LOCK_CANDIDATE_16",
+  "sourceCommit": "71f18a7f1789d09137f948f862fc217cb60ca3c8",
+  "engine": "f565e88af3404c84328a6cd035d2f21df3ea49dc",
+  "files": [
+    {
+      "path": "implementation/reborn2-pilot/work33-consumer.mjs",
+      "gitBlob": "1aa97ad004bf6a58913a8d0320a0e965637ebe71",
+      "sha256": "8af4854c07e9b5488bcb6176a5a7e33c29bc4de38f481ee79b8b65d9475dd362",
+      "imports": [
+        "node:assert/strict",
+        "node:crypto",
+        "./work33-typed-projection.mjs",
+        "./work33-graph-guard.mjs",
+        "./work33-source-closure.mjs",
+        "./work33-eye15-audit.mjs",
+        "./work33-analysis-review.mjs",
+        "./work33-lineage.mjs",
+        "./work-common-contract.mjs",
+        "./stage1-input-guard.mjs",
+        "./normal-target-isolation.mjs",
+        "./normal-engine.mjs",
+        "./normal-eye-scoped.mjs",
+        "../reborn2-work47/support/source-ledger.mjs"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/work33-typed-projection.mjs",
+      "gitBlob": "fa074348124102beca9546edf00e7863859b23e3",
+      "sha256": "c6ac18dee08c79fcf7fd8bc03e106354f47af18ebc7a769b8231c8863b86a444",
+      "imports": [
+        "node:assert/strict",
+        "./exact-time.mjs",
+        "node:crypto",
+        "../reborn2-work47/support/source-ledger.mjs",
+        "./normal-value-contract.mjs"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/work33-lineage.mjs",
+      "gitBlob": "631fe2d586f11f08142d86c4caa6978652d3bafd",
+      "sha256": "8faef866fee284a76d85c1168776b13cc70387134dd11a6a7427ca36f0ec0cf9",
+      "imports": [
+        "node:assert/strict",
+        "./normal-value-contract.mjs",
+        "./exact-time.mjs",
+        "./work33-graph-guard.mjs"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/normal-engine.mjs",
+      "gitBlob": "05e8b0fb49e1f9b90d8d14d9d098b53fdc3b60dd",
+      "sha256": "8a2ef3e08d43855d632b44c735c8d87dabbdf8e2a41bb1ad8e67eb9abe005c16",
+      "imports": [
+        "node:assert/strict",
+        "node:fs",
+        "node:crypto",
+        "./normal-pure-runtime.mjs",
+        "./normal-context-v02.mjs"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/normal-context-v02.mjs",
+      "gitBlob": "ba2975503c5f4fd0b7f583e88365d4f178bfef64",
+      "sha256": "9e96acdc4922b1827012c7ce81d5f543ecbfbfb34829dfabb3d649af864ed360",
+      "imports": [
+        "node:assert/strict",
+        "./normal-pure-runtime.mjs",
+        "./normal-reported-evidence.mjs",
+        "./normal-eye-rules.mjs",
+        "./normal-eye-response.mjs",
+        "./normal-primary-reanalysis.mjs",
+        "./normal-whole-field-output.mjs",
+        "./normal-global-field.mjs",
+        "./normal-eye-scoped.mjs"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/normal-reported-evidence.mjs",
+      "gitBlob": "9e1cac33bd92b9fa3a7e23eefc2b70dbc2c4e467",
+      "sha256": "8ec477b4610f2ae06cd95828fe6a638cf619873901cbc8bdbea432fc8789fb1b",
+      "imports": [
+        "node:assert/strict",
+        "./normal-pure-runtime.mjs"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/normal-pure-runtime.mjs",
+      "gitBlob": "70ca9110adff4a06a607e5d7c3e4e6b387a7c30a",
+      "sha256": "1995bff7eae15a9f17154e62d20608469f6c2a95a35c090e2666ce4e2885f33c",
+      "imports": [
+        "node:crypto"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/normal-target-isolation.mjs",
+      "gitBlob": "3130c4db105966471602def84375b9459072890c",
+      "sha256": "3ee4ff0dfb50a883897de800e1345b98775671209e8a4a78c3adcd47693c7107",
+      "imports": [
+        "node:assert/strict"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/stage1-input-guard.mjs",
+      "gitBlob": "358b9f7bfe1fccbf03eb10fc9453e4d49aa15856",
+      "sha256": "6f7603af8f2ea47fe00590ae78f40f11bb7883c1d9f32f063b833c5e080d616f",
+      "imports": [
+        "node:assert/strict"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-work09/normal-material-115.json",
+      "gitBlob": "4a98a25b8ac6772ee78480a65d4aca22de4b1a20",
+      "sha256": "a0d82831add1f2bba420f085b56e647371cbe349e2b86268b4dcc06266d69399",
+      "imports": []
+    },
+    {
+      "path": "implementation/reborn2-pilot/work-common-contract.mjs",
+      "gitBlob": "84050aa1e89c2a797d03a1dbda2ab273b7a34b4f",
+      "sha256": "12d879eae7d77010b5c1cd45a3b52a7cc0d0ea87af15e8c68d5eea705cd229ed",
+      "imports": [
+        "node:assert/strict",
+        "./verify-normal-runtime-codex20.mjs",
+        "./work23-attestation.mjs"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/verify-normal-runtime-codex20.mjs",
+      "gitBlob": "e971cb8fe255adc3232673de445d0f59505f66b6",
+      "sha256": "01ced9e28116b88e0d0495e101274fa489fe60fb70e97bc1d9d498c485596fe4",
+      "imports": [
+        "node:assert/strict",
+        "node:fs",
+        "node:crypto",
+        "node:path"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/exact-time.mjs",
+      "gitBlob": "199be40f602f41c063fb2a352be06a76fda22c2a",
+      "sha256": "0626fe50ff8e397494ed0ac68a0fab33a7b3ca0d41fc9e871f91e4c8572e1cc9",
+      "imports": []
+    },
+    {
+      "path": "implementation/reborn2-pilot/work33-graph-guard.mjs",
+      "gitBlob": "638b11d816ab2b7a2d4a6a4de161159d6e77a2a3",
+      "sha256": "db14522b9b5651ef5e36b6278418eb394d1f86db35b27c64d611a7228daba288",
+      "imports": [
+        "node:assert/strict",
+        "node:crypto",
+        "./normal-value-contract.mjs",
+        "./exact-time.mjs"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/work33-source-closure.mjs",
+      "gitBlob": "579680d550a8c475599ea6014622579f3509f10a",
+      "sha256": "4a30c964170496a2ee163cc7461694d9494a1f53a15ff84779d9aae71b0ba609",
+      "imports": [
+        "node:assert/strict",
+        "./work33-typed-projection.mjs",
+        "./work33-graph-guard.mjs",
+        "./exact-time.mjs",
+        "./work33-lineage.mjs",
+        "./normal-value-contract.mjs"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/work33-analysis-review.mjs",
+      "gitBlob": "d5d2564ba11effd8b12d8b78e31d3d8dc16a28ee",
+      "sha256": "c8222af17875a87ecde8422d72419f7ddf050a0ef1a2fc6d36fb1aa9612768fe",
+      "imports": [
+        "node:assert/strict"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/work23-attestation.mjs",
+      "gitBlob": "c13f52c93dee8c955b79f8754b607b75743b22dc",
+      "sha256": "774441310a34d0498e7801de74a47a91f65e88ed967bacfc4090e45361a4d458",
+      "imports": [
+        "node:assert/strict",
+        "node:crypto",
+        "./exact-time.mjs"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/work33-eye15-audit.mjs",
+      "gitBlob": "c53c8b0cd7b83f0bfc1fd287c1dfdb72571a7f51",
+      "sha256": "4200e22f19ddd2f5c98439e47c42fa4361af68dc75e37e79221784884e1bac39",
+      "imports": [
+        "node:assert/strict",
+        "node:crypto",
+        "./work33-graph-guard.mjs"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/normal-value-contract.mjs",
+      "gitBlob": "f3efc3236544a864f2e11a4643bba6033096e55a",
+      "sha256": "d397845ee88ed797d5e58ec25b01bba86035b4be9efff93671cfd6b95673b953",
+      "imports": [
+        "../reborn2-work47/support/source-types.mjs"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/normal-eye-rules.mjs",
+      "gitBlob": "fb70d2d804c1b672361f2d1a8920097b3620e6f6",
+      "sha256": "f5fb663776200044172eb1f23610e811cfadca2184c197af254e22fa88c7f155",
+      "imports": [
+        "./normal-eye-response.mjs",
+        "./normal-eye-scoped.mjs"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/work39-common-v2.mjs",
+      "gitBlob": "220ae1ed01de4cd9a11f645568136590a738eca6",
+      "sha256": "c81c31a497a7036e92de1b3f6bb95129d12a600808e515724f3e93c6d14f99b4",
+      "imports": [
+        "node:assert/strict",
+        "node:crypto",
+        "./exact-time.mjs"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/normal-eye-response.mjs",
+      "gitBlob": "c7d5c1ac0db3bb963bf207b57b4189915b0f7dfd",
+      "sha256": "88d99989d7351f89be3bba49db2df49b773d8d42d5a3cf2889f4efa8b09d22d4",
+      "imports": [
+        "node:assert/strict"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/normal-eye-scoped.mjs",
+      "gitBlob": "105f438cd5a660a24d80ac17e28623cd143410d0",
+      "sha256": "e378011cd5c25a70decccec0b28613ee6244ffb4104c165fd8af49432114a97a",
+      "imports": [
+        "node:assert/strict",
+        "node:crypto",
+        "./exact-time.mjs",
+        "./work33-graph-guard.mjs"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/normal-primary-reanalysis.mjs",
+      "gitBlob": "7328744f933dcac7162945f22b726916d85fc25c",
+      "sha256": "2204e1d3826d5c87363bc6062f7f6e1a2ee5724a45cc19302e9acc21f2d5fada",
+      "imports": [
+        "node:assert/strict",
+        "./normal-eye-rules.mjs",
+        "./normal-eye-response.mjs",
+        "./normal-field-interactions.mjs",
+        "./normal-global-field.mjs",
+        "./normal-transfer-bridge.mjs",
+        "./normal-condition-transfer.mjs",
+        "./normal-route-dependencies.mjs"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/normal-field-interactions.mjs",
+      "gitBlob": "aa46ea54d0f0bb121f06442cbf46fc77252e9a58",
+      "sha256": "f98bfcdc0bb54b6a8072a39f1f35696361dca4ad7df0fe98947cf81f52166e23",
+      "imports": [
+        "./normal-eye-response.mjs",
+        "./normal-global-field.mjs"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/normal-global-field.mjs",
+      "gitBlob": "c3892fc1cd417bb44ee6ee6914efec8efe6a52e3",
+      "sha256": "fbb3b22f6bb24059688bd222aae99e4c548ec4295869ab2f7a6590e20a10d2fd",
+      "imports": [
+        "./normal-eye-response.mjs",
+        "./exact-time.mjs"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/tenkai02-fixed.mjs",
+      "gitBlob": "25d3375d73dcb2379e31742a90d4c53039f72a16",
+      "sha256": "f187e76b202eb4681047cbca389c1192c66045e2046ae31fe3f661a8b26fed64",
+      "imports": []
+    },
+    {
+      "path": "implementation/reborn2-pilot/normal-transfer-bridge.mjs",
+      "gitBlob": "aa0059407180575b1ba9dad809e89ee1f0cee117",
+      "sha256": "7694de9e46d797482acdd044ba2f37cb31dd373d5f12b9870ee1cbf6161da620",
+      "imports": [
+        "./tenkai02-fixed.mjs",
+        "./normal-global-field.mjs",
+        "./normal-eye-response.mjs"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/normal-route-dependencies.mjs",
+      "gitBlob": "bbd14ddd2b9aadb0155cc91c9318806b8e502ae6",
+      "sha256": "c41433e5d17c3018597c7cff56d81273dc6b6cce76d525ffa6b090de244eadbc",
+      "imports": []
+    },
+    {
+      "path": "implementation/reborn2-pilot/tenkai03-fixed.mjs",
+      "gitBlob": "925d912d3f4a53f86e5496ff0256bbd848421663",
+      "sha256": "ba0aefa02f769dd8ff8a0884335950513870ca2b51b2436aad49c0c3e674dd59",
+      "imports": []
+    },
+    {
+      "path": "implementation/reborn2-pilot/tenkai04-fixed.mjs",
+      "gitBlob": "b78a67991ebaa42c5045e02dec8c56043327de9e",
+      "sha256": "b39e79d1c7157c8f0d3854efda9637cff41b3846b0f4c9b92ec338c953f98a83",
+      "imports": []
+    },
+    {
+      "path": "implementation/reborn2-pilot/sabc02-fixed.mjs",
+      "gitBlob": "9cee378ed829033230a20f7bed71006d5c1c2461",
+      "sha256": "e1bc7c178551545dc088c7a01db4bab432b945e9a8ebfd1b50b21af644323f1f",
+      "imports": [
+        "node:util"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/normal-condition-transfer.mjs",
+      "gitBlob": "d8e929f1033fe0572e19306fe4338ad1de29c735",
+      "sha256": "8515c17cec8a02a60b49bc1ef71f48a5b483a847dfd13015ce71ca8be2bd45c2",
+      "imports": [
+        "./tenkai03-fixed.mjs",
+        "./tenkai04-fixed.mjs",
+        "./tenkai06.mjs",
+        "./normal-tenkai05-bridge.mjs",
+        "./normal-global-field.mjs"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/normal-whole-field-output.mjs",
+      "gitBlob": "122de5149107f80ad701e0ee956f7ceb1dcb26de",
+      "sha256": "75668e5dd438d4a6572cc90afdbe13562ae21d3f47897d321ebc43d232c72519",
+      "imports": [
+        "./sabc02-fixed.mjs",
+        "./normal-global-field.mjs"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-work47/patch-fragments.json",
+      "gitBlob": "0cc73a807bec2c7b445ba83292eae925a445c640",
+      "sha256": "dcd73b6b0cea65ede1ee6696535c343cf0f94314e6faab474a529219c1c8659b",
+      "imports": []
+    },
+    {
+      "path": "implementation/reborn2-work47/support/source-types.mjs",
+      "gitBlob": "c8939999c8a57c7e18bcd5e59a4018a267c47e0b",
+      "sha256": "7210cc50bc2405cc21a9c257fb20c7f3f513ba19b61f2f45545c70775bd2a927",
+      "imports": [
+        "node:assert/strict",
+        "./consumer/normal-value-contract.mjs"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-work47/support/source-ledger.mjs",
+      "gitBlob": "5a6e1fea5a84a021fbc5c6aa0db9b952c57b6d20",
+      "sha256": "4a96a49c2eafc7fffc2dc77d779d9a7f5bc6a0d792acb1bbbf349d35c2493bd8",
+      "imports": [
+        "node:assert/strict",
+        "node:crypto",
+        "./consumer/work33-graph-guard.mjs",
+        "./consumer/exact-time.mjs",
+        "./relation-boundary.mjs",
+        "./source-types.mjs"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-work47/support/relation-boundary.mjs",
+      "gitBlob": "1d210234dbfea28eb26a1d5375ee1f9cae9094cd",
+      "sha256": "f63e6cf9bd81426a0b50192592ffa90cd8e7a44e84ab915462a5fb263ff54ea9",
+      "imports": [
+        "node:assert/strict",
+        "node:crypto",
+        "./consumer/exact-time.mjs",
+        "./consumer/work33-graph-guard.mjs"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-work47/support/consumer/normal-value-contract.mjs",
+      "gitBlob": "a9b0b3b718078d8b506812bc7daa0035938ac082",
+      "sha256": "3a2f0e046da4a0a6b24df55612c5e7b861a272ce09788c1cfb281d9ad6ef1781",
+      "imports": []
+    },
+    {
+      "path": "implementation/reborn2-work47/support/consumer/work33-graph-guard.mjs",
+      "gitBlob": "847381fcd754cedf839b398879523fe474aa38a8",
+      "sha256": "45393ee5e0af08bd65e3745191fea6b881aee1d67978b7d5b37639fc7cd5c138",
+      "imports": [
+        "node:assert/strict",
+        "node:crypto",
+        "./normal-value-contract.mjs",
+        "./exact-time.mjs"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-work47/support/consumer/exact-time.mjs",
+      "gitBlob": "199be40f602f41c063fb2a352be06a76fda22c2a",
+      "sha256": "0626fe50ff8e397494ed0ac68a0fab33a7b3ca0d41fc9e871f91e4c8572e1cc9",
+      "imports": []
+    },
+    {
+      "path": "implementation/reborn2-pilot/tenkai05.mjs",
+      "gitBlob": "b2c72bb012bcb61af8f27b0ce25860e8a9bbeff0",
+      "sha256": "540259fd6cd46bdc017f8a17020007cbb0453ad9e1f572c42045ee2274c770fe",
+      "imports": []
+    },
+    {
+      "path": "implementation/reborn2-pilot/normal-tenkai05-bridge.mjs",
+      "gitBlob": "6da8ad4f6506bc90439ae85f7ed0be9d34c3789f",
+      "sha256": "9d4c01ad407ca252154f077fd57e8bb002d088ddbbfc6521d9fc5c1936044411",
+      "imports": [
+        "./tenkai05.mjs"
+      ]
+    },
+    {
+      "path": "implementation/reborn2-pilot/tenkai06.mjs",
+      "gitBlob": "1daa593af80f64459e864e22de0e8a364acd222e",
+      "sha256": "7f31e59b4f33f1d378c9874fc8f1f455d851b5f2fbd9eeba195bdbb41c2ac802",
+      "imports": [
+        "./tenkai05.mjs"
+      ]
+    }
+  ],
+  "builtins": [
+    "node:assert/strict",
+    "node:crypto",
+    "node:fs",
+    "node:path",
+    "node:util"
+  ],
+  "dataRead": "implementation/reborn2-work09/normal-material-115.json",
+  "runtime": {
+    "node": "22.16.0",
+    "v8": "12.4.254.21-node.26",
+    "openssl": "3.0.16",
+    "platform": "linux",
+    "arch": "x64",
+    "nodeExecutableSHA256": "8142d37c6f2f372ef040419e7a111a6baf17df89f8078d02447d6c639ae20c1d",
+    "referenceOnly": true,
+    "linkedLibrariesSHA256": {
+      "/lib/x86_64-linux-gnu/libdl.so.2": "295fa521a03cd2faa99974f378c9e23dd622021ec7d32bcad4f8ea61aec8a872",
+      "/lib/x86_64-linux-gnu/libstdc++.so.6": "972bb2a18b71140dab0240f8a1f68ab3fb1d56bcd4c4f824a91b70888faf5a00",
+      "/lib/x86_64-linux-gnu/libm.so.6": "6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3",
+      "/lib/x86_64-linux-gnu/libgcc_s.so.1": "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af",
+      "/lib/x86_64-linux-gnu/libpthread.so.0": "85e21f7dba0394411d00959176fd18b470e575b0b05f1f4f41e5636802ce0500",
+      "/lib/x86_64-linux-gnu/libc.so.6": "fa430b8f298f817a266046af84a77533185ad6fc4406c7d3787b5a0a0c207826",
+      "/lib64/ld-linux-x86-64.so.2": "438c546d8e8cc48496bf3a95f753051afd9db66a629a74e31a9ded71586b56e0"
+    }
+  },
+  "isolation": {
+    "nativeProcessPermissionRequired": true,
+    "noWrites": true,
+    "noChildProcess": true,
+    "noWorkers": true,
+    "noAddons": true,
+    "networkIsolation": "EXTERNAL_OS_ENFORCEMENT_REQUIRED_NOT_VERIFIED",
+    "sourceRuntimeRights": "NOT_APPROVED",
+    "normalAdmission": "NOT_APPROVED",
+    "runtimeRelease": false
+  }
+}
