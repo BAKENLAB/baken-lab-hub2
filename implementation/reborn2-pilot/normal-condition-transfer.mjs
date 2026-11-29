@@ -1,6 +1,8 @@
 // Codex33 integration: exact specialist functions, no invented transfer measures.
 import {inspectShifts,createConditionReviewer} from './tenkai03-fixed.mjs';
 import {createAbilityDeriver} from './tenkai04-fixed.mjs';
+import {observedRoutes} from './tenkai06.mjs';
+import {reviewTenkai05Projection} from './normal-tenkai05-bridge.mjs';
 import {validateRaceEvidence,registryEvents} from './normal-global-field.mjs';
 const arr=x=>Array.isArray(x)?x:[];
 const freeze=x=>{if(x&&typeof x==='object'&&!Object.isFrozen(x)){Object.values(x).forEach(freeze);Object.freeze(x);}return x;};
@@ -13,6 +15,8 @@ export function reviewConditionTransfer({issued,current,horse,role,history,indir
  validateRaceEvidence(issued,current);
  const events=registryEvents(issued.registry,current);
  const possible=issued.inventory.possible;
+ const tenkai05=reviewTenkai05Projection({current,events,field:possible});
+ const tenkai06=observedRoutes({current,events,field:possible,blockedEvents:issued.blockedEvents});
  const own=possible.find(r=>r.horse===horse);
  const target=conditions({...current,...{gate:own?.gate,weightG:own?.weightG}});
  // Actual individual past/current contrasts, separately from causal shifts.
@@ -38,5 +42,5 @@ export function reviewConditionTransfer({issued,current,horse,role,history,indir
  const four=createAbilityDeriver(x=>x===c4?c4:null)(c4,scenarioId);
  const unknown=uniq(changes.flatMap(r=>r.dimensions.filter(d=>d.state==='UNKNOWN'||d.state==='CHANGE_UNRESOLVED').map(d=>d.dimension)));
  const holds=uniq([...arr(three.reasons),...arr(four.reasons),'MEASURED_CONDITION_RESPONSE_AND_RESIDUAL_UNBOUND','JOINT_PHYSICAL_SCENARIO_UNBOUND','OFFICIAL_OUTCOME_APPLICABILITY_UNBOUND','TENKAI03_04_CONTRACT_NOT_ADOPTED',...(issued.conflicts.length?['RACE_WIDE_EVIDENCE_CONFLICT']:[])]);
- return freeze({state:'HELD',scope:'CODEX33_TENKAI03_04_RESEARCH_REVIEW',scenarioId,changes,unknownDimensions:unknown,relativeFindingIds:indirectFindings.map(f=>f.findingId),conditionReview:three,abilityReview:four,conditionalElapsedBounds:null,logicalRankUpper:null,routes:['WIN','PLACE'].map(kind=>({kind,state:'HELD',holds,affirmativeRefs:[],logicalSufficiency:null,officialOutcome:'HELD'})),formalGrade:null});
+ return freeze({state:'HELD',scope:'CODEX33_TENKAI03_04_RESEARCH_REVIEW',scenarioId,changes,unknownDimensions:unknown,relativeFindingIds:indirectFindings.map(f=>f.findingId),conditionReview:three,abilityReview:four,tenkai05,tenkai06,conditionalElapsedBounds:null,logicalRankUpper:null,routes:['WIN','PLACE'].map(kind=>({kind,state:'HELD',holds,affirmativeRefs:[],logicalSufficiency:null,officialOutcome:'HELD'})),formalGrade:null});
 }
