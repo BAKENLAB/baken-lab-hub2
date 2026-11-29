@@ -1,7 +1,7 @@
 name: REBORN2 Codex32 code-only global field validation
 on:
   push:
-    branches: [research/reborn2-codex32-20261129]
+    branches: [research/reborn2-codex32-native-20261129]
     paths:
       - '.github/workflows/reborn2-codex32-native.yml'
       - 'implementation/reborn2-pilot/codex32-native-load.mjs'
