@@ -45,3 +45,19 @@ export function verifyEvidenceGraph(graph){
  }}
  return nodes;
 }
+
+// Work47 sidecar verification; no new DIAGNOSTIC_SOURCE_FIELD admitted.
+import {validateWork47EventValue} from './normal-value-contract.mjs';
+import {createHash as work47Hash} from 'node:crypto';
+const work47Digest=x=>work47Hash('sha256').update(JSON.stringify(x)).digest('hex');
+export function verifyWork47EventGraph(graph,projection){
+ const nodes=verifyEvidenceGraph(graph);
+ if(projection?.schema!=='WORK47_HELD_EVENT_PROJECTION_1'||projection.cutoff!==graph.cutoff||!Array.isArray(projection.rows)||!projection.rows.length)throw Error('WORK47_PROJECTION_SCOPE');
+ const {digest,...body}=projection;if(work47Digest(body)!==digest||['analysisAllowed','formalAdmission','publicationAllowed','persistenceAllowed'].some(k=>body[k]!==false))throw Error('WORK47_PROJECTION_DIGEST_OR_FLAGS');
+ const events=new Map();for(const e of graph.events){if(events.has(e.eventId))throw Error('WORK47_DUPLICATE_EVENT');events.set(e.eventId,e);}
+ const ids=new Set(),bindings=[];for(const row of projection.rows){const p=row.source,m=p?.material,e=events.get(p?.eventId),root=nodes.get(e?.eventRoot);
+ if(!p||p.kind!=='WORK46_HELD_EVENT_SOURCE_1'||p.owner!==null||p.mappingState!=='UNREVIEWED_PROPOSAL'||!m||!validateWork47EventValue(m.field,m.unit,m.semantic,m.value)||row.id!==work47Digest(p)||ids.has(row.id)||['analysisAllowed','formalAdmission','publicationAllowed','persistenceAllowed'].some(k=>row[k]!==false))throw Error('WORK47_SOURCE_ROOT');
+ if(!e||root?.kind!=='DIAGNOSTIC_EVENT_IDENTITY'||root.payload.id!==p.eventId||root.payload.role!==e.role||(p.sourceRole!=='CLASS_RULE'&&p.sourceRole!==e.role))throw Error('WORK47_EVENT_OWNER');ids.add(row.id);
+ const b={kind:'WORK47_HELD_EVENT_BINDING_1',event:p.eventId,field:m.field,owner:null,depends:[e.eventRoot,row.id].sort()};bindings.push(Object.freeze({...b,depends:Object.freeze(b.depends),id:work47Digest(b)}));}
+ return Object.freeze({schema:'WORK47_HELD_BINDINGS_1',projectionDigest:digest,bindings:Object.freeze(bindings),analysisAllowed:false,formalAdmission:false,publicationAllowed:false,persistenceAllowed:false});
+}
