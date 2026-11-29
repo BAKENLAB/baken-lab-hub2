@@ -17,6 +17,7 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: |
+            .github/workflows/reborn2-codex34-native.yml
             implementation/reborn2-pilot
             implementation/reborn2-work47
             implementation/reborn2-work09/normal-material-115.json
