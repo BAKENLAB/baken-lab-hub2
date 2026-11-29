@@ -39,7 +39,7 @@ export function adaptLegacyFacts(input){
   for(const k of allowed){
    if(!Object.hasOwn(fs??{},k)){hold(path+'.'+k,'NOT_SUPPLIED');continue;}
    const v=fs[k];if(!validObject(v)||v.value===null||v.value===undefined||v.value===''){hold(path+'.'+k,'MISSING_VALUE');continue;}
-   const f=pick(v,factKeys);if(owner){f.scope=currentRace.includes(k)?'CURRENT_RACE':'CURRENT_RUNNER';f.horseId=f.scope==='CURRENT_RACE'?null:owner;f.target=ct;}
+   const f=pick(v,factKeys);if(owner){f.scope=currentRace.includes(k)?'CURRENT_RACE':'CURRENT_RUNNER';f.horseId=f.scope==='CURRENT_RACE'?null:owner;f.target=ct;if((Object.hasOwn(v,'scope')&&v.scope!==f.scope)||(Object.hasOwn(v,'horseId')&&v.horseId!==f.horseId)||(Object.hasOwn(v,'target')&&!same(v.target,ct))){hold(path+'.'+k,'CURRENT_SOURCE_SCOPE_CONFLICT');continue;}}
    if(validate(path+'.'+k,b=>probe(b,{[k]:f})))out[k]=f;
   }
   return out;
@@ -114,6 +114,7 @@ export function adaptLegacyFacts(input){
  // Current facts already returned by Work25 currentEvidence (Map) or Work33 current.byHorse.
  const current=input.current instanceof Map?[...input.current].map(([no,facts])=>({no,facts})):arr(input.current?.byHorse);
  const currentGroups=new Map();
+ for(const r of roster)if(!current.some(h=>h.no===r.no))for(const k of [...currentRace,...currentRunner])hold('current.no'+r.no+'.'+k,'NOT_SUPPLIED');
  for(const [i,h] of current.entries()){
   const row=shell.current.byHorse.find(r=>r.no===h.no);
   if(!row||(h.horseId!==undefined&&h.horseId!==row.horseId)){hold('current.'+i,'CURRENT_IDENTITY_HELD');continue;}
@@ -124,6 +125,8 @@ export function adaptLegacyFacts(input){
  for(const [kind,source] of [['peers',input.local?.peers],['laps',input.local?.laps]])for(const [i,z] of arr(source).entries()){if(validate('local.'+kind+'.'+i,b=>{b.local[kind]=[z];}))shell.local[kind].push(clone(z));}
  // Never expose scores, odds, picks, target results or arbitrary raw payloads.
  const supply=seal(shell),projection=projectWork33(supply);
+ // The projected archive rawRowCount is retained-row cardinality only, never independent starter count.
+ const archiveCoverage=arr(input.archive).map(a=>({event:a.event,suppliedRows:arr(a.rows).length+arr(a.unboundRows).length,retainedRows:supply.archive.find(e=>e.event===a.event)?.rows.length??0,independentStarterCountVerified:false}));
  const mappedFacts=projection.history.reduce((n,h)=>n+Object.keys(h.facts).length,0)+projection.archive.reduce((n,a)=>n+Object.keys(a.context).length+a.rows.reduce((m,r)=>m+Object.keys(r.facts).length,0),0)+projection.current.byHorse.reduce((n,h)=>n+Object.keys(h.facts).length,0);
- return {schema:'WORK49_LEGACY_TO_REBORN2_CANDIDATE_1',supply,projection,held,summary:{roster:roster.length,history:supply.history.length,cancelled:supply.cancelled.length,archive:supply.archive.length,validatedFactLinks:projection.sourceLinks.length,mappedFacts,holds:held.length},formalAdmission:false,analysisAllowed:false,persistenceAllowed:false,publicationAllowed:false};
+ return {schema:'WORK49_LEGACY_TO_REBORN2_CANDIDATE_1',supply,projection,held,archiveCoverage,summary:{roster:roster.length,history:supply.history.length,cancelled:supply.cancelled.length,archive:supply.archive.length,validatedFactLinks:projection.sourceLinks.length,mappedFacts,holds:held.length},formalAdmission:false,analysisAllowed:false,persistenceAllowed:false,publicationAllowed:false};
 }
