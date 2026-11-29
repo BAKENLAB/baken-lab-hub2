@@ -206,3 +206,14 @@ export function verifyOriginalFactCoverage(supply,projection,graph,nodes,links,g
  return {originalFactSlots:inventory.length,rootSlots:ledger.reduce((n,x)=>n+x.roots.length,0),ledger,scope:'MAPPED_FACT_INVENTORY_NOT_ALL_PROVIDER_MATERIALS'};
 }
 const uniqCoverage=x=>[...new Set(x)].sort();
+
+// Work47: rederive every proposed source from original bytes; retain old closure.
+import {projectWork47EventSources} from './work33-typed-projection.mjs';
+import {verifyWork47EventGraph} from './work33-graph-guard.mjs';
+export function verifyWork47SourceClosure(graph,projection,supply,graphHeld,originals,proposed){
+ const legacy=verifySourceClosure(graph,projection,supply,graphHeld);
+ const rebuilt=projectWork47EventSources(originals,graph.cutoff);
+ if(JSON.stringify(rebuilt)!==JSON.stringify(proposed))throw Error('WORK47_ORIGINAL_REPROJECTION_MISMATCH');
+ const bound=verifyWork47EventGraph(graph,rebuilt);
+ return Object.freeze({schema:'WORK47_HELD_SOURCE_CLOSURE_1',legacyRootSlots:legacy.rootSlots,proposalDigest:rebuilt.digest,bindingCount:bound.bindings.length,analysisAllowed:false,formalAdmission:false,publicationAllowed:false,persistenceAllowed:false});
+}
