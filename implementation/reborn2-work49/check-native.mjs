@@ -1,0 +1,12 @@
+import {adaptLegacyFacts} from './legacy-to-reborn2.mjs';
+import {runWork33Consumer} from '../reborn2-pilot/work33-consumer.mjs';
+import assert from 'node:assert/strict';
+let reads=0;
+const poison={roster:[],history:[],get score(){reads++;throw Error('score read')},get odds(){reads++;throw Error('odds read')},get top5(){reads++;throw Error('top5 read')}};
+assert.throws(()=>adaptLegacyFacts(null),/LEGACY_WORK22_INPUT_REQUIRED/);
+assert.throws(()=>adaptLegacyFacts(poison),/MISSING_FIELD|TARGET/);
+assert.equal(reads,0);
+let sourceReads=0;
+await assert.rejects(runWork33Consumer(new Proxy({}, {get(){sourceReads++;throw Error('READ')}})),/SOURCE_RIGHTS_AND_NORMAL_ADMISSION_NOT_APPROVED/);
+assert.equal(sourceReads,0);
+console.log(JSON.stringify({node:process.version,importOK:true,invalidInputRejected:true,missingTargetRejected:true,legacyGetterReads:reads,admissionGateUnchanged:true,sourceReads,actualRaceInvocations:0,formal:false}));
