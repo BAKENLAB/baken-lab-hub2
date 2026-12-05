@@ -1,0 +1,3 @@
+import {date,readRelease} from '../lib/public58.mjs';
+export default async function handler(req,res){res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');if(req.method!=='GET'){res.setHeader('Allow','GET');return res.status(405).json({error:'METHOD'});}let d;try{d=date(req.query.date);}catch{return res.status(400).json({error:'DATE'});}try{const p=await readRelease(d,{url:process.env.REBORN2_PUBLIC_SUPABASE_URL,key:process.env.REBORN2_PUBLIC_SUPABASE_PUBLISHABLE_KEY});return res.status(200).json(p??{status:'NOT_PUBLISHED',raceDate:d});}catch{return res.status(503).json({error:'PUBLIC_DATA_UNAVAILABLE'});}}
+
