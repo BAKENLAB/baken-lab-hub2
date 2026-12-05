@@ -7,6 +7,15 @@ export default async function middleware(request) {
   // OAuth consent is independently authenticated by Supabase Auth; keep plugin connection flows functional.
   if (url.pathname === '/login.html' || url.pathname === '/api/lab-login' || url.pathname.startsWith('/oauth/consent/')) return next();
 
+  // REBORN 2 is the deliberately public, read-only surface. Its API reads only
+  // public.reborn2_public_days through the Supabase publishable key; no writer
+  // credential or private analysis material is available in this deployment.
+  if (
+    url.pathname === '/reborn2.html' ||
+    url.pathname === '/reborn2-view.mjs' ||
+    (request.method === 'GET' && url.pathname === '/api/reborn2-public')
+  ) return next();
+
   // JBC commemorative public window: pages plus read-only HUB endpoints only.
   if (isPublicFreeWindow()) {
     if (!url.pathname.startsWith('/api/')) return next();
