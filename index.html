@@ -1,125 +1,37 @@
 <!doctype html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#090b0f" />
-  <title>LAB HUB｜BAKEN LAB</title>
-  <link rel="manifest" href="/manifest.webmanifest" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
-  <link rel="apple-touch-icon" href="/icon-192.png" />
-  <style>
-    :root{color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans JP',sans-serif;--bg:#090b0f;--panel:#101319;--line:#272d36;--text:#f6f7f9;--muted:#8993a0;--accent:#c8ff4d;--eye:#ffcf57;--good:#7ef0c5}
-    *{box-sizing:border-box}html{background:var(--bg)}body{margin:0;min-width:320px;min-height:100vh;background:radial-gradient(circle at 88% 1%,rgba(200,255,77,.045),transparent 23%),var(--bg);color:var(--text)}
-    a{color:inherit;text-decoration:none}.shell{width:min(100%,760px);margin:0 auto;padding:26px 14px 44px}
-    .brand{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand-mark{color:var(--accent);font-size:11px;font-weight:950;letter-spacing:.14em}.live{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 18px rgba(200,255,77,.55)}
-    .hero{padding:19px 2px 22px}.hero h1{margin:0;font-size:31px;letter-spacing:-.055em}.hero p{margin:9px 0 0;max-width:560px;color:#8c96a3;font-size:10px;line-height:1.65}.hero p strong{color:#cdd4dc}
-    .section-label{margin:0 2px 9px;color:#6f7987;font-size:8px;font-weight:950;letter-spacing:.14em}
-    .hub-grid{display:grid;gap:9px}.hub-card{position:relative;display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:11px;min-height:76px;border:1px solid #303640;border-radius:16px;background:linear-gradient(100deg,#11161d,#0c1015);padding:12px 13px;overflow:hidden}.hub-card:after{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:#57616e}.hub-card.today:after{background:var(--accent)}.hub-card.result:after{background:#9aa8ff}.hub-card.next:after{background:var(--eye)}.hub-card.course:after{background:#6fdcff}.hub-card.blood:after{background:#e68cff}.hub-card.jockey:after{background:#ffcf57}.hub-card.bet:after{background:#ff9f6e}
-    .hub-card.lab5:after{background:#c8ff4d}.lab5 .hub-icon{border-color:rgba(200,255,77,.48);background:rgba(200,255,77,.1);color:#c8ff4d}
-    .hub-icon{display:grid;place-items:center;width:46px;height:46px;border:1px solid #343c47;border-radius:13px;background:#171c23;font-size:18px;font-weight:1000}.today .hub-icon{border-color:rgba(200,255,77,.3);background:rgba(200,255,77,.07);color:var(--accent)}.result .hub-icon{border-color:rgba(154,168,255,.3);background:rgba(154,168,255,.07);color:#b8c2ff}.next .hub-icon{border-color:rgba(255,207,87,.3);background:rgba(255,207,87,.07);color:var(--eye)}.course .hub-icon{border-color:rgba(111,220,255,.3);background:rgba(111,220,255,.07);color:#6fdcff}.blood .hub-icon{border-color:rgba(230,140,255,.3);background:rgba(230,140,255,.07);color:#e68cff}.jockey .hub-icon{border-color:rgba(255,207,87,.3);background:rgba(255,207,87,.07);color:#ffcf57}.bet .hub-icon{border-color:rgba(255,159,110,.3);background:rgba(255,159,110,.07);color:#ff9f6e}
-    .hub-copy{min-width:0}.hub-title{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:1000;letter-spacing:.015em}.hub-sub{margin-top:5px;color:#87919e;font-size:9px;line-height:1.45}.hub-open{color:#9da7b4;font-size:22px;font-weight:800}.new{display:inline-flex;align-items:center;border-radius:999px;background:#d92f3c;color:#fff;padding:3px 7px;font-size:7px;font-weight:1000;letter-spacing:.04em;box-shadow:0 0 12px rgba(217,47,60,.28)}.next .new{animation:newPulse 1.4s ease-in-out infinite}@keyframes newPulse{0%,100%{opacity:1;transform:scale(1);box-shadow:0 0 12px rgba(217,47,60,.28)}50%{opacity:.38;transform:scale(.96);box-shadow:0 0 4px rgba(217,47,60,.12)}}@media(prefers-reduced-motion:reduce){.next .new{animation:none}}
-    .update{margin-top:20px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(180deg,rgba(255,255,255,.022),rgba(255,255,255,.008));padding:12px 13px}.update-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}.update-title{color:var(--accent);font-size:9px;font-weight:950;letter-spacing:.1em}.update-note{color:#606b79;font-size:7px}.update-list{display:grid;gap:8px}.update-item{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding-top:8px;border-top:1px solid #1c222a}.update-item:first-child{padding-top:0;border-top:0}.update-date{color:#6f7a87;font-size:8px;font-weight:850;white-space:nowrap}.update-copy{color:#d7dde4;font-size:9px;font-weight:750;line-height:1.52}
-    details.about{margin-top:11px;border:1px solid #20262e;border-radius:13px;background:#0d1116;padding:0 12px}details.about summary{cursor:pointer;list-style:none;padding:11px 0;color:#8b96a3;font-size:9px;font-weight:900}details.about summary::-webkit-details-marker{display:none}.about-body{padding:0 0 12px;color:#818c99;font-size:9px;line-height:1.65}.about-body strong{color:#c9d1da}.about-body p{margin:0}.about-body p+p{margin-top:7px}
-    footer{display:flex;justify-content:space-between;gap:10px;margin-top:22px;padding-top:15px;border-top:1px solid #151a20;color:#4f5967;font-size:8px}
-    @media(min-width:640px){.hub-grid{grid-template-columns:1fr 1fr}.shell{padding-top:32px}}
-  </style>
-</head>
-<body>
-  <main class="shell">
-    <header class="brand">
-      <div class="brand-mark">BAKEN LAB｜LAB HUB</div>
-      <span class="live" aria-label="online"></span>
-    </header>
-
-    <section class="hero">
-      <h1>馬券に、理由を。</h1>
-      <p><strong>LAB HUB</strong>は、今日の予想、過去の検証、未来の注目馬をそれぞれのコンテンツで楽しむBAKEN LABのホームです。</p>
-    </section>
-
-    <div class="section-label">CONTENTS / 見たいものを選ぶ</div>
-    <nav class="hub-grid" aria-label="LAB HUBコンテンツ">
-      <a class="hub-card today" href="/today.html">
-        <span class="hub-icon">T</span>
-        <span class="hub-copy"><span class="hub-title">TODAY</span><span class="hub-sub">今日のLAB RANK・LAB 🧪 EYE・レース予想を見る</span></span>
-        <span class="hub-open">›</span>
-      </a>
-      <a class="hub-card lab5" href="/lab5.html">
-        <span class="hub-icon">5</span>
-        <span class="hub-copy"><span class="hub-title">LAB 5 <span class="new">NEW</span></span><span class="hub-sub">WIN5対象5レースのHUB上位5頭を比較・選択｜点数・金額を確認</span></span>
-        <span class="hub-open">›</span>
-      </a>
-      <a class="hub-card result" href="/result.html">
-        <span class="hub-icon">R</span>
-        <span class="hub-copy"><span class="hub-title">RESULT</span><span class="hub-sub">事前予想と確定結果を、そのまま振り返る</span></span>
-        <span class="hub-open">›</span>
-      </a>
-      <a class="hub-card next" href="/next.html">
-        <span class="hub-icon">N</span>
-        <span class="hub-copy"><span class="hub-title">LAB NEXT <span class="new">NEW!!</span></span><span class="hub-sub">未来の主役を、ここから。2歳・若駒をデビュー前から追跡</span></span>
-        <span class="hub-open">›</span>
-      </a>
-      <a class="hub-card course" href="/course.html">
-        <span class="hub-icon">C</span>
-        <span class="hub-copy"><span class="hub-title">LAB COURSE</span><span class="hub-sub">競馬場・距離・馬場と、前走からの条件変化をデータで見る</span></span>
-        <span class="hub-open">›</span>
-      </a>
-      <a class="hub-card blood" href="/blood.html">
-        <span class="hub-icon">🧬</span>
-        <span class="hub-copy"><span class="hub-title">LAB BLOOD</span><span class="hub-sub">父・母父が、今日の競馬場と距離でどう走ったかを見る</span></span>
-        <span class="hub-open">›</span>
-      </a>
-      <a class="hub-card jockey" href="/jockey.html">
-        <span class="hub-icon">🏇</span>
-        <span class="hub-copy"><span class="hub-title">LAB JOCKEY</span><span class="hub-sub">騎手が、今日の競馬場・距離でどれくらい走れていたかを見る</span></span>
-        <span class="hub-open">›</span>
-      </a>
-      <a class="hub-card value" href="/value.html">
-        <span class="hub-icon" style="color:#ffd66d;border-color:rgba(255,214,109,.34)">V</span>
-        <span class="hub-copy"><span class="hub-title">LAB VALUE</span><span class="hub-sub">未知の武器 × オッズ｜JRA全場を一括で研究確認（予想順位は不変更）</span></span>
-        <span class="hub-open">›</span>
-      </a>
-      <a class="hub-card bet" href="/bet.html">
-        <span class="hub-icon">B</span>
-        <span class="hub-copy"><span class="hub-title">LAB BET GUIDE</span><span class="hub-sub">単勝・ワイド・3連単など、馬券の種類と使いどころをやさしく解説</span></span>
-        <span class="hub-open">›</span>
-      </a>
-    </nav>
-
-    <section class="update" aria-label="更新情報">
-      <div class="update-head"><div class="update-title">UPDATE / 更新情報</div><div class="update-note">最新2件</div></div>
-      <div id="updateList" class="update-list">
-        <div class="update-item"><div class="update-date">—</div><div class="update-copy">更新情報を読み込み中…</div></div>
-      </div>
-    </section>
-
-    <details class="about">
-      <summary>LAB HUBとは？　＋</summary>
-      <div class="about-body">
-        <p>出走全馬を近走内容・クラス・距離/コース適性・枠・斤量・騎手・脚質・展開などから比較し、人気やオッズに左右されず<strong>LAB RANK</strong>として順位化します。</p>
-        <p><strong>LAB 🧪 EYE</strong>は上位外を再監査し、「今回なら走れる理由」がある馬を拾う独自指標です。</p>
-      </div>
-    </details>
-
-    <footer><span>BAKEN LAB｜馬券ラボ</span><span>LAB HUB</span></footer>
-  </main>
-
-  <script>
-    const API=location.origin+'/api/hub-data';
-    const esc=value=>String(value??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]||c));
-    async function loadUpdates(){
-      try{
-        const url=new URL(API);url.searchParams.set('action','updates');url.searchParams.set('limit','2');
-        const res=await fetch(url,{cache:'no-store'}),data=await res.json();
-        if(!res.ok||!data.ok)throw new Error('update');
-        const rows=Array.isArray(data.updates)?data.updates.slice(0,2):[];
-        if(!rows.length)return;
-        document.querySelector('#updateList').innerHTML=rows.map(x=>`<div class="update-item"><div class="update-date">${esc(String(x.published_on||'').replaceAll('-','.'))}</div><div class="update-copy">${esc(x.body||'')}</div></div>`).join('');
-      }catch{}
-    }
-    loadUpdates();setInterval(loadUpdates,300000);
-    if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})})}
-  </script>
-  <script defer src="/track.js"></script>
-</body>
-</html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090d12">
+<title>BAKEN LAB HUB | REBORN 2</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<style>
+:root{color-scheme:dark;--bg:#090d12;--panel:#141c25;--line:#2b3744;--text:#f5f7fa;--muted:#a4b1c0;--cyan:#70e4ff;--lime:#c8ff4d;--gold:#ffd36e}*{box-sizing:border-box}html{background:var(--bg)}body{margin:0;color:var(--text);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Noto Sans JP","Segoe UI",sans-serif;background:radial-gradient(ellipse at 85% 0%,#16304470,transparent 46%),var(--bg);min-height:100vh}a{color:inherit;text-decoration:none}a:focus-visible,summary:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}main{width:min(100%,700px);margin:auto;padding:19px 14px 38px}h1,h2,p{margin:0}.mast{display:flex;align-items:center;gap:12px}.mark{width:48px;height:48px;border:1px solid #47778a;border-radius:11px;object-fit:cover}.brand{font-size:11px;letter-spacing:.15em;color:var(--cyan);font-weight:900}.wordmark{font-size:24px;font-weight:950;letter-spacing:-.055em;line-height:1.15}.status{margin-left:auto;font-size:10px;color:var(--muted);text-align:right;white-space:nowrap}.status i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--lime);margin-right:4px}.hero{padding:20px 2px 18px}.hero .version{font-size:36px;letter-spacing:-.07em;line-height:1;font-weight:950;color:var(--text)}.hero .version b{color:var(--cyan)}.hero h1{font-size:20px;letter-spacing:.015em;margin-top:10px;font-weight:850}.hero p{font-size:12px;color:var(--muted);margin-top:6px}.primary{display:block;border:1px solid #7dba58;border-radius:15px;padding:15px;background:linear-gradient(130deg,#263b24,#15211d 62%,#141c25);box-shadow:0 9px 30px #0003}.primary .eyebrow{font-size:10px;letter-spacing:.15em;color:var(--lime);font-weight:900}.primary-top{display:flex;justify-content:space-between;align-items:center;margin-top:4px;gap:10px}.primary h2{font-size:28px;letter-spacing:-.04em;line-height:1.1}.primary .go{font-size:26px;color:var(--lime)}.primary p{font-size:13px;color:#d2e3d3;margin-top:8px}.venues{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}.venue{border:1px solid #4b6547;background:#0d1715a0;border-radius:8px;padding:8px 3px;text-align:center;font-weight:800;font-size:14px}.venue small{display:block;font-size:10px;color:#b3c3b2;font-weight:500}.primary-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:#b8d5b2}.primary-foot strong{font-size:14px;color:var(--lime)}.section-label{font-size:10px;color:var(--muted);font-weight:850;letter-spacing:.11em;margin:20px 2px 8px}.update{border:1px solid var(--line);border-radius:11px;background:#101820;padding:11px 12px;margin-top:13px}.update-head{display:flex;justify-content:space-between;align-items:center;color:var(--cyan);font-size:11px;font-weight:850;letter-spacing:.05em}.update-item{display:grid;grid-template-columns:55px 1fr;gap:8px;padding:9px 0 0;font-size:11px;color:#c9d3dc}.update-date{font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}.update-item+.update-item{border-top:1px solid var(--line);margin-top:8px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tile{display:flex;flex-direction:column;justify-content:space-between;gap:9px;min-height:115px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:11px;position:relative}.tile:hover{border-color:#617385}.tile-top{display:flex;align-items:center;gap:7px;justify-content:space-between}.ico{font-weight:850;font-size:16px;color:var(--c,var(--cyan));display:grid;place-items:center;min-width:30px;height:30px;background:#0b1119;border:1px solid #374858;border-radius:8px}.arrow{color:#aebccc;font-size:19px;line-height:1}.tile h2{font-size:15px;line-height:1.15;letter-spacing:.02em}.tile p{font-size:11px;color:var(--muted);line-height:1.45;margin-top:4px}.tag{font-size:9px;color:#aebccc;font-weight:500}.legacy{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#10151b;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:8px;font-size:13px}.legacy small{display:block;color:var(--muted);font-size:10px}.about{margin-top:14px;padding:12px;background:#101820;border:1px solid var(--line);border-radius:10px;font-size:12px;color:var(--muted)}.about summary{cursor:pointer;color:var(--text);font-weight:700}.about p{margin:10px 0 0}.about strong{color:var(--text)}footer{display:flex;justify-content:space-between;align-items:center;margin:18px 2px 0;color:var(--muted);font-size:10px}@media(max-width:350px){main{padding:14px 10px 30px}.tile{padding:10px}.hero .version{font-size:32px}.tile h2{font-size:14px}}
+</style></head><body><main>
+<header class="mast"><img class="mark" src="/icon-192.png" alt="BAKEN LAB HUB"><div><div class="brand">BAKEN LAB</div><div class="wordmark">LAB HUB</div></div><div class="status"><i></i>試験公開<br>REBORN 2</div></header>
+<section class="hero"><div class="version">REBORN <b>2</b></div><h1>馬券に、理由を。</h1><p>人気ではなく、馬の能力と走る理由を分析する。</p></section>
+<a class="primary" href="/reborn2-trial-20261212.html" aria-label="TODAY 二代目 今日の分析を見る"><div class="eyebrow">2026.12.12 SAT / TODAY</div><div class="primary-top"><h2>今日の分析</h2><span class="go">›</span></div><p>全頭SABC・LAB 🧪 EYE</p><div class="venues"><div class="venue">中山<small>1R掲載</small></div><div class="venue">阪神<small>1R掲載</small></div><div class="venue">中京<small>1R掲載</small></div></div><div class="primary-foot"><span><strong>3 / 36R</strong> 掲載済み</span><span>試験版を見る ›</span></div></a>
+<section class="update" aria-label="更新情報"><div class="update-head"><span>UPDATE / 更新情報</span><span style="color:var(--muted);font-weight:500">最新情報</span></div><div class="update-item"><span class="update-date">12.12</span><span>REBORN 2 試験公開。3開催場の全頭評価を掲載。</span></div><div id="updateList"></div></section>
+<div class="section-label">CONTENTS / LAB コンテンツ</div>
+<nav class="grid" aria-label="LAB HUBコンテンツ">
+<a class="tile" href="/result.html" style="--c:#aabaff"><div class="tile-top"><span class="ico">R</span><span class="arrow">›</span></div><div><h2>RESULT <span class="tag">従来版</span></h2><p>事前予想と確定結果を振り返る。</p></div></a>
+<a class="tile" href="/next.html" style="--c:#ffd36e"><div class="tile-top"><span class="ico">N</span><span class="arrow">›</span></div><div><h2>LAB NEXT</h2><p>未来の主役。2歳・若駒の追跡。</p></div></a>
+<a class="tile" href="/course.html"><div class="tile-top"><span class="ico">C</span><span class="arrow">›</span></div><div><h2>LAB COURSE</h2><p>競馬場・距離・馬場と条件変化。</p></div></a>
+<a class="tile" href="/blood.html" style="--c:#e8a5ff"><div class="tile-top"><span class="ico">🧬</span><span class="arrow">›</span></div><div><h2>LAB BLOOD</h2><p>父・母父の条件別成績。</p></div></a>
+<a class="tile" href="/jockey.html" style="--c:#ffd36e"><div class="tile-top"><span class="ico">🏇</span><span class="arrow">›</span></div><div><h2>LAB JOCKEY</h2><p>騎手の競馬場・距離別データ。</p></div></a>
+<a class="tile" href="/value.html" style="--c:#ffd36e"><div class="tile-top"><span class="ico">V</span><span class="arrow">›</span></div><div><h2>LAB VALUE</h2><p>未知の武器と市場評価の研究。</p></div></a>
+<a class="tile" href="/lab5.html" style="--c:var(--lime)"><div class="tile-top"><span class="ico">5</span><span class="arrow">›</span></div><div><h2>LAB 5 <span class="tag">従来版</span></h2><p>WIN5対象レースの比較ツール。</p></div></a>
+<a class="tile" href="/bet.html" style="--c:#ffb18a"><div class="tile-top"><span class="ico">B</span><span class="arrow">›</span></div><div><h2>LAB BET GUIDE</h2><p>馬券の種類と基本を解説。</p></div></a>
+</nav>
+<a class="legacy" href="/today.html"><span>従来版 TODAY<small>初代の分析・公開済みFROZENはこちら</small></span><span>›</span></a>
+<details class="about"><summary>BAKEN LAB REBORN 2 とは？</summary><p><strong>RANK100 + EYE15</strong>で出走全馬を分析。基礎能力・現在能力・相手比較・展開耐性・条件変化の5観点から判断し、S・A・B・Cで表示します。順位や評価頭数に固定枠を設けません。</p><p><strong>LAB 🧪 EYE</strong>は独立して発見した能力を評価し、最終選出の段階でのみ単勝10倍以上という条件を確認します。能力評価自体に人気・オッズを使用しません。</p><p>現在は試験公開です。正式FROZEN・全開催場の一括分析・個馬分析理由の公開接続は未完了です。従来コンテンツは維持しています。</p></details>
+<footer><span>BAKEN LAB｜馬券ラボ</span><span>REBORN 2</span></footer>
+</main><script>
+const esc=v=>String(v??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+async function loadUpdates(){try{const u=new URL('/api/hub-data',location.origin);u.searchParams.set('action','updates');u.searchParams.set('limit','1');const r=await fetch(u,{cache:'no-store'}),d=await r.json();if(!r.ok||!d.ok)return;const x=Array.isArray(d.updates)?d.updates[0]:null;if(x)document.querySelector('#updateList').innerHTML='<div class="update-item"><span class="update-date">'+esc(String(x.published_on||'').replaceAll('-','.'))+'</span><span>'+esc(x.body||'')+'</span></div>'}catch{}}
+loadUpdates();setInterval(loadUpdates,300000);
+if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
+</script><script defer src="/track.js"></script></body></html>
