@@ -4,7 +4,7 @@ import { isAuthenticated, isPublicFreeWindow } from '../auth-utils.js';
 // Use Web Request/Response API to match middleware and login session parsing.
 export const config = { runtime: 'edge' };
 
-const allowed = new Set(['health','updates','lab_next','lab_jockey','lab_blood','lab_course','list','prediction','market','results']);
+const allowed = new Set(['health','updates','lab_next','lab_jockey','lab_blood','lab_course','list','prediction','market','results','reborn2_market']);
 const head = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
 
 // A tiny authenticated view of the actual selected EYE's saved evidence.
@@ -51,7 +51,12 @@ export default async function handler(request) {
   const action = input.searchParams.get('action') || 'health';
   if (!allowed.has(action) || input.search.length > 2048) return new Response('Bad request', { status: 400, headers: head });
   const upstream = new URL('https://qjlvsndiqjfsfjinilig.supabase.co/functions/v1/hub2-api');
-  upstream.search = input.search;
+  if (action === 'reborn2_market') {
+    upstream.pathname = '/functions/v1/reborn2-market-display';
+    upstream.searchParams.set('date', input.searchParams.get('date') || '');
+  } else {
+    upstream.search = input.search;
+  }
   const upstreamSecret = process.env.LAB_HUB_UPSTREAM_SECRET;
   if (!upstreamSecret || upstreamSecret.length < 40) return new Response('Proxy unavailable', { status: 503, headers: head });
   const headers = new Headers({ Accept: 'application/json', 'X-Lab-Hub-Gate': upstreamSecret });
