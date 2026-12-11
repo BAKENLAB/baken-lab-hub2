@@ -4,6 +4,8 @@ import { COOKIE_NAME, SESSION_TTL_SECONDS, SESSION_REFRESH_WINDOW_SECONDS, authe
 // Applied before cached/static content: fail closed if either secret is missing.
 export default async function middleware(request) {
   const url = new URL(request.url);
+  // Owner-authorized trial snapshot only. No legacy HUB or API access changes.
+  if ((request.method === 'GET' || request.method === 'HEAD') && url.pathname === '/reborn2-trial-20261211.html') return next();
   // OAuth consent is independently authenticated by Supabase Auth; keep plugin connection flows functional.
   if (url.pathname === '/login.html' || url.pathname === '/api/lab-login' || url.pathname.startsWith('/oauth/consent/')) return next();
 
