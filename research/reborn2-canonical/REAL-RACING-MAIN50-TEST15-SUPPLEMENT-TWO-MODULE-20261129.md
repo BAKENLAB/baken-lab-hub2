@@ -1,0 +1,16 @@
+# Main50 Test15 supplement — two-module independent native controls
+2026-11-29 JST. Prior audit b87a1c73313d975473fa37a1a679acaa89ba5bd9; executable 476424e3b8c8060cab8330e3e7280035cc225c25. Not full Test15. Test14 report 0d9f1008a36c1ac533c11cdd1616ebf5d86078eb already accepted partially, duplicate submission is not new evidence.
+Exact retrieved source bytes independently SHA256/git hash-object verified against lock:
+- normal-eye-response.mjs 88d99989d7351f89be3bba49db2df49b773d8d42d5a3cf2889f4efa8b09d22d4 / c7d5c1ac0db3bb963bf207b57b4189915b0f7dfd
+- normal-field-interactions.mjs d3a3da187dd16d7246f3488a23b40c41214b32b5cb41658eb791e3c122a62940 / b908b9865df56dd93ac3e8316d690654c3558048
+Native Node v22.16.0, command node --permission --allow-fs-read="$PWD" probe.mjs. Two outputs byte-identical. Local probe SHA e3150980c28c66d19272a2989de48997a1ad5d8fb46ef20a3d67f4d37a2037b8; receipt SHA3991b89b2c3f739d2815fbd15aae251ac486f4700bcf3d2b4cc1a3c2b2aaf919. Code and receipt preserved in local companion ZIP if shared; this markdown alone is not the exact probe bytes.
+21 checks 15 exact matches 6 mismatch. All 9 response controls matched: invalid rank0,-1,1.5,9/count8 held; unknown rival held; valid finish conditional support; DID_NOT_FINISH held; starterBound false held; duplicate response event held. 6 pair controls matched: inventory6; null evidence no global hold and evidenceSupplied false; empty evidence forward hold; unknown X three related holds; bound-shape observed; reversal event A detected.
+Six new pair helper gaps (not actual source graph failures):
+- missing-grid-held expected HELD actual OBSERVED_PAIR_RESPONSE
+- invalid-ordinal-held expected HELD actual OBSERVED_PAIR_RESPONSE
+- missing-event-held expected HELD actual OBSERVED_PAIR_RESPONSE
+- empty-refs-held expected HELD actual OBSERVED_PAIR_RESPONSE
+- duplicate-history-one-logical-observation expected1 actual2
+- conflicting-same-event-held expected HELD actual OBSERVED_PAIR_RESPONSE.
+Reused Test14 detached four-symbol field, subject OTHER, L/R FORWARD, X OTHER. Pair witness isolated symbol A, L/R, grid CORNER:2,3,4, ordinal endpoints L1->2 R2->1, refs[A]; mutate grid null, L0->-1, event null, refs[], duplicate identical, conflict L1->1 R2->2. Not official evidence or new racing study. OBSERVED_PAIR_RESPONSE is helper state, not support of actual horse. Upstream context may prevent malformed witnesses; validate at boundary and trace actual extraction, preserve conflicting sources and merge logical duplicates. Do not infer global scenario from pairwise evidence.
+Full original84, separate EYE15 followup, 25-file lock/24-module verification, EYE07/EYE04, full primary pair-aware effects not independently executed here. No formal runtime approval or OS isolation attestation; no full NORMAL, actual data or production changes. Fixed V48/115/118/826/5 axes/SABC/historical484/884/eight stages maintained. Formal0/8. Supplemental record only; do not replace the dedicated Test15 task or add to historical counts.
