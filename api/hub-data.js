@@ -63,7 +63,24 @@ export default async function handler(request) {
         const body = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
         const data = JSON.parse(body);
         if(data.date !== '2026-12-13' || data.scope !== 'OWNER_INTERNAL_ONLY' || data.ready !== 30 || data.heads !== 427 || data.graded !== 411 || !Array.isArray(data.raw) || data.raw.length !== 36) throw Error('SNAPSHOT_SHAPE');
-        return new Response(body,{status:200,headers:{...head,'Content-Type':'application/json; charset=utf-8'}});
+        // Independent pre-start review; never rewrite the stored morning grades.
+        try {
+          const review=JSON.parse(process.env.LAB_REBORN2_1213_REVIEW||'null');
+          if(review?.id==='MAIN63_REVIEW'&&review.date===data.date&&review.scope==='PRE_START_SEPARATE_REVIEW'&&review.evCalibrated===false&&Array.isArray(review.rows)&&review.rows.length<=427&&Number.isFinite(Date.parse(review.issuedAt))) {
+            const seen=new Set();
+            const valid=review.rows.every(x=>{
+              const r=data.raw.find(r=>r[0]===x.track&&r[1]===x.race);
+              const h=r?.[9]?.find(h=>h[0]===x.no&&h[1]===x.name);
+              const m=/^(\d{1,2})時(\d{2})分$/.exec(r?.[2]||'');
+              const post=m?Date.parse(data.date+'T'+m[1].padStart(2,'0')+':'+m[2]+':00+09:00'):NaN;
+              const key=[x.track,x.race,x.no,x.kind].join('|');
+              const ok=h&&h[5]===x.base&&h[10]==='ACTIVE'&&!seen.has(key)&&Date.parse(review.issuedAt)<post&&Number.isFinite(Date.parse(x.observedAt))&&Date.parse(x.observedAt)<=Date.parse(review.issuedAt)&&((x.kind==='S'&&x.base==='A')||(x.kind==='EYE'&&Number.isFinite(x.odds)&&x.odds>=10));
+              seen.add(key);return ok;
+            });
+            if(valid)data.review=review;
+          }
+        } catch { /* unchanged morning response remains available */ }
+        return new Response(JSON.stringify(data),{status:200,headers:{...head,'Content-Type':'application/json; charset=utf-8'}});
       } catch(e) {
         console.error('REBORN2_SNAPSHOT_READ_FAIL',String(e?.message||'unknown').slice(0,100));
       }
