@@ -53,6 +53,21 @@ export default async function handler(request) {
   const upstream = new URL('https://qjlvsndiqjfsfjinilig.supabase.co/functions/v1/hub2-api');
   if (action === 'reborn2_owner_morning') {
     if (!secret || !password || !await isAuthenticated(request.headers.get('cookie'), secret + ':' + password)) return new Response('Unauthorized', { status: 401, headers: head });
+    if (input.searchParams.get('date') === '2026-12-13') {
+      try {
+        const b64 = [process.env.LAB_REBORN2_1213_FALLBACK_0,process.env.LAB_REBORN2_1213_FALLBACK_1,process.env.LAB_REBORN2_1213_FALLBACK_2,process.env.LAB_REBORN2_1213_FALLBACK_3,process.env.LAB_REBORN2_1213_FALLBACK_4,process.env.LAB_REBORN2_1213_FALLBACK_5,process.env.LAB_REBORN2_1213_FALLBACK_6,process.env.LAB_REBORN2_1213_FALLBACK_7,process.env.LAB_REBORN2_1213_FALLBACK_8,process.env.LAB_REBORN2_1213_FALLBACK_9,process.env.LAB_REBORN2_1213_FALLBACK_10].join('');
+        if (b64.length !== 12012) throw Error('SNAPSHOT_LENGTH');
+        const sum = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(b64))), b => b.toString(16).padStart(2,'0')).join('');
+        if (sum !== '1bade332c8466c9767878fb77aafece004769f05ac2c122abc4e40390997785f') throw Error('SNAPSHOT_DIGEST');
+        const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+        const body = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+        const data = JSON.parse(body);
+        if(data.date !== '2026-12-13' || data.scope !== 'OWNER_INTERNAL_ONLY' || data.ready !== 30 || data.heads !== 427 || data.graded !== 411 || !Array.isArray(data.raw) || data.raw.length !== 36) throw Error('SNAPSHOT_SHAPE');
+        return new Response(body,{status:200,headers:{...head,'Content-Type':'application/json; charset=utf-8'}});
+      } catch(e) {
+        console.error('REBORN2_SNAPSHOT_READ_FAIL',String(e?.message||'unknown').slice(0,100));
+      }
+    }
     upstream.pathname = '/functions/v1/reborn2-owner-morning-display';
     upstream.searchParams.set('date', input.searchParams.get('date') || '');
   } else if (action === 'reborn2_market') {
