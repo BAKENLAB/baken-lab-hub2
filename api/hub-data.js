@@ -77,7 +77,23 @@ export default async function handler(request) {
               const ok=h&&h[5]===x.base&&h[10]==='ACTIVE'&&!seen.has(key)&&Date.parse(review.issuedAt)<post&&Number.isFinite(Date.parse(x.observedAt))&&Date.parse(x.observedAt)<=Date.parse(review.issuedAt)&&((x.kind==='S'&&x.base==='A')||(x.kind==='EYE'&&Number.isFinite(x.odds)&&x.odds>=10));
               seen.add(key);return ok;
             });
-            if(valid)data.review=review;
+            if(valid){
+              data.review=review;
+              // A later evidence-only EYE candidate, not a calibrated positive-EV claim.
+              try {
+                const add=JSON.parse(process.env.LAB_REBORN2_1213_EYE_ADD||'null');
+                if(add?.id==='MAIN68_EYE_ADD'&&add.date===data.date&&add.scope==='PRE_START_EVIDENCE_TRIAL'&&add.evCalibrated===false&&Array.isArray(add.rows)&&add.rows.length<=30&&Number.isFinite(Date.parse(add.issuedAt))&&Date.parse(add.issuedAt)>=Date.parse(review.issuedAt)){
+                  const keys=new Set(review.rows.map(x=>[x.track,x.race,x.no,x.kind].join('|')));
+                  const ok=add.rows.every(x=>{
+                    const r=data.raw.find(r=>r[0]===x.track&&r[1]===x.race),h=r?.[9]?.find(h=>h[0]===x.no&&h[1]===x.name),m=/^(\d{1,2})時(\d{2})分$/.exec(r?.[2]||'');
+                    const post=m?Date.parse(data.date+'T'+m[1].padStart(2,'0')+':'+m[2]+':00+09:00'):NaN;
+                    const key=[x.track,x.race,x.no,x.kind].join('|');if(keys.has(key))return false;keys.add(key);
+                    return h&&h[10]==='ACTIVE'&&h[5]===x.base&&['A','B'].includes(x.base)&&x.kind==='EYE'&&Number.isFinite(x.odds)&&x.odds>=10&&Number.isFinite(Date.parse(x.issuedAt))&&Date.parse(x.issuedAt)===Date.parse(add.issuedAt)&&Date.parse(x.issuedAt)<post&&Number.isFinite(Date.parse(x.observedAt))&&Date.parse(x.observedAt)<=Date.parse(x.issuedAt)&&!review.rows.some(z=>z.kind==='S'&&z.track===x.track&&z.race===x.race&&z.no===x.no);
+                  });
+                  if(ok)data.review={...review,eyeAddedAt:add.issuedAt,rows:[...review.rows,...add.rows]};
+                }
+              } catch { /* unchanged original review */ }
+            }
           }
         } catch { /* unchanged morning response remains available */ }
         // AXIS is a separate odds-free comparison, never mutates RANK or EYE.
