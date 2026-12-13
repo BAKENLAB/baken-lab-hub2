@@ -92,7 +92,22 @@ export default async function handler(request) {
               const effective=data.review?.rows?.some(z=>z.track===x.track&&z.race===x.race&&z.no===x.no&&z.kind==='S')?'S':h?.[5];
               return h&&h[10]==='ACTIVE'&&h[5]===x.base&&effective===x.grade&&['S','A','B'].includes(x.grade)&&Number.isFinite(Date.parse(x.issuedAt))&&Date.parse(x.issuedAt)<post&&Date.parse(x.issuedAt)<=Date.parse(axis.issuedAt);
             });
-            if(valid)data.axis=axis;
+            if(valid){
+              data.axis=axis;
+              try {
+                const add=JSON.parse(process.env.LAB_REBORN2_1213_AXIS_ADD||'null');
+                if(add?.id==='MAIN66_AXIS_ADD'&&add.date===data.date&&add.scope==='SEPARATE_PRE_START_AXIS_TIEBREAK'&&Array.isArray(add.rows)&&Number.isFinite(Date.parse(add.issuedAt))&&Date.parse(add.issuedAt)>=Date.parse(axis.issuedAt)){
+                  const keys=new Set(axis.rows.map(x=>x.track+'|'+x.race));
+                  const ok=add.rows.every(x=>{
+                    const r=data.raw.find(r=>r[0]===x.track&&r[1]===x.race),h=r?.[9]?.find(h=>h[0]===x.no&&h[1]===x.name),m=/^(\d{1,2})時(\d{2})分$/.exec(r?.[2]||'');
+                    const post=m?Date.parse(data.date+'T'+m[1].padStart(2,'0')+':'+m[2]+':00+09:00'):NaN;
+                    const k=x.track+'|'+x.race;if(keys.has(k))return false;keys.add(k);
+                    return h&&h[10]==='ACTIVE'&&h[5]===x.base&&x.grade===x.base&&['A','B'].includes(x.grade)&&axis.held?.some(z=>z[0]===x.track&&z[1]===x.race)&&Number.isFinite(Date.parse(x.issuedAt))&&Date.parse(x.issuedAt)<post&&Date.parse(x.issuedAt)<=Date.parse(add.issuedAt);
+                  });
+                  if(ok)data.axis={...axis,issuedAt:add.issuedAt,rows:[...axis.rows,...add.rows],held:axis.held.filter(z=>!add.rows.some(x=>x.track===z[0]&&x.race===z[1]))};
+                }
+              } catch { /* preserve original AXIS */ }
+            }
           }
         } catch { /* keep original morning available */ }
         return new Response(JSON.stringify(data),{status:200,headers:{...head,'Content-Type':'application/json; charset=utf-8'}});
