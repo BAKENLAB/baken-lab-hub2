@@ -4,7 +4,7 @@ import { isAuthenticated, isPublicFreeWindow } from '../auth-utils.js';
 // Use Web Request/Response API to match middleware and login session parsing.
 export const config = { runtime: 'edge' };
 
-const allowed = new Set(['health','updates','lab_next','lab_jockey','lab_blood','lab_course','list','prediction','market','results','reborn2_market']);
+const allowed = new Set(['health','updates','lab_next','lab_jockey','lab_blood','lab_course','list','prediction','market','results','reborn2_market','reborn2_owner_morning']);
 const head = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
 
 // A tiny authenticated view of the actual selected EYE's saved evidence.
@@ -51,7 +51,11 @@ export default async function handler(request) {
   const action = input.searchParams.get('action') || 'health';
   if (!allowed.has(action) || input.search.length > 2048) return new Response('Bad request', { status: 400, headers: head });
   const upstream = new URL('https://qjlvsndiqjfsfjinilig.supabase.co/functions/v1/hub2-api');
-  if (action === 'reborn2_market') {
+  if (action === 'reborn2_owner_morning') {
+    if (!secret || !password || !await isAuthenticated(request.headers.get('cookie'), secret + ':' + password)) return new Response('Unauthorized', { status: 401, headers: head });
+    upstream.pathname = '/functions/v1/reborn2-owner-morning-display';
+    upstream.searchParams.set('date', input.searchParams.get('date') || '');
+  } else if (action === 'reborn2_market') {
     upstream.pathname = '/functions/v1/reborn2-market-display';
     upstream.searchParams.set('date', input.searchParams.get('date') || '');
   } else {
