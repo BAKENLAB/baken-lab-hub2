@@ -80,6 +80,21 @@ export default async function handler(request) {
             if(valid)data.review=review;
           }
         } catch { /* unchanged morning response remains available */ }
+        // AXIS is a separate odds-free comparison, never mutates RANK or EYE.
+        try {
+          const axis=JSON.parse(process.env.LAB_REBORN2_1213_AXIS||'null');
+          if(axis?.id==='MAIN65_AXIS_TRIAL'&&axis.date===data.date&&axis.scope==='SEPARATE_PRE_START_AXIS_TRIAL'&&Array.isArray(axis.rows)&&axis.rows.length<=30) {
+            const seen=new Set();
+            const valid=axis.rows.every(x=>{
+              const r=data.raw.find(r=>r[0]===x.track&&r[1]===x.race),h=r?.[9]?.find(h=>h[0]===x.no&&h[1]===x.name),m=/^(\d{1,2})時(\d{2})分$/.exec(r?.[2]||'');
+              const post=m?Date.parse(data.date+'T'+m[1].padStart(2,'0')+':'+m[2]+':00+09:00'):NaN;
+              const k=x.track+'|'+x.race;if(seen.has(k))return false;seen.add(k);
+              const effective=data.review?.rows?.some(z=>z.track===x.track&&z.race===x.race&&z.no===x.no&&z.kind==='S')?'S':h?.[5];
+              return h&&h[10]==='ACTIVE'&&h[5]===x.base&&effective===x.grade&&['S','A','B'].includes(x.grade)&&Number.isFinite(Date.parse(x.issuedAt))&&Date.parse(x.issuedAt)<post&&Date.parse(x.issuedAt)<=Date.parse(axis.issuedAt);
+            });
+            if(valid)data.axis=axis;
+          }
+        } catch { /* keep original morning available */ }
         return new Response(JSON.stringify(data),{status:200,headers:{...head,'Content-Type':'application/json; charset=utf-8'}});
       } catch(e) {
         console.error('REBORN2_SNAPSHOT_READ_FAIL',String(e?.message||'unknown').slice(0,100));
