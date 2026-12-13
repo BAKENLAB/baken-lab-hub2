@@ -80,20 +80,6 @@ export default async function handler(request) {
             if(valid)data.review=review;
           }
         } catch { /* unchanged morning response remains available */ }
-        // Research-only form model. Failed return validation; never sets RANK or EYE.
-        try {
-          const trial=JSON.parse([process.env.LAB_REBORN2_1213_EVTRIAL_0,process.env.LAB_REBORN2_1213_EVTRIAL_1,process.env.LAB_REBORN2_1213_EVTRIAL_2,process.env.LAB_REBORN2_1213_EVTRIAL_3,process.env.LAB_REBORN2_1213_EVTRIAL_4,process.env.LAB_REBORN2_1213_EVTRIAL_5,process.env.LAB_REBORN2_1213_EVTRIAL_6,process.env.LAB_REBORN2_1213_EVTRIAL_7].join(''));
-          if(trial.schema==='MAIN64_EV_TRIAL'&&trial.scope==='RESEARCH_ONLY_FAILED_EV_VALIDATION'&&trial.date===data.date&&trial.validation?.actualRoi===69.27&&Number.isFinite(Date.parse(trial.issuedAt))&&Array.isArray(trial.races)) {
-            const seen=new Set();
-            const valid=trial.races.every(q=>{
-              const [track,no,time,n,rows]=q,r=data.raw.find(r=>r[0]===track&&r[1]===no),m=/^(\d{1,2})時(\d{2})分$/.exec(time);
-              const post=m?Date.parse(data.date+'T'+m[1].padStart(2,'0')+':'+m[2]+':00+09:00'):NaN;
-              const key=track+'|'+no;if(seen.has(key))return false;seen.add(key);
-              return r&&Date.parse(trial.issuedAt)<post&&Array.isArray(rows)&&rows.length===n&&r[9].length===n&&new Set(rows.map(h=>h[0])).size===n&&Math.abs(rows.reduce((s,h)=>s+h[2],0)-1)<0.00002&&rows.every(h=>r[9].some(x=>x[0]===h[0]&&x[1]===h[1]&&x[10]==='ACTIVE')&&Number.isFinite(h[2])&&h[2]>=0&&h[2]<=1&&typeof h[4]==='boolean'&&Number.isFinite(Date.parse(h[5]))&&Date.parse(h[5])<=Date.parse(trial.issuedAt));
-            });
-            if(valid)data.evTrial=trial;
-          }
-        } catch { /* keep original display available */ }
         return new Response(JSON.stringify(data),{status:200,headers:{...head,'Content-Type':'application/json; charset=utf-8'}});
       } catch(e) {
         console.error('REBORN2_SNAPSHOT_READ_FAIL',String(e?.message||'unknown').slice(0,100));
