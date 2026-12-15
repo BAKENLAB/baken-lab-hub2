@@ -26,7 +26,16 @@ export default async function middleware(request) {
   const expiresAt = await authenticatedSessionExpiresAt(request.headers.get('cookie'), signingKey);
   if (expiresAt !== null) {
     // Also upgrade valid 7-day cookies issued before this deployment, without another login.
+    // Keep old installed HUB/bookmark links working; preserve historical view with archive=1.
+    const rankPath = '/reborn2-trial-20261215.html';
+    if ((request.method === 'GET' || request.method === 'HEAD') &&
+        (url.pathname === '/rank' || (url.pathname === '/reborn2-trial-20261214.html' && url.searchParams.get('archive') !== '1'))) {
+      return new Response(null, { status: 302, headers: { Location: rankPath, 'Cache-Control': 'private, no-store, max-age=0' } });
+    }
     const response = next();
+    if (url.pathname === '/' || url.pathname === '/index.html' || /^\/reborn2-trial-\d{8}\.html$/.test(url.pathname)) {
+      response.headers.set('Cache-Control', 'private, no-store, max-age=0, must-revalidate');
+    }
     if (expiresAt - Math.floor(Date.now() / 1000) < SESSION_REFRESH_WINDOW_SECONDS) {
       const token = await createSession(signingKey);
       response.headers.set('Set-Cookie', `${COOKIE_NAME}=${token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${SESSION_TTL_SECONDS}`);
