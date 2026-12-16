@@ -27,13 +27,13 @@ export default async function middleware(request) {
   if (expiresAt !== null) {
     // Also upgrade valid 7-day cookies issued before this deployment, without another login.
     // Keep old installed HUB/bookmark links working; preserve historical view with archive=1.
-    const rankPath = '/reborn2-trial-20261215.html';
+    const rankPath = '/reborn2-local-current.html';
     if ((request.method === 'GET' || request.method === 'HEAD') &&
-        (url.pathname === '/rank' || (url.pathname === '/reborn2-trial-20261214.html' && url.searchParams.get('archive') !== '1'))) {
+        (url.pathname === '/rank' || (['/reborn2-trial-20261214.html','/reborn2-trial-20261215.html'].includes(url.pathname) && url.searchParams.get('archive') !== '1'))) {
       return new Response(null, { status: 302, headers: { Location: rankPath, 'Cache-Control': 'private, no-store, max-age=0' } });
     }
     const response = next();
-    if (url.pathname === '/' || url.pathname === '/index.html' || /^\/reborn2-trial-\d{8}\.html$/.test(url.pathname)) {
+    if (url.pathname === '/' || url.pathname === '/index.html' || url.pathname === rankPath || /^\/reborn2-trial-\d{8}\.html$/.test(url.pathname)) {
       response.headers.set('Cache-Control', 'private, no-store, max-age=0, must-revalidate');
     }
     if (expiresAt - Math.floor(Date.now() / 1000) < SESSION_REFRESH_WINDOW_SECONDS) {
