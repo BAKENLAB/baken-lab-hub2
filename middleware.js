@@ -28,12 +28,19 @@ export default async function middleware(request) {
     // Also upgrade valid 7-day cookies issued before this deployment, without another login.
     // Keep old installed HUB/bookmark links working; preserve historical view with archive=1.
     const rankPath = '/reborn2-local-current.html';
+    const jraRankPath = '/reborn2-jra-current.html';
+    const day = new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Tokyo',weekday:'short'}).format(new Date());
+    const defaultRankPath = ['Sat','Sun'].includes(day) ? jraRankPath : rankPath;
+    if ((request.method === 'GET' || request.method === 'HEAD') &&
+        url.pathname === '/reborn2-trial-20261213.html' && url.searchParams.get('archive') !== '1') {
+      return new Response(null,{status:302,headers:{Location:jraRankPath,'Cache-Control':'private, no-store, max-age=0'}});
+    }
     if ((request.method === 'GET' || request.method === 'HEAD') &&
         (url.pathname === '/rank' || (['/reborn2-trial-20261214.html','/reborn2-trial-20261215.html'].includes(url.pathname) && url.searchParams.get('archive') !== '1'))) {
-      return new Response(null, { status: 302, headers: { Location: rankPath, 'Cache-Control': 'private, no-store, max-age=0' } });
+      return new Response(null, { status: 302, headers: { Location: url.pathname === '/rank' ? defaultRankPath : rankPath, 'Cache-Control': 'private, no-store, max-age=0' } });
     }
     const response = next();
-    if (url.pathname === '/' || url.pathname === '/index.html' || url.pathname === rankPath || /^\/reborn2-trial-\d{8}\.html$/.test(url.pathname)) {
+    if (url.pathname === '/' || url.pathname === '/index.html' || url.pathname === rankPath || url.pathname === jraRankPath || /^\/reborn2-trial-\d{8}\.html$/.test(url.pathname)) {
       response.headers.set('Cache-Control', 'private, no-store, max-age=0, must-revalidate');
     }
     if (expiresAt - Math.floor(Date.now() / 1000) < SESSION_REFRESH_WINDOW_SECONDS) {
@@ -51,3 +58,4 @@ export default async function middleware(request) {
   login.searchParams.set('next', url.pathname + url.search);
   return Response.redirect(login, 302);
 }
+
